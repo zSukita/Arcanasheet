@@ -1,0 +1,440 @@
+/**
+ * Import Character Modal
+ *
+ * Allows users to import characters from JSON files
+ * with validation, preview, and name conflict handling.
+ */
+
+import { useState, useCallback, useRef } from 'react';
+import { Upload, AlertCircle, CheckCircle, FileText } from 'lucide-react';
+import { fileNamesPackage, GAME_SYSTEMS_UNCHECKED, readJSONFile, validateImportedCharacter } from '@/utils/character-export';
+import { fetchGameSystemsNow } from '@/hooks/queries';
+import { queryClient } from '@/lib/queryClient';
+import GameSystemBadge from '@/components/common/GameSystemBadge';
+import type { SystemId } from '@/types';
+import { Button, Modal } from '@/components/ui';
+import { apiErrorMessage, errorMessage } from '@/utils/errors';
+import type { CharacterData } from '@/types';
+import { canNamePackage } from '@/constants/game-systems';
+import { packageRetiredEntries, packageSheetWithoutRetired } from '@/utils/rules/packageRetired';
+
+interface ImportCharacterModalProps {
+  onClose: () => void;
+  /** Creates the character or template, and answers its sheet as the server stored it: its record says what was kept off the sheet. */
+  onImport: (data: {
+    name: string;
+    gameSystem: string | null;
+    data: CharacterData;
+    description?: string;
+    /** The version of the package a file names, which labels the values the installed version has no place for. */
+    packageVersion?: string;
+  }) => Promise<unknown>;
+  existingCharacterNames: string[];
+  /**
+   * What the JSON is being imported as.
+   *
+   * The file format is identical either way — a character export *is* a sheet
+   * plus a game system, which is exactly what a template holds. This only
+   * changes the wording and, for templates, offers a description field. It
+   * means a sheet exported from one instance can be published as a template on
+   * another.
+   */
+  mode?: 'character' | 'template';
+}
+
+export default function ImportCharacterModal({
+  onClose,
+  onImport,
+  existingCharacterNames,
+  mode = 'character',
+}: ImportCharacterModalProps) {
+  const isTemplate = mode === 'template';
+  const noun = isTemplate ? 'modelo' : 'personagem';
+
+  const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [previewData, setPreviewData] = useState<{
+    name: string;
+    gameSystem: SystemId | null;
+    data: CharacterData;
+  } | null>(null);
+  const [nameConflict, setNameConflict] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [packageVersion, setPackageVersion] = useState<string | undefined>(undefined);
+  // How many values of the imported sheet the server kept off it, once it has imported one that had any.
+  const [keptOff, setKeptOff] = useState<number | null>(null);
+  const [importName, setImportName] = useState('');
+  const [importDescription, setImportDescription] = useState('');
+  // Counts the files chosen, so a file still being read when another is
+  // chosen (a slow check of the server's game systems) changes nothing.
+  const readCount = useRef(0);
+
+  // Handle file selection
+  const handleFileSelect = async (selectedFile: File) => {
+    const read = ++readCount.current;
+    const current = () => read === readCount.current;
+    setFile(selectedFile);
+    setError(null);
+    setPreviewData(null);
+    setNameConflict(false);
+    setNotice(null);
+    setPackageVersion(undefined);
+
+    try {
+      setIsLoading(true);
+      const jsonData = await readJSONFile(selectedFile);
+      if (!current()) return;
+      // A file of an installed package is read against the packages the
+      // server lists now, so one installed, updated or disabled since the
+      // list was fetched is answered as the server would. The app's own
+      // client, as the list is held for the whole page. When the list
+      // cannot be fetched, nothing is said about the package.
+      if (fileNamesPackage(jsonData)) {
+        const listed = await fetchGameSystemsNow(queryClient);
+        if (!current()) return;
+        if (!listed) {
+          setError(GAME_SYSTEMS_UNCHECKED);
+          return;
+        }
+      }
+      const validation = validateImportedCharacter(jsonData);
+
+      if (!validation.valid) {
+        setError(validation.error || 'Dados de personagem inválidos');
+        return;
+      }
+
+      if (validation.character) {
+        setPreviewData(validation.character);
+        setNotice(validation.notice ?? null);
+        setPackageVersion(validation.packageVersion);
+
+        // Check for name conflict
+        const characterName = validation.character.name;
+        if (existingCharacterNames.includes(characterName)) {
+          setNameConflict(true);
+          setImportName(`${characterName} (Importado)`);
+        } else {
+          setImportName(characterName);
+        }
+      }
+    } catch (err: unknown) {
+      if (current()) setError(errorMessage(err) || 'Falha ao ler arquivo');
+    } finally {
+      if (current()) setIsLoading(false);
+    }
+  };
+
+  // Handle file input change
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      handleFileSelect(selectedFile);
+    }
+  };
+
+  // Handle drag and drop
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  }, []);
+
+  // Not memoized: it reads the names in use as they are at the drop.
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) {
+      handleFileSelect(droppedFile);
+    }
+  };
+
+  // Handle import
+  const handleImport = async () => {
+    if (!previewData) return;
+
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const isPackage = canNamePackage(previewData.gameSystem);
+      const created = await onImport({
+        name: importName,
+        gameSystem: previewData.gameSystem,
+        // A package sheet's values no longer on the sheet are never stored from a file: they stay in the file.
+        data: isPackage ? packageSheetWithoutRetired(previewData.data) : previewData.data,
+        ...(isTemplate && importDescription.trim()
+          ? { description: importDescription.trim() }
+          : {}),
+        ...(isPackage && packageVersion !== undefined ? { packageVersion } : {}),
+      });
+
+      // The server keeps what this server's version has no place for off the sheet, in its record: say how much.
+      const kept = isPackage && created ? packageRetiredEntries(created).length : 0;
+      if (kept > 0) setKeptOff(kept);
+      else onClose();
+    } catch (err: unknown) {
+      setError(
+        apiErrorMessage(err) ||
+          errorMessage(err) ||
+          `Falha ao importar ${noun}`
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={isTemplate ? 'Importar Modelo' : 'Importar Personagem'}
+      icon={Upload}
+      size="lg"
+      // Held only while an import is being sent; reading a file sends nothing.
+      closeDisabled={isLoading && previewData !== null}
+    >
+        {isTemplate && !previewData && (
+          <p className="text-sm text-ink-secondary mb-4">
+            Qualquer JSON de personagem funciona aqui, inclusive um exportado de outra instância
+            do Arcanasheet. Publicá-lo como modelo o torna disponível para que todos aqui possam
+            copiá-lo — o personagem original não é afetado.
+          </p>
+        )}
+        {/* File Upload Area */}
+        {!previewData && (
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`
+              border-2 border-dashed rounded-lg p-12 text-center transition-all
+              ${isDragging ? 'border-moss-green bg-moss-green/10' : 'border-moss-green/30 hover:border-moss-green/50'}
+            `}
+          >
+            <Upload className="w-16 h-16 text-brand-ink mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-ink mb-2">
+              {isDragging ? 'Solte o arquivo aqui' : 'Enviar JSON de Personagem'}
+            </h3>
+            <p className="sr-only">
+              {isTemplate ? 'O arquivo será publicado como modelo.' : ''}
+            </p>
+            <p className="text-sm text-ink mb-4">
+              Arraste e solte um arquivo JSON, ou clique para procurar
+            </p>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFileInputChange}
+              className="hidden"
+              id="character-file-input"
+            />
+            <label
+              htmlFor="character-file-input"
+              className="btn-primary inline-block cursor-pointer"
+            >
+              Escolher Arquivo
+            </label>
+            <p className="text-xs text-ink-muted mt-4">
+              Tamanho máximo do arquivo: 5MB
+            </p>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && !previewData && (
+          <div className="text-center py-8">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-moss-green mb-4"></div>
+            <p className="text-ink">Lendo arquivo...</p>
+          </div>
+        )}
+
+        {/* Error Display */}
+        {error && (
+          <div className="bg-spirit-red/10 border border-spirit-red/30 rounded-lg p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-danger-ink shrink-0 mt-0.5" />
+            <div>
+              <h4 className="font-semibold text-danger-ink mb-1">Erro na Importação</h4>
+              <p className="text-sm text-ink">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* What the server kept off the sheet it imported */}
+        {keptOff !== null && (
+          <div className="space-y-4">
+            <div role="status" className="bg-moss-green/10 border border-moss-green/30 rounded-lg p-4 flex items-start gap-3">
+              <CheckCircle className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-brand-ink mb-1">{isTemplate ? 'Modelo publicado' : 'Personagem importado'}</h4>
+                <p className="text-sm text-ink">
+                  {`${keptOff === 1 ? '1 valor' : `${keptOff} valores`} do arquivo não ${keptOff === 1 ? 'tem' : 'têm'} lugar na versão da ficha deste servidor. ${keptOff === 1 ? 'Ele foi mantido' : 'Eles foram mantidos'} em Valores que não estão mais na ficha, no rodapé da ficha.`}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <Button onClick={onClose}>Fechar</Button>
+            </div>
+          </div>
+        )}
+
+        {/* Preview */}
+        {previewData && keptOff === null && (
+          <div className="space-y-6">
+            <div className="bg-moss-green/10 border border-moss-green/30 rounded-lg p-4">
+              <div className="flex items-start gap-3 mb-4">
+                <CheckCircle className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="font-semibold text-brand-ink mb-1">
+                    {isTemplate ? 'Ficha Carregada com Sucesso' : 'Personagem Carregado com Sucesso'}
+                  </h4>
+                  <p className="text-sm text-ink">
+                    {isTemplate
+                      ? 'Revise os detalhes abaixo e publique como modelo.'
+                      : 'Revise os detalhes do personagem abaixo antes de importar.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Name Conflict Warning */}
+            {nameConflict && (
+              <div className="bg-sunset-orange/10 border border-sunset-orange/30 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-accent-ink shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-accent-ink mb-1">Conflito de Nome</h4>
+                    <p className="text-sm text-ink">
+                      {isTemplate
+                        ? `Já existe um modelo chamado "${previewData.name}". Este será chamado de "${importName}" — edite abaixo se preferir outro nome.`
+                        : `Já existe um personagem chamado "${previewData.name}". O personagem importado será renomeado para "${importName}".`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* How the file was read, where that needs saying */}
+            {notice && (
+              <div role="note" className="bg-sunset-orange/10 border border-sunset-orange/30 rounded-lg p-4 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-accent-ink shrink-0 mt-0.5" />
+                <p className="text-sm text-ink">{notice}</p>
+              </div>
+            )}
+
+            {/* Character Preview */}
+            <div className="bg-parchment rounded-lg border border-moss-green/20 p-6">
+              <h3 className="text-lg font-semibold text-brand-ink mb-4 flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                {isTemplate ? 'Prévia do Modelo' : 'Prévia do Personagem'}
+              </h3>
+
+              <div className="space-y-4">
+                {/* Name */}
+                <div>
+                  <label htmlFor="import-name" className="block text-sm font-medium text-ink mb-1">
+                    {isTemplate ? 'Nome do Modelo' : 'Nome do Personagem'}
+                  </label>
+                  <input
+                    id="import-name"
+                    type="text"
+                    value={importName}
+                    onChange={(e) => setImportName(e.target.value)}
+                    maxLength={200}
+                    className="w-full px-3 py-2 rounded-lg border border-moss-green/30 bg-paper text-ink
+                             focus:outline-hidden focus:ring-2 focus:ring-moss-green/50"
+                  />
+                </div>
+
+                {/* Description — templates only; characters have no such field */}
+                {isTemplate && (
+                  <div>
+                    <label htmlFor="import-description" className="block text-sm font-medium text-ink mb-1">
+                      Descrição <span className="text-ink-muted font-normal">(opcional)</span>
+                    </label>
+                    <textarea
+                      id="import-description"
+                      value={importDescription}
+                      onChange={(e) => setImportDescription(e.target.value)}
+                      rows={2}
+                      maxLength={2000}
+                      placeholder="Para que serve este modelo e a quem ele se destina."
+                      className="w-full px-3 py-2 rounded-lg border border-moss-green/30 bg-paper text-ink
+                               focus:outline-hidden focus:ring-2 focus:ring-moss-green/50 resize-none"
+                    />
+                  </div>
+                )}
+
+                {/* Game System */}
+                <div>
+                  <label className="block text-sm font-medium text-ink mb-2">
+                    Sistema de Jogo
+                  </label>
+                  {previewData.gameSystem ? (
+                    <GameSystemBadge gameSystem={previewData.gameSystem} size="lg" />
+                  ) : (
+                    <span className="text-sm text-ink-muted italic">Flexível (Sem sistema específico)</span>
+                  )}
+                </div>
+
+                {/* Data Preview */}
+                <div>
+                  <label className="block text-sm font-medium text-ink mb-2">
+                    {isTemplate ? 'Dados da Ficha' : 'Dados do Personagem'}
+                  </label>
+                  <div className="bg-paper rounded-sm border border-moss-green/20 p-3 max-h-48 overflow-y-auto">
+                    <pre className="text-xs text-ink-muted whitespace-pre-wrap">
+                      {JSON.stringify(previewData.data, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3">
+              <Button
+                onClick={onClose}
+                disabled={isLoading}
+                variant="secondary"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={handleImport}
+                disabled={isLoading || !importName.trim()}
+                className="flex items-center gap-2"
+              >
+                {isLoading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    Importando...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4" />
+                    {isTemplate ? 'Publicar como Modelo' : 'Importar Personagem'}
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* File Info */}
+        {file && !previewData && !error && !isLoading && (
+          <div className="mt-4 text-sm text-ink">
+            Arquivo selecionado: <span className="font-medium text-ink">{file.name}</span>
+          </div>
+        )}
+    </Modal>
+  );
+}

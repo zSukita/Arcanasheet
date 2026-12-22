@@ -1,0 +1,110 @@
+/**
+ * The Map Library is a dialog: announced by name, closed by Escape and a
+ * named Close button. Escape in Create Map or Edit Map closes only that one.
+ * A map card's icon buttons are named as their tooltips are, and on a phone
+ * each card has a row of its own.
+ */
+
+import { it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { AxiosAdapter, AxiosInstance, AxiosResponse } from 'axios';
+import MapManager from '../MapManager';
+import { api } from '@/services/api';
+
+vi.mock('@/contexts/CampaignContext', () => ({
+  useCampaign: () => ({
+    campaign: { id: 'campaign-1', name: 'The Hollow Crown', currentMapId: null },
+    currentMap: null,
+    viewedMap: null,
+    setCurrentMap: () => {},
+    isPreparing: false,
+    updateMap: () => {},
+    showTableMap: () => {},
+    openToPrepare: () => Promise.resolve(true),
+    mayChangeViewedMap: () => Promise.resolve(true),
+    upsertCampaignMap: () => {},
+    removeCampaignMap: () => {},
+  }),
+}));
+vi.mock('@/contexts/WebSocketContext', () => ({ useWebSocket: () => ({ socket: null }) }));
+vi.mock('@/components/assets/AssetPicker', () => ({ default: () => null }));
+
+const client = (api as unknown as { client: AxiosInstance }).client;
+const cave = { id: 'map-1', campaignId: 'campaign-1', name: 'Cave', imageUrl: '', width: 10, height: 10, gridSize: 50, tokens: [] };
+
+const listMaps: AxiosAdapter = (config) =>
+  Promise.resolve({ data: { maps: [cave] }, status: 200, statusText: '', headers: {}, config } as AxiosResponse);
+
+let browserAdapter: typeof client.defaults.adapter;
+
+beforeEach(() => {
+  browserAdapter = client.defaults.adapter;
+  client.defaults.adapter = listMaps;
+});
+
+afterEach(() => {
+  client.defaults.adapter = browserAdapter;
+});
+
+it('is announced by name, and Escape and its Close button close it', async () => {
+  const onClose = vi.fn();
+  render(<MapManager isOpen onClose={onClose} />);
+  const dialog = screen.getByRole('dialog', { name: 'Map Library' });
+  await screen.findByText('Cave');
+
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  expect(onClose).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ['Create Map', () => fireEvent.click(screen.getAllByRole('button', { name: /Create Map/ })[0])],
+  ['Edit Map', () => fireEvent.click(screen.getByTitle('Edit map'))],
+])('closes only %s on Escape', async (name, open) => {
+  const onClose = vi.fn();
+  render(<MapManager isOpen onClose={onClose} />);
+  await screen.findByText('Cave');
+  open();
+  const child = await screen.findByRole('dialog', { name });
+
+  fireEvent.keyDown(child, { key: 'Escape' });
+
+  await waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', { name: 'Map Library' })).toBeInTheDocument();
+});
+
+// They showed only an icon, with the name in a tooltip.
+it("names a map card's icon buttons as their tooltips do", async () => {
+  render(<MapManager isOpen onClose={() => {}} />);
+  await screen.findByText('Cave');
+
+  for (const title of ['Edit map', 'Export as .uvtt file', 'Delete map']) {
+    expect(screen.getByTitle(title)).toHaveAttribute('aria-label', title);
+  }
+});
+
+it('puts one map card to a row on a phone, so every button of a card is on it', async () => {
+  // Two to a row on a phone 360 px wide left each card about 150 px, and
+  // Set Active, Edit, Export and Delete ran past its edge: Delete was cut off.
+  render(<MapManager isOpen onClose={() => {}} />);
+  await screen.findByText('Cave');
+  const grid = screen.getByTitle('Delete map').closest('.grid');
+  expect(grid?.className.split(/\s+/)).toEqual(expect.arrayContaining(['grid-cols-1', 'sm:grid-cols-2']));
+  expect(grid?.className.split(/\s+/)).not.toContain('grid-cols-2');
+});
+
+// The empty table's Create Map button opens the Library with Create Map on top.
+it('opens Create Map over itself when asked to on opening', async () => {
+  render(<MapManager isOpen createOnOpen onClose={() => {}} />);
+  expect(await screen.findByRole('dialog', { name: 'Create Map' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Map Library' })).toBeInTheDocument();
+});
+
+it('opens no Create Map of its own accord otherwise', async () => {
+  render(<MapManager isOpen onClose={() => {}} />);
+  await screen.findByText('Cave');
+  expect(screen.queryByRole('dialog', { name: 'Create Map' })).toBeNull();
+});

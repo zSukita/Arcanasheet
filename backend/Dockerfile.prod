@@ -1,0 +1,79 @@
+# Production Dockerfile — multi-stage build
+# Stage 1: build TypeScript and generate Prisma client
+FROM node:26-alpine AS builder
+
+RUN apk add --no-cache bash postgresql17-client openssl
+
+WORKDIR /app
+
+COPY package*.json .npmrc ./
+RUN npm ci
+
+COPY . .
+
+RUN npx prisma generate
+RUN npm run build
+
+# Stage 2: production image — only compiled output + production deps
+FROM node:26-alpine AS production
+
+# postgresql17-client by its major, never postgresql-client: the unpinned name
+# follows whatever PostgreSQL the Alpine release under node:26-alpine ships as
+# its newest, and that image moves to each new Alpine release. 17 is the
+# closest major to the postgres:15 image in docker-compose.yml that the
+# current Alpine release and the two before it all package, so the image
+# builds on a freshly pulled base and on one pulled months ago. A 17 client
+# writes one setting a 15 server refuses (transaction_timeout); the restore
+# leaves that line out. Keep the two in step when the database image moves.
+RUN apk add --no-cache bash postgresql17-client openssl su-exec
+
+# Create non-root user
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+WORKDIR /app
+
+# Install only production dependencies. npm leaves a compile cache in /tmp,
+# owned by root; the backend_tmp volume would copy it from the image and keep
+# it, where the backend's user can neither use nor remove it.
+COPY package*.json .npmrc ./
+RUN npm ci --omit=dev && rm -rf /tmp/node-compile-cache
+
+# Copy compiled output
+COPY --from=builder /app/dist ./dist
+
+# Copy Prisma schema, the command-line tools' settings (start.sh's migrate
+# deploy and the restore read them) and the generated client
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+
+# Copy startup script
+COPY scripts/start.sh /usr/local/bin/start.sh
+RUN sed -i 's/\r$//' /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
+
+# Create directories; ownership will be set at container startup by start.sh
+# (bind mounts override Dockerfile chown, so we fix it at runtime via su-exec)
+RUN mkdir -p /app/uploads /app/logs /app/backups && chown -R appuser:appgroup /app
+
+# The Prisma tools check for a newer version each time they run and keep the
+# answer in the home folder, which is read-only in docker-compose.yml.
+ENV CHECKPOINT_DISABLE=1
+
+# What the image says about itself, read by the registry: the repository it
+# comes from, its licence, and for a published image its version and the
+# commit it was built from (the release workflow passes those two; a build on
+# your own machine leaves them empty). Last, so they never undo a cached layer.
+ARG COZYVTT_VERSION=""
+ARG COZYVTT_REVISION=""
+LABEL org.opencontainers.image.title="CozyVTT backend" \
+      org.opencontainers.image.description="The CozyVTT server: its API and live table. Run with the frontend image, as docker-compose.yml in the repository does." \
+      org.opencontainers.image.source="https://github.com/CheekyChinchilla/CozyVTT" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.version="${COZYVTT_VERSION}" \
+      org.opencontainers.image.revision="${COZYVTT_REVISION}"
+
+# Run as root so start.sh can fix bind-mount permissions, then drops to appuser
+EXPOSE 4000
+
+ENTRYPOINT ["/usr/local/bin/start.sh"]
+CMD ["node", "dist/server.js"]

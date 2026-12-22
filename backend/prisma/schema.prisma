@@ -1,0 +1,1040 @@
+// CozyVTT Database Schema
+
+// The database address is not set here: the command-line tools read it from
+// prisma.config.ts, and the app's client from DATABASE_URL in
+// src/config/database.ts.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum PlatformRole {
+  ADMIN
+  USER
+}
+
+enum CampaignStatus {
+  PREPARATION
+  ACTIVE
+  PAUSED
+  INACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum CampaignRole {
+  GM
+  PLAYER
+  SPECTATOR
+}
+
+enum AssetType {
+  MAP
+  TOKEN
+  AUDIO
+  AVATAR
+  DOCUMENT
+  OTHER
+}
+
+enum AssetScope {
+  GLOBAL
+  USER
+  CAMPAIGN
+}
+
+enum MessageType {
+  PLAYER
+  GM
+  SYSTEM
+  DICE_ROLL
+  CHARACTER_ACTION
+  WHISPER
+}
+
+enum LogLevel {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+// Who a drawing on a map is sent to: everyone who may read the map, or the
+// GM alone.
+enum DrawingAudience {
+  ALL
+  GM
+}
+
+// Where a drawing sits on a map: MARKUP over the grid, GROUND under it for
+// GM-drawn map art. Only MARKUP is accepted so far (validators/drawings.ts).
+enum DrawingLayer {
+  MARKUP
+  GROUND
+}
+
+// ============================================
+// USER MANAGEMENT
+// ============================================
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  // Null: the account has no password and signs in through the OpenID Connect
+  // provider alone (services/openid).
+  passwordHash String?
+  displayName  String
+  platformRole PlatformRole @default(USER)
+
+  // The account at the OpenID Connect provider that signs in as this one: the
+  // provider's issuer and its id for the person there. Both null when none does.
+  oidcIssuer  String?
+  oidcSubject String?
+
+  // Permissions
+  globalAssetManager Boolean @default(false)
+  // Can edit and delete anyone's character template, not just their own.
+  // Defaults off — an admin grants it, the same way globalAssetManager works.
+  templateEditor     Boolean @default(false)
+  // May create and use personal API keys. Defaults off — an admin grants it,
+  // the same way the two above work. Admins may hold keys without it.
+  apiKeysEnabled     Boolean @default(false)
+
+  // MFA
+  mfaEnabled     Boolean  @default(false)
+  mfaSecret      String?
+  mfaBackupCodes String[] // Array of hashed backup codes
+
+  // Password Reset
+  mustChangePassword Boolean @default(false)
+
+  // Admin approval (when SystemSettings.requireAdminApproval is true)
+  isApproved Boolean @default(true)
+
+  // Profile
+  avatarUrl String?
+  bio       String? @db.Text
+
+  // Preferences
+  rememberMe  Boolean @default(false)
+  preferences Json?   // UserPreferences shape — see backend/src/validators/userPreferences.ts
+
+  // Metadata
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastLoginAt DateTime?
+
+  // Relations
+  ownedCampaigns      Campaign[]             @relation("CampaignOwner")
+  campaignMemberships CampaignMembership[]
+  campaignInvitations CampaignInvitation[]
+  characters          Character[]
+  messages            Message[]
+  receivedMessages    Message[]              @relation("MessageRecipient")
+  diceRolls           DiceRoll[]
+  uploadedAssets      Asset[]
+  passwordResetTokens PasswordResetToken[]
+  creatureFavorites   CreatureFavorite[]
+  tokenTemplates      TokenTemplate[]
+  characterTemplates  CharacterTemplate[]    @relation("CharacterTemplateAuthor")
+  creatureTemplates   CreatureTemplate[]     @relation("CreatureTemplateAuthor")
+  personalNotes       PersonalNote[]
+  diceMacros          DiceMacro[]
+  mapExplorations     MapExploration[]
+  drawings            MapDrawing[]
+  documentLinks       CampaignDocument[]
+  importedSystems     InstalledGameSystem[]
+  apiKeys             ApiKey[]
+
+  @@unique([oidcIssuer, oidcSubject])
+}
+
+// A personal API key: lets a script or integration call the REST API as its
+// owner, narrowed to the areas in `permissions` (services/apiKeys). Only the
+// SHA-256 hash of the key is kept; the key itself is shown once.
+model ApiKey {
+  id          String    @id @default(uuid())
+  userId      String
+  name        String    @db.VarChar(100)
+  // The first characters of the key, so the owner can tell keys apart.
+  prefix      String    @db.VarChar(16)
+  keyHash     String    @unique @db.VarChar(64)
+  // { permission: "read" | "write" }; a permission left out is no access.
+  permissions Json      @default("{}")
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+  // Null: the key never expires.
+  expiresAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============================================
+// SIGN-IN SESSIONS
+// ============================================
+
+// The sign-in store, connect-pg-simple (src/config/session.ts), keeps its
+// rows here and reads and writes them itself, as does
+// services/sessionStore.ts with raw queries. The model is here so the
+// migrations make the table and `prisma db push` keeps it; @@ignore leaves it
+// out of the Prisma client. Its columns, key and index are connect-pg-simple's
+// own table.sql.
+model LoginSession {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+  @@ignore
+}
+
+// ============================================
+// PASSWORD RESET TOKENS
+// ============================================
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============================================
+// CAMPAIGN MANAGEMENT
+// ============================================
+
+model Campaign {
+  id          String         @id @default(uuid())
+  name        String
+  description String?        @db.Text
+  status      CampaignStatus @default(PREPARATION)
+
+  // Game System: the id of an InstalledGameSystem row; null = Flexible
+  gameSystem String?
+  system     InstalledGameSystem? @relation(fields: [gameSystem], references: [id], onDelete: Restrict)
+
+  // Ownership
+  ownerId String
+  owner   User   @relation("CampaignOwner", fields: [ownerId], references: [id])
+
+  // Current Map
+  currentMapId String?
+  currentMap   Map?    @relation("CurrentMap", fields: [currentMapId], references: [id])
+
+  // Vibe Tracker Settings
+  vibeSettings Json    // {periods: ["dawn", "day", "dusk", "night"], hues: {...}}
+  currentVibe  String? // Current time period
+
+  // Spirit Layer Settings
+  spiritLayerEnabled Boolean @default(false)
+  spiritLayerStyle   String  @default("wispy") // "wispy", "ethereal", "shadow", "custom"
+
+  // Chat Settings
+  chatCooldownEnabled Boolean @default(false)
+  chatCooldownSeconds Int     @default(5)
+
+  // Drawing Settings
+  // Players may draw on the map while the session is live; the GM always may.
+  playersMayDraw Boolean @default(true)
+
+  // Dice Settings
+  // When the GM clears roll history, this records when — rolls older than it
+  // are hidden from the panel. A watermark rather than a delete, because every
+  // roll including secret ones is kept deliberately for audit (see the
+  // DiceRoll.secret column), and an accidental clear should not destroy that.
+  // Null means never cleared.
+  rollHistoryClearedAt DateTime?
+
+  // Metadata
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastPlayedAt DateTime?
+
+  // Relations
+  memberships        CampaignMembership[]
+  invitations        CampaignInvitation[]
+  maps               Map[]                @relation("CampaignMaps")
+  characters         Character[]
+  messages           Message[]
+  diceRolls          DiceRoll[]
+  assets             Asset[]
+  sessions           Session[]
+  creatureTemplates  CreatureTemplate[]
+  creatureFavorites  CreatureFavorite[]
+  tokenTemplates     TokenTemplate[]
+  personalNotes      PersonalNote[]
+  diceMacros         DiceMacro[]
+  documentLinks      CampaignDocument[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([gameSystem])
+}
+
+model CampaignMembership {
+  id String @id @default(uuid())
+
+  // Relationships
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // Role
+  role CampaignRole
+
+  // Character Assignment
+  characterIds String[] // Array of character IDs this user controls
+
+  // Metadata
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, campaignId])
+  @@index([campaignId])
+  @@index([userId])
+}
+
+model CampaignInvitation {
+  id         String           @id @default(uuid())
+  campaignId String
+  campaign   Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     InvitationStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  expiresAt  DateTime?
+
+  @@unique([userId, campaignId])
+  @@index([userId, status])
+  @@index([campaignId])
+}
+
+// ============================================
+// SESSION MANAGEMENT
+// ============================================
+
+/// Notes a player or GM keeps for themselves, written in Markdown.
+///
+/// Private to whoever wrote them — including from the GM. Not to be confused
+/// with `Session.notes`, which is a shared recap the whole campaign reads, or
+/// with `TokenTemplate.notes`. Secret dice rolls are visible to the GM because
+/// disputes need settling; nothing here needs that, so "personal" means it, and
+/// every route scopes its query by the session's own user id.
+///
+/// `content` is Markdown source exactly as typed. Postgres TEXT has no
+/// practical ceiling; the limit that matters is in the validator, so the column
+/// never has to change if that limit is revisited. The list endpoint
+/// deliberately does not select it — a panel that shipped every body would
+/// transfer megabytes each time it opened.
+model PersonalNote {
+  id String @id @default(uuid())
+
+  /// Cascade: a personal note has no meaning without its author.
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Notes belong to the campaign they were written in, and go with it.
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  title   String
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// The only query shape there is: this user's notes in this campaign, most
+  /// recently edited first.
+  @@index([userId, campaignId, updatedAt])
+  /// Deleting a campaign finds its notes without reading every note.
+  @@index([campaignId])
+}
+
+model DiceMacro {
+  id String @id @default(uuid())
+
+  /// Cascade: a saved roll has no meaning without the player who saved it.
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Macros belong to the table they were made for. A homebrew subsystem from
+  /// one campaign has no business cluttering an unrelated game.
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  /// What the button says.
+  name String
+
+  /// A dice expression. Validated against the real parser on save, so a stored
+  /// macro is one that can actually be rolled — see validators/diceMacros.ts.
+  expression String
+
+  /// Who the roll is made as when the dice panel's Character box is empty.
+  /// Free text, as the box is: it names no Character row. Null for none.
+  characterName String?
+
+  /// What the roll is for, shown with it in place of the name. Null for the
+  /// name itself.
+  purpose String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Listed oldest first, so a macro keeps its place in the row. These are
+  /// buttons people build muscle memory for; ordering by `updatedAt` the way
+  /// notes do would move one to the front every time it was edited.
+  @@index([userId, campaignId, createdAt])
+  /// Deleting a campaign finds its saved rolls without reading every one.
+  @@index([campaignId])
+}
+
+model CampaignDocument {
+  id String @id @default(uuid())
+
+  /// The campaign the document is shared with. Deleting the campaign removes
+  /// the link and leaves the document itself alone.
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  /// The document. Deleting the asset removes every link to it.
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  /// Who shared it, for the audit trail. Before a user is deleted, their
+  /// shares pass to the campaign's GM or owner (services/accountDeletion.ts),
+  /// so the cascade removes none.
+  linkedById String
+  linkedBy   User   @relation(fields: [linkedById], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  /// A document is shared with a campaign once or not at all.
+  @@unique([campaignId, assetId])
+  @@index([campaignId])
+  @@index([assetId])
+}
+
+
+
+model Session {
+  id            String   @id @default(uuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  sessionNumber Int // Auto-incrementing per campaign
+
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  // Saved State
+  savedState Json? // Token positions, map state, etc.
+
+  notes String? @db.Text
+
+  @@index([campaignId])
+}
+
+// ============================================
+// GAME SYSTEMS
+// ============================================
+
+/// A game system this instance knows: the three CozyVTT ships (`builtIn`,
+/// whose sheets and rules are code, src/game-systems/registry.ts) and each
+/// package an administrator imported. `Campaign`, `Character`,
+/// `CharacterTemplate` and `CreatureTemplate` name one by its id in
+/// `gameSystem`, or none (a Flexible sheet). A row cannot be deleted while
+/// any of them names it.
+model InstalledGameSystem {
+  /// A built-in's stored value (`FIFTH_EDITION`) or a package's own id
+  /// (`[a-z0-9][a-z0-9-]{2,39}`), which an archive and a character file carry.
+  id String @id
+
+  /// One of the systems CozyVTT ships. Never imported, updated or removed.
+  builtIn Boolean @default(false)
+  /// Off: left out of the pickers; campaigns and characters already on it work as before.
+  enabled Boolean @default(true)
+
+  /// The package's name and version, as its file gives them. Null for a built-in.
+  name    String?
+  version String?
+
+  /// The package as checked and stored, keys in a fixed order. Null for a
+  /// built-in. Up to 1 MB: a list never selects it.
+  definition Json?
+  /// SHA-256 of `definition`, in hex. Null for a built-in.
+  checksum   String?
+  /// `definition` as it was before the last update. Null until one is made.
+  previousDefinition Json?
+
+  /// The administrator who imported it; null for a built-in, and once that
+  /// account is deleted.
+  importedById String?
+  importedBy   User?   @relation(fields: [importedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaigns          Campaign[]
+  characters         Character[]
+  characterTemplates CharacterTemplate[]
+  creatureTemplates  CreatureTemplate[]
+
+  @@index([importedById])
+}
+
+// ============================================
+// CHARACTER MANAGEMENT
+// ============================================
+
+model Character {
+  id String @id @default(uuid())
+
+  // Ownership
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Campaign Assignment
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  // Game System: the id of an InstalledGameSystem row; null = Flexible
+  gameSystem String?
+  system     InstalledGameSystem? @relation(fields: [gameSystem], references: [id], onDelete: Restrict)
+
+  // Character Data
+  name          String
+  tokenImageUrl String?
+
+  // Flexible Schema (JSON)
+  data Json // {notes, stats, inventory, etc.}
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([campaignId])
+  @@index([gameSystem])
+}
+
+/// A shareable starter sheet that anyone on the instance can browse and copy
+/// into a character of their own.
+///
+/// Unlike CreatureTemplate and TokenTemplate, this has no campaignId and no
+/// scope column: every template is visible to every authenticated user, which
+/// is the whole point of the feature. Who may *edit* one is decided at the
+/// route (author, admin, or a user with User.templateEditor).
+///
+/// Not to be confused with the hardcoded starter presets in
+/// backend/src/utils/character-templates/ — those are source constants served
+/// by GET /api/characters/templates/:system/:name, not rows.
+model CharacterTemplate {
+  id String @id @default(uuid())
+
+  name        String
+  description String? @db.Text
+
+  // null = flexible / system-agnostic, matching Character.gameSystem
+  gameSystem String?
+  system     InstalledGameSystem? @relation(fields: [gameSystem], references: [id], onDelete: Restrict)
+
+  /// Must reference a GLOBAL-scoped asset. A template is visible to everyone,
+  /// so a USER-scoped image would 403 for every reader but its owner.
+  tokenImageUrl String?
+
+  /// The sheet itself — same shape as Character.data for the same gameSystem.
+  data Json
+
+  /// Nullable with SetNull: deleting the author must not destroy a template
+  /// other people are still copying from.
+  createdById String?
+  createdBy   User?   @relation("CharacterTemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([gameSystem])
+  @@index([createdById])
+  @@index([name])
+}
+
+// ============================================
+// MAP & TOKEN MANAGEMENT
+// ============================================
+
+model Map {
+  id String @id @default(uuid())
+
+  // Ownership
+  campaignId String
+  campaign   Campaign @relation("CampaignMaps", fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // Map Data
+  name     String
+  imageUrl String
+  width    Int // In grid units
+  height   Int // In grid units
+  gridSize      Int    @default(50) // Pixels per grid square
+  feetPerSquare Int    @default(5)  // Feet represented by one grid square
+  diagonalRule  String @default("flat") // "flat" (5E: every diagonal one square) or "alternating" (Fantasy d20: 5 then 10 feet)
+  // The colour a map drawn in CozyVTT was made in, as #rrggbb: what
+  // Mapmaker's eraser paints. Null for a map made from a picture, and for one
+  // drawn before this was kept.
+  drawnBackground String?
+
+  // Layers
+  baseLayerUrl   String // Main map image
+  spiritLayerUrl String? // Optional spirit realm overlay
+
+  // State
+  tokens      Json // Array of token objects with positions
+  annotations Json // Array of annotations (drawings, markers)
+
+  // Walls & Fog of War
+  wallSegments    Json    @default("[]") // Array of WallSegment objects
+  fogData         Json?                  // FogState object (null = not initialized)
+  lightingEnabled Boolean @default(false) // Enable dynamic lighting/raycasting
+  fogEnabled      Boolean @default(true)  // Manual fog of war on this map; off = players see the whole map
+  globalIllumination Boolean @default(true) // Everything in line of sight is lit; off = lights and darkvision decide
+  explorationEnabled Boolean @default(true) // Players' explored areas are remembered (greyed in) on this map
+  lights          Json    @default("[]") // Array of LightSource objects
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  activeCampaigns Campaign[] @relation("CurrentMap")
+  explorations    MapExploration[]
+  drawings        MapDrawing[]
+
+  @@index([campaignId])
+}
+
+/// One drawing on one map: a stroke, a shape or a text label, with who drew
+/// it and who is sent it. Points are in whole map pixels from the map's
+/// top-left corner, as walls and lights are. `Map.annotations` predates this
+/// table and holds nothing the app reads.
+model MapDrawing {
+  id        String          @id @default(uuid())
+  mapId     String
+  map       Map             @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  /// Null once the author's account is deleted; the drawing stays, the GM's to erase.
+  authorId  String?
+  author    User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  audience  DrawingAudience @default(ALL)
+  layer     DrawingLayer    @default(MARKUP)
+  /// pen, line, arrow, rect, ellipse, polygon or text (validators/drawingLimits.ts)
+  kind      String
+  /// The stroke, #rrggbb
+  color     String
+  /// The fill, #rrggbb; null for none
+  fillColor String?
+  /// A texture name; null for a flat fill. Not accepted yet
+  pattern   String?
+  /// A glyph name, for a stamp. Not accepted yet
+  stamp     String?
+  /// Map pixels, 1 to 64
+  width     Int
+  /// Degrees, 0 to 359
+  rotation  Int             @default(0)
+  /// Drawing order within a layer, then createdAt
+  sortKey   Int             @default(0)
+  /// [[x, y], ...] in whole map pixels, top-left origin
+  points    Json
+  /// A text label's words; null for every other kind
+  text      String?
+  createdAt DateTime        @default(now())
+
+  @@index([mapId])
+  /// Deleting an account finds its drawings without reading every drawing.
+  @@index([authorId])
+}
+
+/// What one player has explored on one map: the cells their vision has
+/// covered, kept in the FogState shape so the fog helpers apply unchanged.
+/// Never read when deciding which tokens to send; it only greys in map
+/// artwork the client already holds.
+model MapExploration {
+  id     String @id @default(uuid())
+  mapId  String
+  map    Map    @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  explored  Json     // FogState: { fogCols, fogRows, cellPx, revealed: boolean[] }
+  updatedAt DateTime @updatedAt
+
+  @@unique([mapId, userId])
+  @@index([mapId])
+  @@index([userId])
+}
+
+// ============================================
+// ASSET LIBRARY
+// ============================================
+
+model Asset {
+  id String @id @default(uuid())
+
+  // Classification
+  type  AssetType
+  scope AssetScope
+
+  // Ownership
+  // Null once the uploader's account is deleted: the file stays, owned by
+  // no one, for the maps and tokens that use it.
+  uploadedById String?
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  campaignId   String? // Null for global assets
+  campaign     Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  // File Data
+  filename     String
+  originalName String
+  mimeType     String
+  fileSize     Int    // In bytes
+  filePath     String // Relative path in storage
+
+  // Metadata
+  name        String
+  description String?
+  tags        String[]
+
+  // Thumbnail
+  thumbnailPath String?
+
+  createdAt DateTime @default(now())
+
+  /// Campaigns this document has been shared with. Only meaningful for
+  /// DOCUMENT assets; the link is what grants a campaign's members the right
+  /// to read a document that is otherwise private to its uploader.
+  campaignLinks CampaignDocument[]
+
+  /// When a document's text was last read for the assets it names
+  /// (DocumentPicture). Null on every other asset, and on a document stored
+  /// before this was kept, until the server has read it
+  /// (services/sharedDocumentPictures.ts).
+  picturesReadAt   DateTime?
+  /// The assets this document's text names by their address.
+  picturesNamed    DocumentPicture[] @relation("DocumentNames")
+  /// The documents whose text names this asset by its address.
+  namedInDocuments DocumentPicture[] @relation("NamedInDocument")
+
+  @@index([campaignId])
+  @@index([type])
+  @@index([scope])
+  @@index([uploadedById])
+  /// The documents not read yet, found without reading every document.
+  @@index([type, picturesReadAt])
+}
+
+/// One asset a plain text or Markdown document names by its address
+/// (`/api/assets/<kind>/<id>`), as read from the document's text when it is
+/// uploaded, written or saved. What a shared handout shows players
+/// (services/sharedDocumentPictures.ts), and what keeps a picture from a
+/// delete that is not forced (services/assetUsage.ts), are read from here,
+/// never from the files.
+model DocumentPicture {
+  /// The document. Deleting it removes what it names.
+  documentId String
+  document   Asset  @relation("DocumentNames", fields: [documentId], references: [id], onDelete: Cascade)
+
+  /// The asset it names. Deleting that asset removes the row as well.
+  pictureId String
+  picture   Asset  @relation("NamedInDocument", fields: [pictureId], references: [id], onDelete: Cascade)
+
+  /// A document names an asset once or not at all.
+  @@id([documentId, pictureId])
+  @@index([pictureId])
+}
+
+// ============================================
+// COMMUNICATION
+// ============================================
+
+model Message {
+  id String @id @default(uuid())
+
+  // Context
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  userId String? // Null for system messages
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // The one member a WHISPER is for. The type marks a message private, and
+  // this says who it is for: deleting the recipient's account empties it,
+  // and the whisper stays its sender's alone.
+  recipientId String?
+  recipient   User?   @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+
+  // Content
+  type     MessageType
+  content  String      @db.Text
+  metadata Json? // For system messages, dice rolls, etc.
+
+  // Metadata
+  createdAt DateTime @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([campaignId, recipientId, createdAt])
+  /// Deleting an account finds its messages without reading the whole history.
+  @@index([userId])
+  /// The same for the whispers sent to it.
+  @@index([recipientId])
+}
+
+model DiceRoll {
+  id String @id @default(uuid())
+
+  // Context
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // Null once the roller's account is deleted: the roll stays in the
+  // campaign's history, as a deleted user's chat messages do.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Roll Data
+  expression String // e.g., "2d6+3"
+  result     Int
+  breakdown  Json // Detailed roll breakdown
+
+  // Character Context
+  characterName String?
+  purpose       String? // e.g., "Attack roll", "Perception check"
+
+  // The check, for a roll made against a target. Nothing writes either yet:
+  // both are null on every roll (docs/FUTURE_FEATURES.md has judging rolls).
+  /// The number the total is compared with.
+  target  Int?
+  /// How the server judged the total against the target: `success` or
+  /// `failure`, kept as text so the list can grow.
+  outcome String?
+
+  // Visibility
+  secret Boolean @default(false) // Secret rolls visible only to roller and GM
+
+  // Metadata
+  rolledAt DateTime @default(now())
+
+  @@index([campaignId, rolledAt])
+  /// Deleting an account finds its rolls without reading the whole history.
+  @@index([userId])
+}
+
+// ============================================
+// CREATURE LIBRARY
+// ============================================
+
+model CreatureTemplate {
+  id String @id @default(uuid())
+
+  // Classification
+  name         String
+  gameSystem   String?
+  system       InstalledGameSystem? @relation(fields: [gameSystem], references: [id], onDelete: Restrict)
+  source       String      @default("custom") // "srd", "custom", or a homebrew source name
+  challengeRating String?  // e.g. "1/4", "5", "20"
+
+  // Creature info
+  creatureType String?     // e.g. "Medium humanoid (goblinoid)"
+  alignment    String?     // e.g. "neutral evil"
+  imageUrl     String?     // Optional token image
+
+  // Full stat block (JSON — matches NpcStatBlock interface)
+  statBlock    Json
+
+  // Token placement defaults
+  size         Json        @default("{\"width\":1,\"height\":1}") // Size object
+  disposition  String      @default("hostile")                     // friendly/neutral/hostile
+  displayMode  String      @default("pog")                         // pog/top-down/full-art
+
+  // Who made it: null for the seeded SRD creatures, and for any whose
+  // author's account has been deleted, which keeps the creature. `source`
+  // says whether it is SRD or homebrew.
+  createdById  String?
+  createdBy    User?      @relation("CreatureTemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  campaignId   String?    // null = available globally, set = campaign-specific
+  campaign     Campaign?  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  favorites CreatureFavorite[]
+
+  @@index([gameSystem])
+  @@index([source])
+  @@index([campaignId])
+  @@index([name])
+  @@index([createdById])
+}
+
+// ============================================
+// CREATURE FAVORITES (per-campaign, per-user)
+// ============================================
+
+model CreatureFavorite {
+  id         String   @id @default(uuid())
+  campaignId String
+  userId     String
+  creatureId String
+  createdAt  DateTime @default(now())
+
+  campaign Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creature CreatureTemplate  @relation(fields: [creatureId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId, creatureId])
+  @@index([campaignId, userId])
+  @@index([creatureId])
+}
+
+// ============================================
+// TOKEN TEMPLATES (reusable token configurations)
+// ============================================
+
+model TokenTemplate {
+  id          String  @id @default(uuid())
+  name        String
+  imageUrl    String?
+  type        String  @default("object") // 'player' | 'npc' | 'object'
+  disposition String? // 'friendly' | 'neutral' | 'hostile' | null
+  displayMode String  @default("pog") // 'pog' | 'top-down' | 'full-art'
+  size        Json    @default("{\"width\":1,\"height\":1}")
+  notes       String? @db.Text
+  hp          Json? // { current, max, temp } or null
+  showHpBar   Boolean @default(false)
+  statBlock   Json? // NpcStatBlock or null
+  sightRadius Float? // For dynamic lighting (grid squares)
+
+  // Ownership
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([name])
+}
+
+// ============================================
+// SYSTEM LOGS
+// ============================================
+
+model SystemLog {
+  id String @id @default(uuid())
+
+  level   LogLevel
+  message String   @db.Text
+  context Json? // Additional context data
+
+  userId     String?
+  campaignId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([level, createdAt])
+}
+
+// ============================================
+// SYSTEM SETTINGS
+// ============================================
+
+// How people sign in: with a password, through an OpenID Connect provider, or
+// both (services/signInSettings). One row, with id 1. Apart from
+// SystemSettings, whose whole row an API key with the Settings permission may
+// read. An environment variable overrides any field here.
+model SignInSettings {
+  id             Int     @id @default(1)
+  passwordSignIn Boolean @default(true)
+
+  // The provider
+  openidEnabled         Boolean @default(false)
+  issuerUrl             String  @default("")
+  tokenIssuer           String  @default("")
+  authorizationEndpoint String  @default("")
+  tokenEndpoint         String  @default("")
+  userinfoEndpoint      String  @default("")
+  jwksUri               String  @default("")
+  clientId              String  @default("")
+  // Encrypted under SESSION_SECRET (utils/sealed).
+  clientSecret          String  @default("") @db.Text
+
+  // Roles and permissions from the provider
+  groupsClaim      String @default("")
+  adminGroup       String @default("")
+  userGroup        String @default("")
+  permissionsClaim String @default("")
+
+  // Signing in
+  matchBy       String  @default("none") // "none" | "email"
+  autoRegister  Boolean @default(false)
+  autoLaunch    Boolean @default(false)
+  skipTwoFactor Boolean @default(false)
+  buttonText    String  @default("")
+
+  updatedAt DateTime @updatedAt
+}
+
+model SystemSettings {
+  id String @id @default(uuid())
+
+  // Setup Wizard State
+  setupCompleted Boolean @default(false)
+
+  // Instance Configuration
+  instanceName String  @default("CozyVTT")
+
+  // User Registration Settings
+  allowRegistration Boolean @default(false)
+  requireAdminApproval Boolean @default(true)
+
+  // Appearance
+  themeId           String  @default("cozy-default")
+  customThemeColors Json?
+  fontId            String  @default("default")
+  customLogoUrl     String?
+  customFaviconUrl  String?
+  customMascotUrl   String?
+
+  // Personal API keys for the whole instance. Off, as a new or upgraded
+  // instance starts: every key is refused and nobody may make one, whatever
+  // their account allows. An administrator turns it on.
+  apiKeysEnabled Boolean @default(false)
+
+  // Campaign Export/Import
+  campaignExportSizeLimit Int @default(524288000) // 500 MB in bytes
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
