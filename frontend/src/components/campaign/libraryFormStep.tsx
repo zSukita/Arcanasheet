@@ -76,7 +76,7 @@ export function BackToList({ onClick }: { onClick: () => void }) {
         className="touch-target inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:text-brand-ink/80 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        Back to the list
+        Voltar para a lista
       </button>
     </div>
   );

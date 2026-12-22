@@ -33,9 +33,9 @@ export default function AssetInUseDialog({
   return (
     <ConfirmDialog
       isOpen={isOpen}
-      title="Asset is in use"
-      message={`"${assetName}" is still in use. If you delete it anyway, the file is removed for good and each place listed below is left without it.`}
-      confirmLabel="Delete anyway"
+      title="Arquivo em uso"
+      message={`"${assetName}" ainda está em uso. Se você excluir mesmo assim, o arquivo será removido permanentemente e cada local listado abaixo ficará sem ele.`}
+      confirmLabel="Excluir mesmo assim"
       variant="danger"
       isLoading={isLoading}
       onConfirm={onConfirm}
@@ -45,7 +45,7 @@ export default function AssetInUseDialog({
         {usage.map((use, index) => (
           <li key={index}>{describeAssetUse(use)}</li>
         ))}
-        {omitted > 0 && <li>and {omitted} more</li>}
+        {omitted > 0 && <li>e mais {omitted}</li>}
       </ul>
     </ConfirmDialog>
   );

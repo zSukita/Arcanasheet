@@ -50,9 +50,9 @@ export function fieldInWords(path: string): string {
 /** The server's reason, with a bound on a number put in words. Any other reason is the server's own. */
 function reasonInWords(message: string): string {
   const most = /^Too big: expected number to be <=(-?\d+)$/.exec(message);
-  if (most) return `Can be at most ${most[1]}`;
+  if (most) return `Pode ser no máximo ${most[1]}`;
   const least = /^Too small: expected number to be >=(-?\d+)$/.exec(message);
-  if (least) return `Must be at least ${least[1]}`;
+  if (least) return `Deve ser pelo menos ${least[1]}`;
   return message;
 }
 
@@ -76,5 +76,5 @@ export function refusedSaveMessage(
     return field ? `${field}: ${reason}` : reason;
   });
   const more = issues.length - named.length;
-  return `Not saved. ${named.join('; ')}${more > 0 ? ` and ${more} more.` : ''}`;
+  return `Não salvo. ${named.join('; ')}${more > 0 ? ` e mais ${more}.` : ''}`;
 }

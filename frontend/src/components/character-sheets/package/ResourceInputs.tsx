@@ -22,7 +22,7 @@ import { BOX } from './editorBoxes';
 
 type ResourcePart = (typeof PACKAGE_RESOURCE_PARTS)[number];
 
-const PART_WORDS: Readonly<Record<ResourcePart, string>> = { current: 'Current', maximum: 'Maximum', temporary: 'Temporary' };
+const PART_WORDS: Readonly<Record<ResourcePart, string>> = { current: 'Atual', maximum: 'Máximo', temporary: 'Temporário' };
 
 interface ResourceInputsProps {
   resource: PackageResourceField | PackageResourceSection;
@@ -43,7 +43,7 @@ export const ResourceInputs: React.FC<ResourceInputsProps> = ({ resource, label,
           <div key={part} className="flex-1 min-w-24 space-y-1">
             <span aria-hidden="true" className="block text-xs text-stone-gray">{PART_WORDS[part]}</span>
             <PackageNumberInput
-              aria-label={`${label}, ${part}`}
+              aria-label={`${label}, ${PART_WORDS[part]}`}
               value={part === 'current' ? current : parts.get(part)}
               bounds={packageResourcePartBounds(resource, part)}
               onChange={(next) => editing.change(resource.id, (stored) => withKey(stored, part, next))}
@@ -51,7 +51,7 @@ export const ResourceInputs: React.FC<ResourceInputsProps> = ({ resource, label,
             />
           </div>
         ))}
-        {!stores.has('maximum') && <span className="pb-2 text-base text-ink">{`of ${numberText(maximum)}`}</span>}
+        {!stores.has('maximum') && <span className="pb-2 text-base text-ink">{`de ${numberText(maximum)}`}</span>}
       </div>
       {current !== null && maximum !== null && maximum > 0 && (
         <ResourceBar value={current} of={maximum} fillClassName="bg-brand/50" borderClassName="border-ink/20" />

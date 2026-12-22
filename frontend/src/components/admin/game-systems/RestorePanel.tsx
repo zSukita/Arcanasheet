@@ -46,7 +46,7 @@ export function RestorePanel({ system, name, version, onChanged, onOpenBackups }
     let current = true;
     adminService.previewGameSystemRestore(system.id).then(
       (summary) => { if (current) setPreview({ kind: 'ready', summary }); },
-      (err: unknown) => { if (current) setPreview({ kind: 'refused', refusal: readRefusal(err, 'Failed to read the earlier version') }); },
+      (err: unknown) => { if (current) setPreview({ kind: 'refused', refusal: readRefusal(err, 'Falha ao ler a versão anterior') }); },
     );
     return () => { current = false; };
   }, [system.id]);
@@ -62,7 +62,7 @@ export function RestorePanel({ system, name, version, onChanged, onOpenBackups }
       });
       onChanged(system.id);
     } catch (err) {
-      setRefusal(readRefusal(err, 'Failed to restore the game system'));
+      setRefusal(readRefusal(err, 'Falha ao restaurar o sistema de jogo'));
       if (listIsStale(err)) onChanged(system.id);
     } finally {
       setBusy(false);
@@ -70,10 +70,10 @@ export function RestorePanel({ system, name, version, onChanged, onOpenBackups }
   };
 
   return (
-    <section aria-label={`Restore ${name}`} className="space-y-3 text-xs">
+    <section aria-label={`Restaurar ${name}`} className="space-y-3 text-xs">
       {result === null && (
         <p className="text-stone-gray wrap-anywhere">
-          {`Restoring puts back version ${putBack}, the version the last update replaced. It is an update to that version: the characters and templates on ${name} are brought to it, and the version installed now becomes the one a restore puts back.`}
+          {`Restaurar reinstala a versão ${putBack}, que foi substituída pela última atualização. Funciona como uma atualização para essa versão: os personagens e modelos em ${name} são convertidos para ela, e a versão instalada agora passa a ser a versão disponível para uma futura restauração.`}
         </p>
       )}
       {/* Always on the page, so a screen reader hears the reading start and finish and the answer arrive. */}
@@ -81,14 +81,14 @@ export function RestorePanel({ system, name, version, onChanged, onOpenBackups }
         {preview.kind === 'loading' && (
           <p className="flex items-center gap-2 text-warm-gray">
             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-            Reading the earlier version…
+            Lendo a versão anterior…
           </p>
         )}
-        {preview.kind === 'ready' && result === null && <p className="sr-only">The preview is ready.</p>}
+        {preview.kind === 'ready' && result === null && <p className="sr-only">A pré-visualização está pronta.</p>}
         {result && (
           <div className="bg-moss-green/10 border border-moss-green/30 rounded-lg p-3 space-y-2 text-stone-gray">
             <p className="text-brand-ink">{result.message}</p>
-            <p className="wrap-anywhere">{`Version ${result.installed} is installed now.`}</p>
+            <p className="wrap-anywhere">{`A versão ${result.installed} está instalada agora.`}</p>
             {result.changes !== null && <ChangeReport report={result.changes} />}
             {result.moved !== null && movedSentences(result.moved).map((line) => <p key={line}>{line}</p>)}
             {result.creatureValues !== null && creatureMovedSentences(result.creatureValues).map((line) => <p key={line}>{line}</p>)}
@@ -100,11 +100,11 @@ export function RestorePanel({ system, name, version, onChanged, onOpenBackups }
         <>
           <ChangesFromInstalled installed={preview.summary.installed} version={preview.summary.version} restoring />
           <BackupNotice onOpenBackups={onOpenBackups} disabled={busy}>
-            Download a backup first: a restore changes what characters and creatures hold, and it cannot be undone except by restoring a backup.
+            Baixe um backup primeiro: uma restauração altera os dados de personagens e criaturas e só pode ser desfeita restaurando um backup.
           </BackupNotice>
           <Button onClick={() => { void restore(); }} disabled={busy} className="flex items-center gap-2 text-sm py-1.5 px-3">
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <History className="w-3.5 h-3.5" aria-hidden="true" />}
-            Restore
+            Restaurar
           </Button>
         </>
       )}

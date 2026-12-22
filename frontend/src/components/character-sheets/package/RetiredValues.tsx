@@ -59,7 +59,7 @@ const RAW_SHOWN = 500;
 function valueText(value: unknown, options?: readonly PackageRetiredName[]): string {
   if (typeof value === 'string') return options === undefined ? value : nameOf(options, value);
   if (typeof value === 'number' && Number.isFinite(value)) return numberText(value);
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
   try {
     return (JSON.stringify(value) ?? '').slice(0, RAW_SHOWN);
   } catch {
@@ -68,7 +68,7 @@ function valueText(value: unknown, options?: readonly PackageRetiredName[]): str
 }
 
 /** What each part of a resource is called, for every part the shared rules name. */
-const RESOURCE_PART_NAMES: Readonly<Record<(typeof PACKAGE_RESOURCE_PARTS)[number], string>> = { current: 'Current', maximum: 'Maximum', temporary: 'Temporary' };
+const RESOURCE_PART_NAMES: Readonly<Record<(typeof PACKAGE_RESOURCE_PARTS)[number], string>> = { current: 'Atual', maximum: 'Máximo', temporary: 'Temporário' };
 
 /** A resource's numbers, each by its name, in the order the shared rules name them. */
 function resourceText(value: unknown): string {
@@ -109,13 +109,13 @@ function rowLines(kept: PackageRetiredValue, partId: string, sheet: unknown, def
       const text = storedText(cells.get('text')) || textOnSheet(sheet, definition, partId, id) || id;
       const ticked = cells.get('checked');
       const rest = [...cells].filter(([key]) => !['id', 'text', 'checked'].includes(key)).map(([key, cell]) => `${key}: ${valueText(cell)}`);
-      return [text, ...(typeof ticked === 'boolean' ? [ticked ? 'ticked' : 'not ticked'] : []), ...rest].join(', ');
+      return [text, ...(typeof ticked === 'boolean' ? [ticked ? 'marcado' : 'não marcado'] : []), ...rest].join(', ');
     });
   }
   if (Array.isArray(value)) {
     return value.map((row: unknown, index) => {
       const cells = ownKeys(row);
-      const name = textOnSheet(sheet, definition, partId, storedText(cells.get('id'))) || `Row ${index + 1}`;
+      const name = textOnSheet(sheet, definition, partId, storedText(cells.get('id'))) || `Linha ${index + 1}`;
       return `${name}: ${cellsText(cells, kept.columns)}`;
     });
   }
@@ -133,7 +133,7 @@ function KeptValue({ kept, partId, sheet, definition }: { kept: PackageRetiredVa
   return (
     <div className="space-y-1">
       {kept.gmOnly === true && <GmOnlyTag />}
-      <p className="text-xs text-ink-secondary">{`Version ${kept.version}, kept here since ${leftOn(kept.retiredAt)}`}</p>
+      <p className="text-xs text-ink-secondary">{`Versão ${kept.version}, mantido aqui desde ${leftOn(kept.retiredAt)}`}</p>
       {lines === null ? (
         <p className="text-sm text-ink whitespace-pre-wrap break-words">{text}</p>
       ) : (
@@ -163,13 +163,13 @@ export const RetiredNotice: React.FC<{ sheet: unknown; readerIsGm?: boolean; tar
   if (visibleEntries(sheet, readerIsGm).length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-ink/20 bg-ink/5 px-3 py-2 text-sm text-ink-secondary">
-      <span>Some values on this sheet no longer have a place on it.</span>
+      <span>Alguns valores desta ficha não têm mais lugar nela.</span>
       <button
         type="button"
         onClick={() => scrollToAnchor(targetId)}
         className="touch-target text-left font-medium text-brand-ink underline wrap-anywhere focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand rounded-sm"
       >
-        See Values no longer on the sheet
+        Ver Valores que não estão mais na ficha
       </button>
     </div>
   );
@@ -192,8 +192,8 @@ export const RetiredValues: React.FC<RetiredValuesProps> = ({ anchorId, sheet, d
   };
   const panel = (
     <KeptValuesPanel
-      title="Values no longer on the sheet"
-      description="The game system was updated, and its new version has no place for these values, so they are kept here as they were. Nothing on the sheet uses them, and they cannot be changed. One goes back into its field if a later version gives the field back."
+      title="Valores que não estão mais na ficha"
+      description="O sistema de jogo foi atualizado e sua nova versão não tem lugar para esses valores, por isso eles são mantidos aqui como estavam. Nada na ficha os utiliza e eles não podem ser alterados. Um valor volta para seu campo se uma versão futura trouxer o campo de volta."
     >
       <dl className="space-y-3">
         {entries.map(([id, entry, values]) => {
@@ -202,8 +202,8 @@ export const RetiredValues: React.FC<RetiredValuesProps> = ({ anchorId, sheet, d
               <dt className="flex items-start justify-between gap-2 wrap-anywhere">
                 <span className="min-w-0 text-xs font-semibold text-ink-secondary uppercase">{entry.label}</span>
                 {onDiscard !== undefined && (
-                  <Button variant="secondary" size="sm" className="shrink-0" aria-label={`Discard ${entry.label}`} onClick={() => setAsking({ id, label: entry.label })}>
-                    Discard
+                  <Button variant="secondary" size="sm" className="shrink-0" aria-label={`Descartar ${entry.label}`} onClick={() => setAsking({ id, label: entry.label })}>
+                    Descartar
                   </Button>
                 )}
               </dt>
@@ -218,9 +218,9 @@ export const RetiredValues: React.FC<RetiredValuesProps> = ({ anchorId, sheet, d
       </dl>
       <ConfirmDialog
         isOpen={asking !== null}
-        title="Discard this value"
-        message={`The value kept for ${asking?.label ?? ''} is deleted and cannot be brought back. Nothing on the sheet itself changes.`}
-        confirmLabel="Discard"
+        title="Descartar este valor"
+        message={`O valor mantido para ${asking?.label ?? ''} será excluído e não poderá ser recuperado. Nada na ficha em si será alterado.`}
+        confirmLabel="Descartar"
         isLoading={discarding}
         onConfirm={() => { void discard(); }}
         onCancel={() => setAsking(null)}

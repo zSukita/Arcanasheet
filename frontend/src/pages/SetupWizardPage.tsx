@@ -62,7 +62,7 @@ export default function SetupWizardPage() {
   });
 
   const [systemConfig, setSystemConfig] = useState<SystemConfigData>({
-    instanceName: 'CozyVTT',
+    instanceName: 'Arcanasheet',
     enableRegistration: false,
   });
 
@@ -113,36 +113,36 @@ export default function SetupWizardPage() {
 
     // Setup token
     if (!setupToken.trim()) {
-      errors.setupToken = 'Setup token is required';
+      errors.setupToken = 'O token de configuração é obrigatório';
     }
 
     // Display name
     if (adminData.displayName.trim().length < DISPLAY_NAME_MIN_LENGTH) {
-      errors.displayName = 'Display name is required';
+      errors.displayName = 'O nome de exibição é obrigatório';
     } else if (adminData.displayName.trim().length > DISPLAY_NAME_MAX_LENGTH) {
-      errors.displayName = `Display name must be ${DISPLAY_NAME_MAX_LENGTH} characters or fewer`;
+      errors.displayName = `O nome de exibição deve ter no máximo ${DISPLAY_NAME_MAX_LENGTH} caracteres`;
     }
 
     // Email
     if (!adminData.email) {
-      errors.email = 'Email is required';
+      errors.email = 'O e-mail é obrigatório';
     } else if (!isValidEmail(adminData.email)) {
-      errors.email = 'Please enter a valid email address';
+      errors.email = 'Informe um endereço de e-mail válido';
     }
 
     // Password
     if (!adminData.password) {
-      errors.password = 'Password is required';
+      errors.password = 'A senha é obrigatória';
     } else if (!isStrongPassword(adminData.password)) {
       errors.password =
-        'Password must be at least 12 characters with uppercase, lowercase, number, and special character';
+        'A senha deve ter pelo menos 12 caracteres, com letra maiúscula, minúscula, número e caractere especial';
     }
 
     // Confirm password
     if (!adminData.confirmPassword) {
-      errors.confirmPassword = 'Please confirm your password';
+      errors.confirmPassword = 'Confirme sua senha';
     } else if (adminData.password !== adminData.confirmPassword) {
-      errors.confirmPassword = 'Passwords do not match';
+      errors.confirmPassword = 'As senhas não coincidem';
     }
 
     setFieldErrors(errors);
@@ -153,9 +153,9 @@ export default function SetupWizardPage() {
     const errors: Record<string, string> = {};
 
     if (!systemConfig.instanceName) {
-      errors.instanceName = 'Instance name is required';
+      errors.instanceName = 'O nome da instância é obrigatório';
     } else if (systemConfig.instanceName.length < 2) {
-      errors.instanceName = 'Instance name must be at least 2 characters';
+      errors.instanceName = 'O nome da instância deve ter pelo menos 2 caracteres';
     }
 
     setFieldErrors(errors);
@@ -230,9 +230,9 @@ export default function SetupWizardPage() {
       if (serverError) {
         setError(apiErrorMessage(err) || serverError);
       } else if (apiErrorStatus(err) === 400) {
-        setError('Setup has already been completed');
+        setError('A configuração inicial já foi concluída');
       } else {
-        setError('An error occurred during setup. Please try again.');
+        setError('Ocorreu um erro durante a configuração inicial. Tente novamente.');
       }
     } finally {
       setLoading(false);
@@ -283,7 +283,7 @@ export default function SetupWizardPage() {
       <div
         className="min-h-page flex items-center justify-center bg-linear-to-br/srgb from-soft-cream via-parchment to-warm-amber/20"
         aria-live="polite"
-        aria-label="Checking setup status"
+        aria-label="Verificando status da configuração inicial"
       >
         <Loader2 className="w-8 h-8 text-brand-ink animate-spin" aria-hidden="true" />
       </div>
@@ -296,13 +296,13 @@ export default function SetupWizardPage() {
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <img src={mascotUrl} alt="CozyVTT" className="w-20 h-20 object-contain animate-pulse-soft" />
+            <img src={mascotUrl} alt="Arcanasheet" className="w-20 h-20 object-contain animate-pulse-soft" />
           </div>
           <h1 className="text-4xl font-bold text-brand-ink font-heading">
-            CozyVTT Setup
+            Configuração Inicial do Arcanasheet
           </h1>
           <p className="mt-2 text-warm-gray">
-            Let's get your Virtual Tabletop ready
+            Vamos preparar sua mesa virtual de RPG
           </p>
         </div>
 
@@ -353,7 +353,7 @@ export default function SetupWizardPage() {
             }`}
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            Voltar
           </Button>
 
           {currentStep < totalSteps ? (
@@ -363,7 +363,7 @@ export default function SetupWizardPage() {
               disabled={loading}
               className="flex items-center gap-2"
             >
-              Next
+              Avançar
               <ArrowRight className="w-4 h-4" />
             </Button>
           ) : (
@@ -395,11 +395,11 @@ export default function SetupWizardPage() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Completing Setup...
+                    Concluindo configuração...
                   </>
                 ) : (
                   <>
-                    Complete Setup
+                    Concluir configuração
                     <CheckCircle className="w-4 h-4" />
                   </>
                 )}
@@ -426,34 +426,34 @@ function Step1Welcome() {
 
       <div>
         <h2 className="text-2xl font-bold text-brand-ink mb-3">
-          Welcome to CozyVTT!
+          Bem-vindo ao Arcanasheet!
         </h2>
         <p className="text-stone-gray max-w-xl mx-auto">
-          This wizard will guide you through setting up your self-hosted Virtual
-          Tabletop for cozy, narrative-driven campaigns.
+          Este assistente vai guiar você na configuração da sua mesa virtual de RPG
+          auto-hospedada para campanhas envolventes e narrativas.
         </p>
       </div>
 
       <div className="glass-panel p-6 text-left space-y-4 bg-warm-amber/5">
-        <h3 className="font-semibold text-brand-ink">What we'll set up:</h3>
+        <h3 className="font-semibold text-brand-ink">O que vamos configurar:</h3>
         <ul className="space-y-2 text-sm text-stone-gray">
           <li className="flex items-start gap-2">
             <CheckCircle className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
-            <span>Create your administrator account</span>
+            <span>Criar sua conta de administrador</span>
           </li>
           <li className="flex items-start gap-2">
             <CheckCircle className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
-            <span>Configure basic system settings</span>
+            <span>Definir as configurações básicas do sistema</span>
           </li>
           <li className="flex items-start gap-2">
             <CheckCircle className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
-            <span>Complete the installation process</span>
+            <span>Concluir o processo de instalação</span>
           </li>
         </ul>
       </div>
 
       <p className="text-sm text-warm-gray">
-        This process takes about 2 minutes. Click Next to begin.
+        Este processo leva cerca de 2 minutos. Clique em Avançar para começar.
       </p>
     </div>
   );
@@ -477,10 +477,10 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
     <div className="space-y-6">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-brand-ink mb-2">
-          Create Admin Account
+          Criar Conta de Administrador
         </h2>
         <p className="text-sm text-stone-gray">
-          This account will have full system access
+          Esta conta terá acesso completo ao sistema
         </p>
       </div>
 
@@ -488,7 +488,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
         {/* Setup token */}
         <div className="glass-panel p-4 bg-warm-amber/5">
           <label htmlFor="setupToken" className="block text-sm font-medium text-brand-ink mb-1">
-            Setup token
+            Token de configuração
           </label>
           <input
             id="setupToken"
@@ -498,14 +498,14 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             className={`input-cozy w-full font-mono ${
               fieldErrors.setupToken ? 'border-spirit-red' : ''
             }`}
-            placeholder="Paste the token from the backend log"
+            placeholder="Cole o token exibido no log do backend"
             autoComplete="off"
             spellCheck={false}
           />
           <p className="mt-1 text-xs text-stone-gray">
-            Proves you run this server. Find it in the backend log, in a line that starts
-            &quot;Setup is not complete&quot;: run <code className="font-mono">docker compose logs backend</code> on
-            the server. If you set SETUP_TOKEN in your .env file, enter that value instead.
+            Comprova que você administra este servidor. Encontre-o no log do backend, na linha que começa com
+            &quot;Setup is not complete&quot;: execute <code className="font-mono">docker compose logs backend</code> no
+            servidor. Se definiu SETUP_TOKEN no seu arquivo .env, informe esse valor.
           </p>
           {fieldErrors.setupToken && (
             <p className="mt-1 text-xs text-danger-ink">{fieldErrors.setupToken}</p>
@@ -515,7 +515,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
         {/* Display Name */}
         <div>
           <label htmlFor="displayName" className="block text-sm font-medium text-brand-ink mb-1">
-            Display Name
+            Nome de exibição
           </label>
           <input
             id="displayName"
@@ -525,7 +525,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             className={`input-cozy w-full ${
               fieldErrors.displayName ? 'border-spirit-red' : ''
             }`}
-            placeholder="Your name"
+            placeholder="Seu nome"
             maxLength={DISPLAY_NAME_MAX_LENGTH}
           />
           {fieldErrors.displayName && (
@@ -536,7 +536,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
         {/* Email */}
         <div>
           <label htmlFor="email" className="block text-sm font-medium text-brand-ink mb-1">
-            Email Address
+            Endereço de e-mail
           </label>
           <input
             id="email"
@@ -546,7 +546,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             className={`input-cozy w-full ${
               fieldErrors.email ? 'border-spirit-red' : ''
             }`}
-            placeholder="admin@example.com"
+            placeholder="admin@exemplo.com"
           />
           {fieldErrors.email && (
             <p className="mt-1 text-xs text-danger-ink">{fieldErrors.email}</p>
@@ -556,7 +556,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
         {/* Password */}
         <div>
           <label htmlFor="password" className="block text-sm font-medium text-brand-ink mb-1">
-            Password
+            Senha
           </label>
           <input
             id="password"
@@ -566,7 +566,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             className={`input-cozy w-full ${
               fieldErrors.password ? 'border-spirit-red' : ''
             }`}
-            placeholder="At least 12 characters"
+            placeholder="Pelo menos 12 caracteres"
           />
           {fieldErrors.password && (
             <p className="mt-1 text-xs text-danger-ink">{fieldErrors.password}</p>
@@ -581,7 +581,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             htmlFor="confirmPassword"
             className="block text-sm font-medium text-brand-ink mb-1"
           >
-            Confirm Password
+            Confirmar senha
           </label>
           <input
             id="confirmPassword"
@@ -591,7 +591,7 @@ function Step2AdminAccount({ data, setData, setupToken, setSetupToken, fieldErro
             className={`input-cozy w-full ${
               fieldErrors.confirmPassword ? 'border-spirit-red' : ''
             }`}
-            placeholder="Re-enter your password"
+            placeholder="Digite sua senha novamente"
           />
           {fieldErrors.confirmPassword && (
             <p className="mt-1 text-xs text-danger-ink">{fieldErrors.confirmPassword}</p>
@@ -617,10 +617,10 @@ function Step3SystemConfig({ data, setData, fieldErrors }: Step3Props) {
     <div className="space-y-6">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-brand-ink mb-2">
-          System Configuration
+          Configuração do Sistema
         </h2>
         <p className="text-sm text-stone-gray">
-          Customize your CozyVTT instance
+          Personalize sua instância do Arcanasheet
         </p>
       </div>
 
@@ -631,7 +631,7 @@ function Step3SystemConfig({ data, setData, fieldErrors }: Step3Props) {
             htmlFor="instanceName"
             className="block text-sm font-medium text-brand-ink mb-1"
           >
-            Instance Name
+            Nome da instância
           </label>
           <input
             id="instanceName"
@@ -641,10 +641,10 @@ function Step3SystemConfig({ data, setData, fieldErrors }: Step3Props) {
             className={`input-cozy w-full ${
               fieldErrors.instanceName ? 'border-spirit-red' : ''
             }`}
-            placeholder="CozyVTT"
+            placeholder="Arcanasheet"
           />
           <p className="mt-1 text-xs text-warm-gray">
-            Shown in the browser tab and in the emails the instance sends
+            Exibido na aba do navegador e nos e-mails enviados pela instância
           </p>
           {fieldErrors.instanceName && (
             <p className="mt-1 text-xs text-danger-ink">{fieldErrors.instanceName}</p>
@@ -668,14 +668,14 @@ function Step3SystemConfig({ data, setData, fieldErrors }: Step3Props) {
                 htmlFor="enableRegistration"
                 className="block text-sm font-medium text-brand-ink cursor-pointer"
               >
-                Enable Public Registration
+                Permitir cadastro público
               </label>
               <p className="mt-1 text-xs text-stone-gray">
-                Allow anyone to create an account on this instance. You can change this
-                later in system settings.
+                Permite que qualquer pessoa crie uma conta nesta instância. Você pode alterar
+                isso depois nas configurações do sistema.
               </p>
               <p className="mt-2 text-xs text-accent-ink font-medium">
-                ⚠️ Recommended: Keep this disabled for private instances
+                ⚠️ Recomendado: mantenha desativado em instâncias privadas
               </p>
             </div>
           </div>
@@ -699,10 +699,10 @@ function Step4Review({ adminData, systemConfig }: Step4Props) {
     <div className="space-y-6">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-brand-ink mb-2">
-          Review & Confirm
+          Revisar e Confirmar
         </h2>
         <p className="text-sm text-stone-gray">
-          Please review your configuration before completing setup
+          Revise suas configurações antes de concluir a configuração inicial
         </p>
       </div>
 
@@ -711,24 +711,24 @@ function Step4Review({ adminData, systemConfig }: Step4Props) {
         <div className="glass-panel p-4 bg-moss-green/5">
           <h3 className="font-semibold text-brand-ink mb-3 flex items-center gap-2">
             <Shield className="w-5 h-5" />
-            Administrator Account
+            Conta de Administrador
           </h3>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Display Name:</dt>
+              <dt className="text-warm-gray">Nome de exibição:</dt>
               <dd className="text-brand-ink font-medium">{adminData.displayName}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Email:</dt>
+              <dt className="text-warm-gray">E-mail:</dt>
               <dd className="text-brand-ink font-medium">{adminData.email}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Password:</dt>
+              <dt className="text-warm-gray">Senha:</dt>
               <dd className="text-stone-gray">••••••••••••</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Setup token:</dt>
-              <dd className="text-stone-gray">Entered</dd>
+              <dt className="text-warm-gray">Token de configuração:</dt>
+              <dd className="text-stone-gray">Informado</dd>
             </div>
           </dl>
         </div>
@@ -737,21 +737,21 @@ function Step4Review({ adminData, systemConfig }: Step4Props) {
         <div className="glass-panel p-4 bg-warm-amber/5">
           <h3 className="font-semibold text-brand-ink mb-3 flex items-center gap-2">
             <Settings className="w-5 h-5" />
-            System Configuration
+            Configuração do Sistema
           </h3>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Instance Name:</dt>
+              <dt className="text-warm-gray">Nome da instância:</dt>
               <dd className="text-brand-ink font-medium">{systemConfig.instanceName}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-warm-gray">Public Registration:</dt>
+              <dt className="text-warm-gray">Cadastro público:</dt>
               <dd
                 className={`font-medium ${
                   systemConfig.enableRegistration ? 'text-accent-ink' : 'text-stone-gray'
                 }`}
               >
-                {systemConfig.enableRegistration ? 'Enabled' : 'Disabled'}
+                {systemConfig.enableRegistration ? 'Ativado' : 'Desativado'}
               </dd>
             </div>
           </dl>
@@ -760,9 +760,9 @@ function Step4Review({ adminData, systemConfig }: Step4Props) {
         {/* Confirmation Message */}
         <div className="glass-panel p-4 border-2 border-moss-green/30">
           <p className="text-sm text-stone-gray text-center">
-            Click <span className="font-medium text-brand-ink">Complete Setup</span> to
-            create your admin account and finish the installation. You will be
-            automatically logged in and redirected to the dashboard.
+            Clique em <span className="font-medium text-brand-ink">Concluir configuração</span> para
+            criar sua conta de administrador e finalizar a instalação. Você será conectado
+            automaticamente e redirecionado para o painel.
           </p>
         </div>
       </div>

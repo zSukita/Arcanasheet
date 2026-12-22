@@ -60,7 +60,7 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
       showToast(message, 'success');
       onChanged(system.id);
     } catch (err) {
-      setRefusal(readRefusal(err, 'Failed to change the game system'));
+      setRefusal(readRefusal(err, 'Falha ao alterar o sistema de jogo'));
       if (listIsStale(err)) onChanged(system.id);
     } finally {
       setBusy(null);
@@ -74,7 +74,7 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
     try {
       setRemoval(await adminService.gameSystemRemoval(system.id));
     } catch (err) {
-      setRefusal(readRefusal(err, 'Failed to count what is on the game system'));
+      setRefusal(readRefusal(err, 'Falha ao contar o que usa este sistema de jogo'));
       if (listIsStale(err)) onChanged(system.id);
     } finally {
       setBusy(null);
@@ -89,11 +89,11 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
     try {
       await (convert ? adminService.removeGameSystem(system.id, system.id) : adminService.removeGameSystem(system.id));
       setRemoval(null);
-      showToast(convert ? 'Game system removed, and what was on it converted' : 'Game system removed', 'success');
+      showToast(convert ? 'Sistema de jogo removido e os itens que o usavam foram convertidos' : 'Sistema de jogo removido', 'success');
       onChanged(system.id);
     } catch (err) {
       setRemoval(null);
-      setRefusal(readRefusal(err, 'Failed to remove the game system'));
+      setRefusal(readRefusal(err, 'Falha ao remover o sistema de jogo'));
       onChanged(system.id);
     } finally {
       setBusy(null);
@@ -111,12 +111,12 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
         <h4 className="font-semibold text-brand-ink text-sm min-w-0 wrap-anywhere">{name}</h4>
         {/* TODO(ui): a package the server could not load is marked Enabled like a working one, and only the server log says otherwise; the row should say that it could not be loaded, and that updating or removing it goes ahead without it. */}
         {system.builtIn ? (
-          <span className="text-xs rounded-full px-2 py-0.5 bg-moss-green/10 text-brand-ink">Part of CozyVTT</span>
+          <span className="text-xs rounded-full px-2 py-0.5 bg-moss-green/10 text-brand-ink">Integrado ao Arcanasheet</span>
         ) : system.enabled ? (
-          <span className="text-xs rounded-full px-2 py-0.5 bg-success/10 text-success-ink">Enabled</span>
+          <span className="text-xs rounded-full px-2 py-0.5 bg-success/10 text-success-ink">Ativado</span>
         ) : (
           <span className="text-xs rounded-full px-2 py-0.5 bg-warning/10 text-warning-ink">
-            Disabled: not offered for anything new; what is on it works as before
+            Desativado: não é oferecido para novos itens; os existentes continuam funcionando normalmente
           </span>
         )}
       </div>
@@ -127,16 +127,16 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
 
       {!system.builtIn && (
         <p className="text-xs text-warm-gray">
-          Id: <span className="font-mono select-all text-stone-gray wrap-anywhere">{system.id}</span>
+          ID: <span className="font-mono select-all text-stone-gray wrap-anywhere">{system.id}</span>
         </p>
       )}
 
       <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-4 gap-y-1 text-xs">
         {!system.builtIn && (
           <>
-            <Detail label="Version" value={system.version ?? ''} />
-            <Detail label="Authors" value={system.authors.join(', ')} />
-            <Detail label="Licence" value={system.licenceName ?? ''} />
+            <Detail label="Versão" value={system.version ?? ''} />
+            <Detail label="Autores" value={system.authors.join(', ')} />
+            <Detail label="Licença" value={system.licenceName ?? ''} />
           </>
         )}
         {COUNT_LABELS.map(([key, label]) => <Detail key={key} label={label} value={system.counts[key].toLocaleString()} />)}
@@ -147,40 +147,40 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
           <Button
             onClick={() => { void setEnabled(!system.enabled); }}
             disabled={busy !== null}
-            aria-label={`${system.enabled ? 'Disable' : 'Enable'} ${name}`}
+            aria-label={`${system.enabled ? 'Desativar' : 'Ativar'} ${name}`}
             variant="secondary" className="flex items-center gap-1.5 text-xs py-1 px-2"
           >
             {busy === 'enable' ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <Power className="w-3 h-3" aria-hidden="true" />}
-            {system.enabled ? 'Disable' : 'Enable'}
+            {system.enabled ? 'Desativar' : 'Ativar'}
           </Button>
           <Button
             onClick={() => setUpdating((open) => !open)}
-            aria-label={`Update ${name}`}
+            aria-label={`Atualizar ${name}`}
             aria-expanded={updating}
             variant="secondary" className="flex items-center gap-1.5 text-xs py-1 px-2"
           >
             <RefreshCw className="w-3 h-3" aria-hidden="true" />
-            Update
+            Atualizar
           </Button>
           {system.previousVersion !== null && (
             <Button
               onClick={() => setRestoring((open) => !open)}
-              aria-label={`Restore version ${system.previousVersion} of ${name}`}
+              aria-label={`Restaurar versão ${system.previousVersion} de ${name}`}
               aria-expanded={restoring}
               variant="secondary" className="flex items-center gap-1.5 text-xs py-1 px-2 wrap-anywhere"
             >
               <History className="w-3 h-3 shrink-0" aria-hidden="true" />
-              {`Restore version ${system.previousVersion}`}
+              {`Restaurar versão ${system.previousVersion}`}
             </Button>
           )}
           <Button
             onClick={() => { void askToRemove(); }}
             disabled={busy !== null}
-            aria-label={`Remove ${name}`}
+            aria-label={`Remover ${name}`}
             variant="danger" className="flex items-center gap-1.5 text-xs py-1 px-2"
           >
             {busy === 'counting' || busy === 'remove' ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <Trash2 className="w-3 h-3" aria-hidden="true" />}
-            Remove
+            Remover
           </Button>
         </div>
       )}
@@ -190,22 +190,22 @@ export function GameSystemRow({ system, onChanged, onOpenBackups }: GameSystemRo
       {restoring && !system.builtIn && system.previousVersion !== null && (
         <div className="border border-moss-green/20 rounded-lg p-3 space-y-2">
           <RestorePanel system={system} name={name} version={system.previousVersion} onChanged={onChanged} onOpenBackups={onOpenBackups} />
-          <Button onClick={() => setRestoring(false)} variant="ghost" className="text-xs py-1 px-2">Close</Button>
+          <Button onClick={() => setRestoring(false)} variant="ghost" className="text-xs py-1 px-2">Fechar</Button>
         </div>
       )}
 
       {updating && !system.builtIn && (
         <div className="border border-moss-green/20 rounded-lg p-3 space-y-2">
           <PackageFilePanel mode={{ kind: 'update', system, name }} onChanged={onChanged} onOpenBackups={onOpenBackups} />
-          <Button onClick={() => setUpdating(false)} variant="ghost" className="text-xs py-1 px-2">Close</Button>
+          <Button onClick={() => setUpdating(false)} variant="ghost" className="text-xs py-1 px-2">Fechar</Button>
         </div>
       )}
 
       <ConfirmDialog
         isOpen={removal !== null && !removal.inUse}
-        title="Remove game system"
-        message={`${name} is removed from this server. Nothing is on it, so no campaign, character, template or creature changes. Its file can be imported again later.`}
-        confirmLabel="Remove"
+        title="Remover sistema de jogo"
+        message={`${name} será removido deste servidor. Nada o utiliza no momento, portanto nenhuma campanha, personagem, modelo ou criatura será alterado. O arquivo pode ser importado novamente depois.`}
+        confirmLabel="Remover"
         isLoading={busy === 'remove'}
         onConfirm={() => { void remove(); }}
         onCancel={() => setRemoval(null)}

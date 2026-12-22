@@ -20,15 +20,15 @@ import type { OrphanedFilesDeletion, OrphanedFilesReport } from '@/types';
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 
 function deletionSummary(result: OrphanedFilesDeletion): string {
-  const parts = [`Deleted ${plural(result.deleted.length, 'file', 'files')}.`];
+  const parts = [`${plural(result.deleted.length, 'arquivo excluído', 'arquivos excluídos')}.`];
   if (result.skipped.length > 0) {
     parts.push(
-      `${result.skipped.length.toLocaleString()} ${result.skipped.length === 1 ? 'was' : 'were'} kept because ${result.skipped.length === 1 ? 'it is' : 'they are'} no longer a leftover file.`
+      `${result.skipped.length.toLocaleString()} ${result.skipped.length === 1 ? 'foi mantido porque não é mais um arquivo órfão' : 'foram mantidos porque não são mais arquivos órfãos'}.`
     );
   }
   if (result.failed.length > 0) {
     parts.push(
-      `${plural(result.failed.length, 'file', 'files')} could not be deleted; the server log says why.`
+      `${plural(result.failed.length, 'arquivo não pôde ser excluído', 'arquivos não puderam ser excluídos')}; o log do servidor indica o motivo.`
     );
   }
   return parts.join(' ');
@@ -49,7 +49,7 @@ export default function OrphanedFilesPanel() {
     try {
       setReport(await api.listOrphanedFiles());
     } catch (err: unknown) {
-      setError(apiErrorMessage(err) ?? 'Failed to check the uploads folder');
+      setError(apiErrorMessage(err) ?? 'Falha ao verificar a pasta de uploads');
     } finally {
       setChecking(false);
     }
@@ -72,7 +72,7 @@ export default function OrphanedFilesPanel() {
       });
       setResult(deletionSummary(outcome));
     } catch (err: unknown) {
-      setError(apiErrorMessage(err) ?? 'Failed to delete the files');
+      setError(apiErrorMessage(err) ?? 'Falha ao excluir os arquivos');
     } finally {
       setDeleting(false);
       setConfirming(false);
@@ -87,17 +87,17 @@ export default function OrphanedFilesPanel() {
         <div className="max-w-2xl">
           <h3 id="orphaned-files-heading" className="text-base font-semibold text-brand-ink flex items-center gap-2">
             <FileX className="w-4 h-4" aria-hidden="true" />
-            Leftover Files
+            Arquivos Órfãos
           </h3>
           <p className="text-xs text-warm-gray mt-1">
-            Files in the uploads folder that no asset names, such as a file that could not be removed when its asset
-            was deleted, or one a restored backup brought back. Nothing in CozyVTT uses them. Checking only lists
-            them; nothing is deleted until you confirm.
+            Arquivos na pasta de uploads que não pertencem a nenhum recurso, como um arquivo que não pôde ser removido
+            quando seu recurso foi excluído ou trazido de volta por um backup restaurado. Nada no Arcanasheet os utiliza.
+            A verificação apenas os lista; nada é excluído até você confirmar.
           </p>
         </div>
         <Button onClick={check} disabled={checking || deleting} variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3">
           {checking ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Search className="w-3.5 h-3.5" aria-hidden="true" />}
-          Check for Leftover Files
+          Verificar Arquivos Órfãos
         </Button>
       </div>
 
@@ -111,21 +111,21 @@ export default function OrphanedFilesPanel() {
       {report && (
         <div className="mt-3 space-y-3 text-sm">
           {report.total === 0 ? (
-            <p className="text-warm-gray">No leftover files. Every file in the uploads folder belongs to an asset.</p>
+            <p className="text-warm-gray">Nenhum arquivo órfão. Todos os arquivos na pasta de uploads pertencem a um recurso.</p>
           ) : (
             <>
               <p className="text-stone-gray">
-                {plural(report.total, 'leftover file', 'leftover files')}, {formatFileSize(report.totalBytes)} in all.
-                {report.total > listed && ` The first ${listed.toLocaleString()} are listed; delete them, then check again for the rest.`}
+                {plural(report.total, 'arquivo órfão', 'arquivos órfãos')}, {formatFileSize(report.totalBytes)} no total.
+                {report.total > listed && ` Os primeiros ${listed.toLocaleString()} estão listados; exclua-os e verifique novamente para ver o restante.`}
               </p>
               {listed > 0 && (
                 <div className="max-h-72 overflow-auto rounded-lg border border-warm-gray/20">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-warm-gray/20 bg-moss-green/5 text-left text-warm-gray uppercase tracking-wide">
-                        <th className="px-3 py-2 font-semibold">File</th>
-                        <th className="px-3 py-2 font-semibold whitespace-nowrap">Size</th>
-                        <th className="px-3 py-2 font-semibold whitespace-nowrap">Last changed</th>
+                        <th className="px-3 py-2 font-semibold">Arquivo</th>
+                        <th className="px-3 py-2 font-semibold whitespace-nowrap">Tamanho</th>
+                        <th className="px-3 py-2 font-semibold whitespace-nowrap">Última modificação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -142,15 +142,15 @@ export default function OrphanedFilesPanel() {
               )}
               {listed > 0 && (
                 <Button onClick={() => setConfirming(true)} disabled={deleting} variant="danger" className="text-sm py-1.5 px-3">
-                  {`Delete ${plural(listed, 'File', 'Files')}`}
+                  {`Excluir ${plural(listed, 'Arquivo', 'Arquivos')}`}
                 </Button>
               )}
             </>
           )}
           {report.recent > 0 && (
             <p className="text-xs text-warm-gray">
-              {report.recent.toLocaleString()} more changed in the last {report.minimumAgeMinutes} minutes and{' '}
-              {report.recent === 1 ? 'is' : 'are'} not listed, since an upload may still be finishing. Check again later.
+              Mais {report.recent.toLocaleString()} {report.recent === 1 ? 'arquivo foi modificado' : 'arquivos foram modificados'} nos últimos {report.minimumAgeMinutes} minutos e{' '}
+              {report.recent === 1 ? 'não está listado' : 'não estão listados'}, pois um envio ainda pode estar em andamento. Verifique novamente mais tarde.
             </p>
           )}
         </div>
@@ -158,9 +158,9 @@ export default function OrphanedFilesPanel() {
 
       <ConfirmDialog
         isOpen={confirming}
-        title="Delete Leftover Files"
-        message={`Delete the ${plural(listed, 'listed file', 'listed files')} from the server? No asset names them, so nothing in CozyVTT uses them, but a deleted file cannot be brought back without a backup of the uploads folder. Each file is checked again first, and kept if an asset names it by then.`}
-        confirmLabel="Delete Files"
+        title="Excluir Arquivos Órfãos"
+        message={`Excluir ${plural(listed, 'o arquivo listado', 'os arquivos listados')} do servidor? Nenhum recurso faz referência a eles, portanto nada no Arcanasheet os utiliza, mas arquivos excluídos não podem ser recuperados sem um backup da pasta de uploads. Cada arquivo é verificado novamente antes e mantido caso passe a pertencer a algum recurso.`}
+        confirmLabel="Excluir Arquivos"
         variant="danger"
         isLoading={deleting}
         onConfirm={remove}

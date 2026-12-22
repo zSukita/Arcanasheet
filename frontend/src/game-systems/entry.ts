@@ -66,8 +66,8 @@ export interface StarterPreset {
 /** The names of the three roll modes where a system has none of its own. */
 export const STANDARD_ROLL_MODE_LABELS: Record<RollMode, string> = {
   normal: 'Normal',
-  advantage: 'Advantage',
-  disadvantage: 'Disadvantage',
+  advantage: 'Vantagem',
+  disadvantage: 'Desvantagem',
 };
 
 /** What every entry answers, a system's and no system's alike. */

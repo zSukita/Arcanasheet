@@ -189,7 +189,7 @@ export function errorMessage(err: unknown): string | undefined {
  */
 export function errorSummary(err: unknown): string {
   const status = apiErrorStatus(err);
-  const message = apiErrorMessage(err) ?? errorMessage(err) ?? 'Unknown error';
+  const message = apiErrorMessage(err) ?? errorMessage(err) ?? 'Erro desconhecido';
   if (status !== undefined) return `${status} ${message}`;
   const fromRequest = err !== null && typeof err === 'object' && ('config' in err || 'response' in err || 'request' in err);
   if (err instanceof Error && !fromRequest && err.stack) return err.stack.startsWith(`${err.name}: ${err.message}`) ? err.stack : `${message}\n${err.stack}`;

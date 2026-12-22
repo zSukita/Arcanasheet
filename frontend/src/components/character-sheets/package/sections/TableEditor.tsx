@@ -50,7 +50,7 @@ function Head({ columns, actions }: { columns: readonly PackageColumn[]; actions
         {columns.map((column) => (
           <th key={column.id} scope="col" className="px-2 py-2 text-left font-semibold text-brand-ink"><span className={PACKAGE_TABLE_LABEL}>{column.label}</span></th>
         ))}
-        {actions && <th scope="col" className="w-0 px-1"><span className="sr-only">Move or remove</span></th>}
+        {actions && <th scope="col" className="w-0 px-1"><span className="sr-only">Mover ou remover</span></th>}
       </tr>
     </thead>
   );
@@ -127,7 +127,7 @@ function FreeRows({ section, editing }: { section: PackageTableSection; editing:
                   type="button"
                   onClick={() => changeRows((now) => movedRow(now, index, index - 1))}
                   disabled={index === 0}
-                  aria-label={`Move ${name} up`}
+                  aria-label={`Mover ${name} para cima`}
                   className={`${ROW_BUTTON} text-ink-secondary hover:bg-ink/5`}
                 >
                   <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -136,7 +136,7 @@ function FreeRows({ section, editing }: { section: PackageTableSection; editing:
                   type="button"
                   onClick={() => changeRows((now) => movedRow(now, index, index + 1))}
                   disabled={index === rows.length - 1}
-                  aria-label={`Move ${name} down`}
+                  aria-label={`Mover ${name} para baixo`}
                   className={`${ROW_BUTTON} text-ink-secondary hover:bg-ink/5`}
                 >
                   <ChevronDown className="w-4 h-4" aria-hidden="true" />
@@ -144,7 +144,7 @@ function FreeRows({ section, editing }: { section: PackageTableSection; editing:
                 <button
                   type="button"
                   onClick={() => changeRows((now) => now.filter((_row, at) => at !== index))}
-                  aria-label={`Remove ${name}`}
+                  aria-label={`Remover ${name}`}
                   className={`${ROW_BUTTON} bg-danger/10 text-danger-ink hover:bg-danger/15`}
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -182,7 +182,7 @@ export const TableEditor: React.FC<TableEditorProps> = ({ section, editing, maxR
             </table>
           </div>
         ) : (
-          <p className="text-center text-stone-gray">No rows yet.</p>
+          <p className="text-center text-stone-gray">Nenhuma linha ainda.</p>
         )}
         {!fixed && (
           <>
@@ -193,7 +193,7 @@ export const TableEditor: React.FC<TableEditorProps> = ({ section, editing, maxR
               className={`flex items-center gap-2 px-4 py-2 pointer-coarse:min-h-11 bg-moss-green/10 text-brand-ink rounded-lg hover:bg-moss-green/15 transition-colors w-full justify-center ${ADD_BUTTON_OFF}`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              Add Row
+              Adicionar linha
             </button>
             <ListLimitNote full={full} max={maxRows} />
           </>

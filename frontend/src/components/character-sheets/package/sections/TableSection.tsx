@@ -61,7 +61,7 @@ export const TableSection: React.FC<{ section: PackageTableSection; reading: She
   return (
     <SectionFrame title={section.title} gmOnly={section.gmOnly === true}>
       {rows.length === 0 ? (
-        <p className="p-4 text-center text-stone-gray">No rows yet.</p>
+        <p className="p-4 text-center text-stone-gray">Nenhuma linha ainda.</p>
       ) : (
         <div className="relative p-4 overflow-x-auto">
           <table className={PACKAGE_TABLE}>
@@ -70,7 +70,7 @@ export const TableSection: React.FC<{ section: PackageTableSection; reading: She
                 {section.columns.map((column) => (
                   <th key={column.id} scope="col" className="px-3 py-2 text-left font-semibold text-brand-ink"><span className={PACKAGE_TABLE_LABEL}>{column.label}</span></th>
                 ))}
-                {rolls && <th scope="col" className="w-0 px-1"><span className="sr-only">{labelled ? 'Rolls' : 'Roll'}</span></th>}
+                {rolls && <th scope="col" className="w-0 px-1"><span className="sr-only">{labelled ? 'Rolagens' : 'Rolar'}</span></th>}
               </tr>
             </thead>
             <tbody>

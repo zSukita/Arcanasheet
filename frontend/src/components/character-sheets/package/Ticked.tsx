@@ -8,6 +8,6 @@ export const Ticked: React.FC<{ ticked: boolean }> = ({ ticked }) => (
     {ticked
       ? <CheckCircle2 className="w-5 h-5 shrink-0 text-brand-ink" aria-hidden="true" />
       : <Circle className="w-5 h-5 shrink-0 text-stone-gray" aria-hidden="true" />}
-    {ticked ? 'Yes' : 'No'}
+    {ticked ? 'Sim' : 'Não'}
   </span>
 );

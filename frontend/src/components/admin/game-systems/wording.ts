@@ -9,7 +9,7 @@ export const count = (n: number, one: string, many: string): string => `${n.toLo
 /** The entries as one phrase: "a", "a and b", "a, b and c". */
 export function joinAnd(entries: readonly string[]): string {
   if (entries.length <= 1) return entries.join('');
-  return `${entries.slice(0, -1).join(', ')} and ${entries[entries.length - 1]}`;
+  return `${entries.slice(0, -1).join(', ')} e ${entries[entries.length - 1]}`;
 }
 
 /** What is counted, in words: "5 characters and 1 character template". A kind with none is left out; empty where every kind has none. */

@@ -20,13 +20,13 @@ export interface RollText {
 /** A characteristic roll: "Effort (STR×5, target: 60%)", and "Effort (STR×5) - target: 60%" in the dice log. */
 export function horrorD100CharacteristicRollText(roll: string, characteristic: string, target: number): RollText {
   return {
-    label: `${roll} (${characteristic}×5, target: ${target}%)`,
-    purpose: `${roll} (${characteristic}×5) - target: ${target}%`,
+    label: `${roll} (${characteristic}×5, alvo: ${target}%)`,
+    purpose: `${roll} (${characteristic}×5) - alvo: ${target}%`,
   };
 }
 
 /** A skill roll: "Spot - target: 45%", in the roll picker and the dice log alike. */
 export function horrorD100SkillRollText(name: string, target: number): RollText {
-  const purpose = `${name} - target: ${target}%`;
+  const purpose = `${name} - alvo: ${target}%`;
   return { label: purpose, purpose };
 }

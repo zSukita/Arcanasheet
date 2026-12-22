@@ -75,7 +75,7 @@ export interface PreparingEnded {
 /** Back to the table gave up: the table moved each time its map was read. */
 export class TableKeptMovingError extends Error {
   constructor() {
-    super("The table moved to another map while its map was loading. Press Back to the table again.");
+    super("A mesa mudou para outro mapa enquanto o mapa carregava. Pressione Voltar para a mesa novamente.");
     this.name = 'TableKeptMovingError';
   }
 }
@@ -467,13 +467,13 @@ export function CampaignProvider({ children }: CampaignProviderProps) {
 
       // Handle specific errors
       if (apiErrorStatus(err) === 403) {
-        setError('You do not have permission to view this campaign');
+        setError('Você não tem permissão para visualizar esta campanha');
         redirectTimer.current = setTimeout(() => navigate('/dashboard'), 2000);
       } else if (apiErrorStatus(err) === 404) {
-        setError('Campaign not found');
+        setError('Campanha não encontrada');
         redirectTimer.current = setTimeout(() => navigate('/dashboard'), 2000);
       } else {
-        setError(apiErrorMessage(err) || 'Failed to load campaign');
+        setError(apiErrorMessage(err) || 'Falha ao carregar campanha');
       }
     } finally {
       if (isNewest()) setLoading(false);

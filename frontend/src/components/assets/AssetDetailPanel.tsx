@@ -110,7 +110,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
   // ---------- Helpers ----------
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('pt-BR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -163,7 +163,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
   const handleMove = async () => {
     if (!moveScope) return;
     if (moveScope === AssetScope.CAMPAIGN && !moveCampaignId) {
-      setMoveError('Please select a campaign.');
+      setMoveError('Selecione uma campanha.');
       return;
     }
 
@@ -185,7 +185,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
       onUpdate?.(updated);
     } catch (err) {
       // The reply's message says why; its error field is only the status label.
-      setMoveError(apiErrorMessage(err) ?? 'Failed to move asset. Please try again.');
+      setMoveError(apiErrorMessage(err) ?? 'Falha ao mover arquivo. Tente novamente.');
     } finally {
       setMoving(false);
     }
@@ -195,9 +195,9 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
     <>
       <ConfirmDialog
         isOpen={confirmOpen}
-        title="Delete Asset"
-        message={`Are you sure you want to delete "${currentAsset.name}"? This action cannot be undone.`}
-        confirmLabel="Delete"
+        title="Excluir Arquivo"
+        message={`Tem certeza de que deseja excluir "${currentAsset.name}"? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
         variant="danger"
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
@@ -239,7 +239,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
               className="flex-1 flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
-              Download
+              Baixar
             </Button>
             {canDelete && (
               <Button
@@ -247,7 +247,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
                 variant="danger" className="flex items-center justify-center gap-2"
               >
                 <Trash2 className="w-5 h-5" />
-                Delete
+                Excluir
               </Button>
             )}
           </div>
@@ -257,7 +257,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
         <div className="p-6 space-y-6">
           {/* Preview */}
           <div>
-            <h3 className="text-lg font-semibold text-brand-ink mb-3">Preview</h3>
+            <h3 className="text-lg font-semibold text-brand-ink mb-3">Pré-visualização</h3>
             <div className="relative w-full rounded-lg overflow-hidden bg-moss-green/10">
               {currentAsset.type === AssetType.AUDIO ? (
                 <div className="flex items-center justify-center h-64">
@@ -270,7 +270,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
                 // In state, as React renders it: the fallback used to
                 // replace React's own nodes here with innerHTML.
                 <div className="flex items-center justify-center h-64">
-                  <div className="text-stone-gray/40">Preview not available</div>
+                  <div className="text-stone-gray/40">Pré-visualização indisponível</div>
                 </div>
               ) : (
                 <img
@@ -286,7 +286,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
           {/* Description */}
           {currentAsset.description && (
             <div>
-              <h3 className="text-lg font-semibold text-brand-ink mb-3">Description</h3>
+              <h3 className="text-lg font-semibold text-brand-ink mb-3">Descrição</h3>
               <p className="text-stone-gray whitespace-pre-wrap">{currentAsset.description}</p>
             </div>
           )}
@@ -314,7 +314,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
             <div>
               <h3 className="text-lg font-semibold text-brand-ink mb-3 flex items-center gap-2">
                 <ArrowRightLeft className="w-5 h-5" />
-                Move to…
+                Mover para…
               </h3>
               <div className="p-4 bg-parchment/50 border border-moss-green/20 rounded-lg space-y-4">
                 {/* Scope selector buttons */}
@@ -344,14 +344,14 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
                 {moveScope === AssetScope.CAMPAIGN && (
                   <div>
                     <label className="block text-sm text-stone-gray/70 mb-1">
-                      Select campaign
+                      Selecionar campanha
                     </label>
                     <select
                       value={moveCampaignId}
                       onChange={(e) => setMoveCampaignId(e.target.value)}
                       className="w-full px-3 py-2 bg-paper-white border border-moss-green/30 rounded-lg text-stone-gray text-sm focus:outline-hidden focus:border-moss-green"
                     >
-                      <option value="">- choose a campaign -</option>
+                      <option value="">- escolha uma campanha -</option>
                       {campaignTargets.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -368,7 +368,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
                 {moveSuccess && (
                   <p className="flex items-center gap-1 text-sm text-brand-ink">
                     <Check className="w-4 h-4" />
-                    Asset moved successfully.
+                    Arquivo movido com sucesso.
                   </p>
                 )}
 
@@ -384,7 +384,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
                     ) : (
                       <ArrowRightLeft className="w-4 h-4" />
                     )}
-                    {moving ? 'Moving…' : `Move to ${assetScopeLabel(moveScope)}`}
+                    {moving ? 'Movendo…' : `Mover para ${assetScopeLabel(moveScope)}`}
                   </Button>
                 )}
               </div>
@@ -394,18 +394,18 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
           {/* Scope is fixed notice for avatars */}
           {isScopeFixed && (
             <div className="p-3 bg-warm-amber/10 border border-warm-amber/30 rounded-lg text-sm text-stone-gray">
-              Avatar assets are always stored in your personal library and cannot be moved.
+              Arquivos de avatar são sempre salvos na sua biblioteca pessoal e não podem ser movidos.
             </div>
           )}
 
           {/* Metadata */}
           <div>
-            <h3 className="text-lg font-semibold text-brand-ink mb-3">Metadata</h3>
+            <h3 className="text-lg font-semibold text-brand-ink mb-3">Metadados</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 bg-parchment/50 border border-moss-green/20 rounded-lg">
                 <HardDrive className="w-5 h-5 text-stone-gray/60" />
                 <div>
-                  <p className="text-sm text-stone-gray/70">File Size</p>
+                  <p className="text-sm text-stone-gray/70">Tamanho do Arquivo</p>
                   <p className="text-stone-gray font-medium">{formatFileSize(currentAsset.fileSize, { decimals: 2, largest: 'MB' })}</p>
                 </div>
               </div>
@@ -413,7 +413,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
               <div className="flex items-center gap-3 p-3 bg-parchment/50 border border-moss-green/20 rounded-lg">
                 <FileType className="w-5 h-5 text-stone-gray/60" />
                 <div>
-                  <p className="text-sm text-stone-gray/70">MIME Type</p>
+                  <p className="text-sm text-stone-gray/70">Tipo MIME</p>
                   <p className="text-stone-gray font-medium">{currentAsset.mimeType}</p>
                 </div>
               </div>
@@ -421,7 +421,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
               <div className="flex items-center gap-3 p-3 bg-parchment/50 border border-moss-green/20 rounded-lg">
                 <FileType className="w-5 h-5 text-stone-gray/60" />
                 <div>
-                  <p className="text-sm text-stone-gray/70">Original Filename</p>
+                  <p className="text-sm text-stone-gray/70">Nome Original do Arquivo</p>
                   <p className="text-stone-gray font-medium break-all">{currentAsset.originalName}</p>
                 </div>
               </div>
@@ -429,9 +429,9 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
               <div className="flex items-center gap-3 p-3 bg-parchment/50 border border-moss-green/20 rounded-lg">
                 <User className="w-5 h-5 text-stone-gray/60" />
                 <div>
-                  <p className="text-sm text-stone-gray/70">Uploaded By</p>
+                  <p className="text-sm text-stone-gray/70">Enviado Por</p>
                   <p className="text-stone-gray font-medium">
-                    {user?.id === currentAsset.uploadedById ? 'You' : 'Another user'}
+                    {user?.id === currentAsset.uploadedById ? 'Você' : 'Outro usuário'}
                   </p>
                 </div>
               </div>
@@ -439,7 +439,7 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
               <div className="flex items-center gap-3 p-3 bg-parchment/50 border border-moss-green/20 rounded-lg">
                 <Calendar className="w-5 h-5 text-stone-gray/60" />
                 <div>
-                  <p className="text-sm text-stone-gray/70">Uploaded On</p>
+                  <p className="text-sm text-stone-gray/70">Enviado Em</p>
                   <p className="text-stone-gray font-medium">{formatDate(currentAsset.createdAt)}</p>
                 </div>
               </div>
@@ -448,20 +448,20 @@ export default function AssetDetailPanel({ asset, onClose, onDelete, onUpdate }:
 
           {/* Technical Details */}
           <div>
-            <h3 className="text-lg font-semibold text-brand-ink mb-3">Technical Details</h3>
+            <h3 className="text-lg font-semibold text-brand-ink mb-3">Detalhes Técnicos</h3>
             <div className="p-4 bg-parchment/50 border border-moss-green/20 rounded-lg">
               <div className="space-y-2 font-mono text-sm">
                 <div className="flex justify-between">
-                  <span className="text-stone-gray/70">Asset ID:</span>
+                  <span className="text-stone-gray/70">ID do Arquivo:</span>
                   <span className="text-stone-gray">{currentAsset.id}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-stone-gray/70">Filename:</span>
+                  <span className="text-stone-gray/70">Nome do Arquivo:</span>
                   <span className="text-stone-gray truncate ml-4">{currentAsset.filename}</span>
                 </div>
                 {currentAsset.campaignId && (
                   <div className="flex justify-between">
-                    <span className="text-stone-gray/70">Campaign ID:</span>
+                    <span className="text-stone-gray/70">ID da Campanha:</span>
                     <span className="text-stone-gray truncate ml-4">{currentAsset.campaignId}</span>
                   </div>
                 )}

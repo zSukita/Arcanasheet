@@ -166,7 +166,7 @@ export function SlideOverClose({ className, iconClassName = 'w-5 h-5', title }: 
       onClick={close}
       className={cn('touch-target pointer-coarse:[&>svg]:mx-auto', className)}
       title={title}
-      aria-label="Close"
+      aria-label="Fechar"
     >
       <X className={iconClassName} aria-hidden="true" />
     </button>

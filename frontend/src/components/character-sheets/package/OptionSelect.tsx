@@ -49,8 +49,8 @@ export const OptionSelect: React.FC<OptionSelectProps> = ({ options, value, onCh
       }}
       className={className}
     >
-      <option value={NONE}>Not chosen</option>
-      {notOffered && <option value={NOT_OFFERED} disabled>(no longer offered)</option>}
+      <option value={NONE}>Não escolhido</option>
+      {notOffered && <option value={NOT_OFFERED} disabled>(não mais disponível)</option>}
       {options.map((option, index) => (
         <option key={index} value={String(index)}>{option.label}</option>
       ))}

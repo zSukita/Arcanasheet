@@ -100,19 +100,19 @@ function Comparison({ summary, mode }: { summary: PackageSummary; mode: PackageF
   if (mode.kind === 'update' && summary.id !== mode.system.id) {
     return (
       <p className="text-xs text-warning-ink wrap-anywhere">
-        {`This file is a different game system: its id is ${summary.id}, not ${mode.system.id}.`}
+        {`Este arquivo é de outro sistema de jogo: o ID dele é ${summary.id}, e não ${mode.system.id}.`}
       </p>
     );
   }
   if (installed === null) {
     return mode.kind === 'update'
-      ? <p className="text-xs text-warm-gray">No game system with this file&apos;s id is installed.</p>
+      ? <p className="text-xs text-warm-gray">Nenhum sistema de jogo com o ID deste arquivo está instalado.</p>
       : null;
   }
   if (mode.kind === 'import') {
     return (
       <p className="text-xs text-warm-gray wrap-anywhere">
-        {`A game system with this id is installed already, version ${installed.version ?? 'unknown'}. Use Update on its row to replace it.`}
+        {`Um sistema de jogo com este ID já está instalado, versão ${installed.version ?? 'desconhecida'}. Use Atualizar na linha correspondente para substituí-lo.`}
       </p>
     );
   }
@@ -134,23 +134,23 @@ export function ChangesFromInstalled({ installed, version, restoring = false }: 
   const creatures = readCreaturesOnSystem({ ...installed });
   const creatureValues = readCreatureValues(installed.creatureValues);
   return (
-    <section aria-label={restoring ? 'What restoring changes' : 'What this file changes'} className="space-y-2 text-xs">
+    <section aria-label={restoring ? 'O que a restauração altera' : 'O que este arquivo altera'} className="space-y-2 text-xs">
       <p className="text-warm-gray wrap-anywhere">
-        {`Installed: version ${installed.version ?? 'unknown'}. ${restoring ? 'Restoring' : 'This file'}: version ${version}.`}
+        {`Instalado: versão ${installed.version ?? 'desconhecida'}. ${restoring ? 'Restaurando' : 'Este arquivo'}: versão ${version}.`}
       </p>
       {changes === null
-        ? <p className="text-stone-gray">The installed version cannot be read, so this file cannot be compared with it. Every value a sheet holds that the new version has no place for moves to Values no longer on the sheet, and every such value a creature holds is written into its notes. Each is kept under the name it was stored by, as the old version is not there to give its label.</p>
+        ? <p className="text-stone-gray">A versão instalada não pôde ser lida, portanto este arquivo não pode ser comparado a ela. Todo valor de uma ficha para o qual a nova versão não tiver campo vai para Valores fora da ficha, e todo valor assim em uma criatura é gravado nas notas dela. Cada valor é mantido sob o nome com que foi salvo, já que a versão antiga não está disponível para fornecer seu rótulo.</p>
         : <ChangeReport report={changes} />}
       {moved !== null && movedSentences(moved).map((line) => <p key={line} className="text-stone-gray">{line}</p>)}
       {creatures !== null && <p className="text-stone-gray">{creaturesSentence(creatures)}</p>}
       {creatureValues !== null && creatureMovedSentences(creatureValues).map((line) => <p key={line} className="text-stone-gray">{line}</p>)}
       {/* Any restore may meet values an update wrote into notes: a part given back, a bound widened back, a type put back. */}
       {restoring && (
-        <p className="text-stone-gray">Values an earlier update wrote into the notes of creatures, token templates and tokens stay in their notes: a restore never takes them back out, and the parts they came from start empty. A GM copies back the values they want.</p>
+        <p className="text-stone-gray">Valores que uma atualização anterior gravou nas notas de criaturas, modelos de token e tokens permanecem nas notas: uma restauração nunca os remove de lá, e os campos de onde vieram começam vazios. O Mestre pode copiar de volta os valores que desejar.</p>
       )}
       {installed.updateRefused && (
         <p className="text-warning-ink">
-          {`As things stand, the server would refuse this ${restoring ? 'restore' : 'update'}: ${heldBackBy(installed)}`}
+          {`Como as coisas estão, o servidor recusaria esta ${restoring ? 'restauração' : 'atualização'}: ${heldBackBy(installed)}`}
         </p>
       )}
       {installed.refusal === 'retiredFull' && moved !== null && <OverLimitSheets counts={moved} />}
@@ -201,7 +201,7 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
       if (asked !== choice.current) return;
       setPreviewed({ file, text, preview: answer.ok ? answer : { ok: false, issues: readIssues(answer.issues) ?? [] } });
     } catch (err) {
-      if (asked === choice.current) setRefusal(readRefusal(err, 'Failed to read the package'));
+      if (asked === choice.current) setRefusal(readRefusal(err, 'Falha ao ler o pacote'));
     } finally {
       setBusy(null);
     }
@@ -229,7 +229,7 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
         onChanged(mode.system.id);
       }
     } catch (err) {
-      setRefusal(readRefusal(err, mode.kind === 'import' ? 'Failed to import the game system' : 'Failed to update the game system'));
+      setRefusal(readRefusal(err, mode.kind === 'import' ? 'Falha ao importar o sistema de jogo' : 'Falha ao atualizar o sistema de jogo'));
       const sentId = mode.kind === 'update' ? mode.system.id : previewed.preview.ok ? previewed.preview.summary.id : null;
       if (listIsStale(err) && sentId !== null) onChanged(sentId);
     } finally {
@@ -238,23 +238,23 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
   };
 
   const accepted = previewed?.preview.ok ? previewed.preview.summary : null;
-  const action = mode.kind === 'import' ? 'Import' : 'Update';
+  const action = mode.kind === 'import' ? 'Importar' : 'Atualizar';
 
   return (
     <section
       aria-labelledby={mode.kind === 'import' ? titleId : undefined}
-      aria-label={mode.kind === 'update' ? `Update ${mode.name}` : undefined}
+      aria-label={mode.kind === 'update' ? `Atualizar ${mode.name}` : undefined}
       className="space-y-3"
     >
       {mode.kind === 'import' && (
-        <h3 id={titleId} className="font-semibold text-brand-ink text-sm">Import a game system</h3>
+        <h3 id={titleId} className="font-semibold text-brand-ink text-sm">Importar um sistema de jogo</h3>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={inputRef}
           type="file"
           accept=".json,application/json,.cozyvtt,.zip"
-          aria-label="Package file or campaign archive"
+          aria-label="Arquivo de pacote ou arquivo de campanha"
           className="hidden"
           onChange={(e) => {
             choice.current += 1;
@@ -268,7 +268,7 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
           variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
         >
           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-          {chosen ? 'Change File' : 'Choose File'}
+          {chosen ? 'Trocar arquivo' : 'Escolher arquivo'}
         </Button>
         <Button
           onClick={() => { void preview(); }}
@@ -276,19 +276,19 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
           variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
         >
           {busy === 'preview' ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
-          Preview
+          Pré-visualizar
         </Button>
         {chosen && <span className="text-xs text-warm-gray font-mono min-w-0 wrap-anywhere">{chosen.name}</span>}
       </div>
       {!chosen && (
         <p className="text-xs text-warm-gray">
-          A package&apos;s <span className="font-mono">.json</span> file, or a campaign archive (<span className="font-mono">.cozyvtt</span>) exported from a campaign on the game system.
+          Um arquivo <span className="font-mono">.json</span> de pacote ou um arquivo de campanha (<span className="font-mono">.cozyvtt</span>) exportado de uma campanha que usa o sistema de jogo.
         </p>
       )}
 
       {previewed && !previewed.preview.ok && (
         <div className="bg-danger/10 border border-danger/30 text-danger-ink rounded-lg p-3 text-xs space-y-2">
-          <p>CozyVTT cannot read this file as a game system package:</p>
+          <p>O Arcanasheet não consegue ler este arquivo como um pacote de sistema de jogo:</p>
           <PackageIssues issues={previewed.preview.issues} />
         </div>
       )}
@@ -300,7 +300,7 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
           {canSend(accepted, mode) && mode.kind === 'update' && (
             <div className="text-xs">
               <BackupNotice onOpenBackups={onOpenBackups} disabled={busy !== null}>
-                Download a backup first: an update changes what characters and creatures hold, and it cannot be undone except by restoring a backup.
+                Baixe um backup primeiro: uma atualização altera os dados de personagens e criaturas e só pode ser desfeita restaurando um backup.
               </BackupNotice>
             </div>
           )}
@@ -317,8 +317,8 @@ export function PackageFilePanel({ mode, onChanged, onOpenBackups }: PackageFile
 
       {/* Always on the page, so a screen reader hears a preview start, a preview finish and an answer arrive. */}
       <div role="status" className="space-y-3 empty:hidden">
-        {busy === 'preview' && <p className="sr-only">Reading the file.</p>}
-        {previewed && !busy && <p className="sr-only">{previewed.preview.ok ? 'The preview is ready.' : 'The file cannot be read as a game system package.'}</p>}
+        {busy === 'preview' && <p className="sr-only">Lendo o arquivo.</p>}
+        {previewed && !busy && <p className="sr-only">{previewed.preview.ok ? 'A pré-visualização está pronta.' : 'O arquivo não pôde ser lido como um pacote de sistema de jogo.'}</p>}
         {result && (
           <div className="bg-moss-green/10 border border-moss-green/30 rounded-lg p-3 text-xs space-y-2 text-stone-gray">
             <p className="text-brand-ink">{result.message}</p>

@@ -16,7 +16,7 @@ export function diceExpressionProblem(expr: string): string | null {
     parseDiceExpression(expr);
     return null;
   } catch (err) {
-    return err instanceof DiceParserError ? `Invalid dice expression: ${err.message}` : 'Invalid dice expression';
+    return err instanceof DiceParserError ? `Expressão de dados inválida: ${err.message}` : 'Expressão de dados inválida';
   }
 }
 

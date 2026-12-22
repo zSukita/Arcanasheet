@@ -28,8 +28,8 @@ import { ABILITY_KEYS, abilityModifier, formatModifier, type AbilityKey } from '
 /** The three Fantasy d20 saving throws, in the order stat blocks print them. */
 export const FANTASY_D20_SAVES = [
   { key: 'fortitude', label: 'Fortitude', short: 'Fort' },
-  { key: 'reflex', label: 'Reflex', short: 'Ref' },
-  { key: 'will', label: 'Will', short: 'Will' },
+  { key: 'reflex', label: 'Reflexos', short: 'Ref' },
+  { key: 'will', label: 'Vontade', short: 'Von' },
 ] as const;
 
 /** The sixteen core Fantasy d20 skills. Lore skills are added freely as custom keys. */
@@ -54,12 +54,12 @@ export const FANTASY_D20_SKILLS = [
 
 /** Attribute labels as Fantasy d20 abbreviates them. */
 export const FANTASY_D20_ATTRIBUTE_LABELS: Record<AbilityKey, string> = {
-  str: 'Str',
-  dex: 'Dex',
+  str: 'For',
+  dex: 'Des',
   con: 'Con',
   int: 'Int',
-  wis: 'Wis',
-  cha: 'Cha',
+  wis: 'Sab',
+  cha: 'Car',
 };
 
 /**

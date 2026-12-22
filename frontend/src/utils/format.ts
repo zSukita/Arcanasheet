@@ -4,7 +4,7 @@
 
 export function formatDate(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString('pt-BR', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -13,7 +13,7 @@ export function formatDate(date: string | Date): string {
 
 export function formatDateTime(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toLocaleString('en-US', {
+  return d.toLocaleString('pt-BR', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -39,13 +39,13 @@ export function formatRelativeTime(date: string | Date, options: RelativeTimeOpt
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
   const ago = (n: number, short: string, word: string) =>
-    options.words ? `${n} ${word}${n === 1 ? '' : 's'} ago` : `${n}${short} ago`;
+    options.words ? `há ${n} ${word}${n === 1 ? '' : 's'}` : `há ${n}${short}`;
 
-  if (seconds < 60) return 'just now';
-  if (minutes < 60) return ago(minutes, 'm', 'minute');
-  if (hours < 24) return ago(hours, 'h', 'hour');
+  if (seconds < 60) return 'agora mesmo';
+  if (minutes < 60) return ago(minutes, 'm', 'minuto');
+  if (hours < 24) return ago(hours, 'h', 'hora');
   if (options.dateAfterDays !== undefined && days >= options.dateAfterDays) return formatDate(d);
-  return ago(days, 'd', 'day');
+  return ago(days, 'd', 'dia');
 }
 
 /**
@@ -75,8 +75,8 @@ export function formatDuration(ms: number, style: DurationStyle): string {
   const totalMinutes = Math.floor(Math.max(0, ms) / 60000);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
-  const minutesText = `${m} minute${m !== 1 ? 's' : ''}`;
-  return h === 0 ? minutesText : `${h} hour${h !== 1 ? 's' : ''} ${minutesText}`;
+  const minutesText = `${m} minuto${m !== 1 ? 's' : ''}`;
+  return h === 0 ? minutesText : `${h} hora${h !== 1 ? 's' : ''} e ${minutesText}`;
 }
 
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;

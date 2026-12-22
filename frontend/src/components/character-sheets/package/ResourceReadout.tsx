@@ -31,7 +31,7 @@ export const ResourceReadout: React.FC<ResourceReadoutProps> = ({ resource, read
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-xl font-bold text-ink">{`${numberText(current)} / ${numberText(maximum)}`}</span>
         {resource.temporary === true && (
-          <span className="text-sm text-ink-secondary">{`Temporary: ${numberText(storedNumber(parts.get('temporary')))}`}</span>
+          <span className="text-sm text-ink-secondary">{`Temporário: ${numberText(storedNumber(parts.get('temporary')))}`}</span>
         )}
       </div>
       {current !== null && maximum !== null && maximum > 0 && (

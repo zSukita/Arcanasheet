@@ -13,4 +13,4 @@ export function isSignedOutSave(err: unknown): boolean {
 }
 
 export const SIGNED_OUT_NOT_SAVED =
-  "Not saved: you've been signed out. Sign in again in a new tab, then press Save.";
+  'Não salvo: você foi desconectado. Faça login novamente em uma nova aba e depois clique em Salvar.';

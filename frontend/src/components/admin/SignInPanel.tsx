@@ -21,30 +21,30 @@ type Key = keyof SignInSettings;
 type TextKey = { [K in Key]: SignInSettings[K] extends string ? K : never }[Key];
 type FlagKey = { [K in Key]: SignInSettings[K] extends boolean ? K : never }[Key];
 
-const PINNED = 'Set by an environment variable.';
+const PINNED = 'Definido por variável de ambiente.';
 
 /** What the panel calls each setting. */
 const LABELS: Record<Key | 'clientSecret' | 'currentPassword', string> = {
-  passwordSignIn: 'Password sign-in',
+  passwordSignIn: 'Login com senha',
   openidEnabled: 'OpenID Connect',
-  issuerUrl: 'Issuer URL',
-  clientId: 'Client ID',
-  clientSecret: 'Client secret',
-  buttonText: 'Button text',
-  tokenIssuer: 'Token issuer',
-  authorizationEndpoint: 'Authorization endpoint',
-  tokenEndpoint: 'Token endpoint',
-  userinfoEndpoint: 'Userinfo endpoint',
-  jwksUri: 'JWKS URI',
-  autoRegister: 'Make accounts',
-  matchBy: 'Link existing accounts by email',
-  skipTwoFactor: 'Leave two-factor authentication to the provider',
-  autoLaunch: 'Skip the CozyVTT sign-in page',
-  groupsClaim: 'Name of the groups list',
-  adminGroup: 'Administrators\' group',
-  userGroup: 'Users\' group',
-  permissionsClaim: 'Name of the permissions list',
-  currentPassword: 'Current password',
+  issuerUrl: 'URL do emissor (Issuer URL)',
+  clientId: 'ID do cliente (Client ID)',
+  clientSecret: 'Segredo do cliente (Client Secret)',
+  buttonText: 'Texto do botão',
+  tokenIssuer: 'Emissor do token (Token Issuer)',
+  authorizationEndpoint: 'Endpoint de autorização',
+  tokenEndpoint: 'Endpoint de token',
+  userinfoEndpoint: 'Endpoint de informações do usuário (Userinfo)',
+  jwksUri: 'URI JWKS',
+  autoRegister: 'Criar contas automaticamente',
+  matchBy: 'Vincular contas existentes por e-mail',
+  skipTwoFactor: 'Delegar autenticação de dois fatores ao provedor',
+  autoLaunch: 'Pular a página de login do Arcanasheet',
+  groupsClaim: 'Nome da lista de grupos',
+  adminGroup: 'Grupo de administradores',
+  userGroup: 'Grupo de usuários',
+  permissionsClaim: 'Nome da lista de permissões',
+  currentPassword: 'Senha atual',
 };
 
 /** The settings in the Endpoints section, which Autopopulate opens when it fills one. */
@@ -75,13 +75,13 @@ export default function SignInPanel() {
       try {
         setData(await api.getAdminSignIn());
       } catch (err) {
-        setError(apiErrorMessage(err) || 'Failed to load the sign-in settings');
+        setError(apiErrorMessage(err) || 'Falha ao carregar as configurações de login');
       }
     };
     void load();
   }, []);
 
-  if (!data) return error ? <p role="alert" className="text-sm text-danger-ink">{error}</p> : <Loader2 className="w-5 h-5 animate-spin" aria-label="Loading" />;
+  if (!data) return error ? <p role="alert" className="text-sm text-danger-ink">{error}</p> : <Loader2 className="w-5 h-5 animate-spin" aria-label="Carregando" />;
 
   const form = { ...data.settings, ...draft };
   const pinned = (key: string) => data.pinned.includes(key);
@@ -117,7 +117,7 @@ export default function SignInPanel() {
     setPassword('');
     setDiscovered(null);
     setSaved(true);
-  }, 'Failed to save the sign-in settings');
+  }, 'Falha ao salvar as configurações de login');
 
   const autopopulate = async () => {
     setWorking(true);
@@ -132,7 +132,7 @@ export default function SignInPanel() {
       setDiscovered({ filled: labels.join(', ') });
       if (ENDPOINT_KEYS.some((key) => key in changed)) setEndpointsOpen(true);
     } catch (err) {
-      setDiscovered({ failed: byLabel(apiErrorMessage(err) ?? '') || 'Failed to read the provider\'s settings' });
+      setDiscovered({ failed: byLabel(apiErrorMessage(err) ?? '') || 'Falha ao ler as configurações do provedor' });
     } finally {
       setWorking(false);
     }
@@ -162,47 +162,47 @@ export default function SignInPanel() {
       }}
     >
       <h3 className="text-sm font-semibold text-brand-ink flex items-center gap-2">
-        <LogIn className="w-4 h-4" aria-hidden="true" /> Sign-in
+        <LogIn className="w-4 h-4" aria-hidden="true" /> Login
       </h3>
 
       {flag(
         'passwordSignIn',
         passwordStaysOn
-          ? `To turn this off, first ${data.openidReady ? '' : 'set up OpenID Connect below, '}connect your account in your profile, then sign out and back in through your provider, so you know it works.`
-          : 'Let people sign in with an email address and password.',
+          ? `Para desativar esta opção, primeiro ${data.openidReady ? '' : 'configure o OpenID Connect abaixo, '}conecte sua conta no seu perfil, saia e entre novamente pelo provedor para confirmar que funciona.`
+          : 'Permite que os usuários façam login com e-mail e senha.',
         passwordStaysOn
       )}
-      {flag('openidEnabled', 'Let people sign in through your own identity provider.')}
+      {flag('openidEnabled', 'Permite que os usuários façam login através do seu próprio provedor de identidade.')}
 
       {form.openidEnabled && (
         <>
           <fieldset className="space-y-4 border-t border-warm-gray/20 pt-4">
-            <legend className="text-sm font-semibold text-brand-ink">Provider</legend>
-            {text('issuerUrl', 'Or the whole address of its discovery document.', 'https://id.example.com')}
-            <Button type="button" variant="secondary" disabled={working || form.issuerUrl === ''} onClick={() => void autopopulate()}>Autopopulate</Button>
+            <legend className="text-sm font-semibold text-brand-ink">Provedor</legend>
+            {text('issuerUrl', 'Ou o endereço completo do documento de descoberta (discovery document).', 'https://id.exemplo.com')}
+            <Button type="button" variant="secondary" disabled={working || form.issuerUrl === ''} onClick={() => void autopopulate()}>Preencher automaticamente</Button>
             {discovered && 'failed' in discovered && <p role="alert" className="text-sm text-danger-ink">{discovered.failed}</p>}
             {discovered && 'filled' in discovered && (
               <p role="status" className="text-sm text-success-ink">
                 {discovered.filled === ''
-                  ? 'Your provider gave nothing that is not already filled in.'
-                  : `Filled in from your provider: ${discovered.filled}. Check them, then save to keep them.`}
+                  ? 'Seu provedor não forneceu nenhuma informação que já não estivesse preenchida.'
+                  : `Preenchido a partir do provedor: ${discovered.filled}. Revise os campos e salve para manter.`}
               </p>
             )}
             {text('clientId')}
-            <Field label={LABELS.clientSecret} hint={pinned('clientSecret') ? PINNED : data.clientSecretSet ? 'Saved. Enter a new one to replace it.' : 'Stored encrypted.'}>
+            <Field label={LABELS.clientSecret} hint={pinned('clientSecret') ? PINNED : data.clientSecretSet ? 'Salvo. Informe um novo valor para substituir.' : 'Armazenado de forma criptografada.'}>
               {(props) => (
                 <Input {...props} type="password" autoComplete="off" value={clientSecret} disabled={pinned('clientSecret')} onChange={(e) => setClientSecret(e.target.value)} />
               )}
             </Field>
-            {text('buttonText', 'What the button on the sign-in page says.', 'Sign in with your provider')}
+            {text('buttonText', 'Texto exibido no botão da página de login.', 'Entrar com seu provedor')}
             <p className="text-sm text-stone-gray">
-              Redirect URI, to register with the provider:{' '}
+              URI de redirecionamento, para cadastrar no provedor:{' '}
               <code className="font-mono text-xs break-all">{data.redirectUri}</code>
             </p>
             <details className="space-y-4" open={endpointsOpen} onToggle={(e) => setEndpointsOpen(e.currentTarget.open)}>
               <summary className="text-sm text-brand-ink cursor-pointer">Endpoints</summary>
-              <p className="text-xs text-warm-gray">One left empty is read from the provider each time.</p>
-              {text('tokenIssuer', 'The "iss" in the provider\'s tokens, when it differs from the issuer URL.')}
+              <p className="text-xs text-warm-gray">Qualquer campo deixado em branco será obtido do provedor a cada acesso.</p>
+              {text('tokenIssuer', 'O valor de "iss" nos tokens do provedor, quando diferir da URL do emissor.')}
               {text('authorizationEndpoint')}
               {text('tokenEndpoint')}
               {text('userinfoEndpoint')}
@@ -211,8 +211,8 @@ export default function SignInPanel() {
           </fieldset>
 
           <fieldset className="space-y-4 border-t border-warm-gray/20 pt-4">
-            <legend className="text-sm font-semibold text-brand-ink">Accounts</legend>
-            {flag('autoRegister', 'Someone without an account gets one at their first sign-in. Require Admin Approval still applies.')}
+            <legend className="text-sm font-semibold text-brand-ink">Contas</legend>
+            {flag('autoRegister', 'Quem ainda não tiver conta receberá uma no primeiro acesso. A opção Exigir aprovação do administrador continua valendo.')}
             <label className="flex items-start gap-3 text-sm">
               <input
                 type="checkbox"
@@ -226,28 +226,28 @@ export default function SignInPanel() {
                 <span className="block text-xs text-warm-gray">
                   {pinned('matchBy')
                     ? PINNED
-                    : 'Only an address the provider says is verified. Without that, people can connect their own account in their profile. A linked account loses its password, two-factor settings and API keys, and people can no longer change their own address. Administrators\' accounts are never linked this way: administrators connect theirs in their profile.'}
+                    : 'Apenas para endereços que o provedor informa como verificados. Sem isso, os usuários podem conectar a própria conta no perfil. Uma conta vinculada perde sua senha, configurações de dois fatores e chaves de API, e o usuário não poderá mais alterar o próprio e-mail. Contas de administradores nunca são vinculadas assim: administradores conectam as suas pelo perfil.'}
                 </span>
               </span>
             </label>
-            {flag('skipTwoFactor', 'People it signs in are not asked for a CozyVTT code. Turn on only if the provider asks everyone it signs in for a second factor.')}
+            {flag('skipTwoFactor', 'Usuários autenticados pelo provedor não precisarão informar um código do Arcanasheet. Ative apenas se o provedor já exigir segundo fator para todos.')}
             {flag('autoLaunch',
-              `People go directly to your provider to sign in. After Sign Out, that browser shows the CozyVTT page until someone signs in again, so signing out does not sign the same person straight back in. If you need the CozyVTT page, such as to use a password, open ${window.location.origin}/auth/login?autoLaunch=0`
+              `Os usuários são levados diretamente ao seu provedor para fazer login. Após sair, aquele navegador exibe a página do Arcanasheet até alguém entrar novamente, evitando login automático imediato. Se precisar da página do Arcanasheet, como para entrar com senha, acesse ${window.location.origin}/auth/login?autoLaunch=0`
             )}
             <details className="space-y-4" open={data.settings.groupsClaim !== '' || data.settings.permissionsClaim !== ''}>
-              <summary className="text-sm text-brand-ink cursor-pointer">Use groups from your provider (optional)</summary>
+              <summary className="text-sm text-brand-ink cursor-pointer">Usar grupos do provedor (opcional)</summary>
               <p className="text-xs text-warm-gray">
-                Most people can leave this empty and choose administrators and permissions in CozyVTT, under Users. It is for a provider where you already sort people into groups.
+                Na maioria dos casos, deixe em branco e gerencie administradores e permissões no Arcanasheet, na aba Usuários. Use isto apenas se o seu provedor já organizar pessoas em grupos.
               </p>
-              {text('groupsClaim', 'What your provider calls the list of someone\'s groups (the "groups claim"), usually: groups. Once you type it, two more boxes appear below it: Administrators\' group and Users\' group. Only people in one of those two groups can then sign in.')}
+              {text('groupsClaim', 'Como o provedor chama a lista de grupos do usuário ("groups claim"), geralmente: groups. Ao preencher, dois novos campos aparecem abaixo: Grupo de administradores e Grupo de usuários. Apenas quem estiver em um desses grupos poderá entrar.')}
               {form.groupsClaim !== '' && (
                 <>
-                  {text('adminGroup', 'Everyone in this group is an administrator of CozyVTT. Left empty, groups make nobody an administrator.')}
-                  {text('userGroup', 'Everyone in this group can sign in as an ordinary user.', 'user')}
-                  <p className="text-xs text-warm-gray">At each sign-in the groups decide the role again, replacing one set by hand in Users.</p>
+                  {text('adminGroup', 'Todos neste grupo são administradores do Arcanasheet. Se ficar vazio, os grupos não tornam ninguém administrador.')}
+                  {text('userGroup', 'Todos neste grupo podem entrar como usuários comuns.', 'user')}
+                  <p className="text-xs text-warm-gray">A cada login, os grupos definem novamente o papel, substituindo o que foi definido manualmente em Usuários.</p>
                 </>
               )}
-              {text('permissionsClaim', 'Only if you have set up your provider to say who may use API keys, manage global assets and edit templates (a "permissions claim"). Once set, anyone it says nothing about cannot sign in, except administrators.')}
+              {text('permissionsClaim', 'Use apenas se configurou o provedor para informar quem pode usar chaves de API, gerenciar recursos globais e editar modelos ("permissions claim"). Quando preenchido, quem não tiver nada informado não poderá entrar, exceto administradores.')}
             </details>
           </fieldset>
         </>
@@ -255,13 +255,13 @@ export default function SignInPanel() {
 
       {!nothing && (
         <div>
-          <CurrentPasswordLabel htmlFor={passwordId} className="block text-sm font-semibold text-ink mb-2">Current password</CurrentPasswordLabel>
+          <CurrentPasswordLabel htmlFor={passwordId} className="block text-sm font-semibold text-ink mb-2">Senha atual</CurrentPasswordLabel>
           <CurrentPasswordInput id={passwordId} value={password} onValue={setPassword} className="input-cozy w-full" disabled={working} />
         </div>
       )}
       {error && <p role="alert" className="text-sm text-danger-ink">{error}</p>}
-      {saved && <p role="status" className="text-sm text-success-ink">Sign-in settings saved.</p>}
-      <Button type="submit" disabled={working || nothing || password === ''}>Save sign-in settings</Button>
+      {saved && <p role="status" className="text-sm text-success-ink">Configurações de login salvas.</p>}
+      <Button type="submit" disabled={working || nothing || password === ''}>Salvar configurações de login</Button>
     </form>
   );
 }

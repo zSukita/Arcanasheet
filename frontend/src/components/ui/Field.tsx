@@ -48,7 +48,7 @@ export default function Field({ label, required, hint, error, className, childre
         {required && (
           <>
             <span className="text-danger-ink" aria-hidden="true"> *</span>
-            <span className="sr-only">(required)</span>
+            <span className="sr-only">(obrigatório)</span>
           </>
         )}
       </label>

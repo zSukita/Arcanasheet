@@ -13,7 +13,7 @@ export const LongTextSection: React.FC<{ section: PackageLongTextSection; readin
   return (
     <SectionFrame title={section.title} gmOnly={section.gmOnly === true}>
       {text.trim() === '' ? (
-        <p className="p-4 text-center text-stone-gray">Nothing written yet.</p>
+        <p className="p-4 text-center text-stone-gray">Nada escrito ainda.</p>
       ) : (
         <p className="p-4 whitespace-pre-wrap text-warm-gray leading-relaxed">{text}</p>
       )}

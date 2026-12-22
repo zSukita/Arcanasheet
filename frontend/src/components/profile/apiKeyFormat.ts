@@ -10,17 +10,17 @@ import { formatDate, formatRelativeTime } from '@/utils/format';
 export const ALL_PERMISSIONS = '*';
 
 export const GROUP_LABELS: Record<ApiKeyPermissionGroup, string> = {
-  campaigns: 'Campaigns',
-  personal: 'Characters & account',
-  admin: 'Administration',
+  campaigns: 'Campanhas',
+  personal: 'Personagens e conta',
+  admin: 'Administração',
 };
 
 export const GROUP_ORDER: ApiKeyPermissionGroup[] = ['campaigns', 'personal', 'admin'];
 
 export const LEVEL_LABELS: Record<ApiKeyLevel, string> = {
-  none: 'No access',
-  read: 'Read',
-  write: 'Read & write',
+  none: 'Sem acesso',
+  read: 'Leitura',
+  write: 'Leitura e escrita',
 };
 
 const LEVEL_RANK: Record<ApiKeyLevel, number> = { none: 0, read: 1, write: 2 };
@@ -38,10 +38,10 @@ export function effectiveLevel(permissions: Record<string, string>, id: string):
 
 /** How long a new key lasts: the editor offers these, 90 days first. */
 export const EXPIRY_CHOICES = [
-  { id: '30', label: '30 days', days: 30 },
-  { id: '90', label: '90 days', days: 90 },
-  { id: '365', label: '1 year', days: 365 },
-  { id: 'never', label: 'Never expires', days: null },
+  { id: '30', label: '30 dias', days: 30 },
+  { id: '90', label: '90 dias', days: 90 },
+  { id: '365', label: '1 ano', days: 365 },
+  { id: 'never', label: 'Nunca expira', days: null },
 ] as const;
 
 export type ExpiryChoice = (typeof EXPIRY_CHOICES)[number]['id'] | 'keep';
@@ -61,20 +61,20 @@ export function permissionSummary(permissions: ApiKey['permissions']): string {
   const floor = permissions[ALL_PERMISSIONS];
   const own = Object.keys(permissions).filter((id) => id !== ALL_PERMISSIONS).length;
   if (floor) {
-    const base = `Everything: ${LEVEL_LABELS[floor].toLowerCase()}`;
-    return own > 0 ? `${base}, ${own} raised` : base;
+    const base = `Tudo: ${LEVEL_LABELS[floor].toLowerCase()}`;
+    return own > 0 ? `${base}, ${own} ${own === 1 ? 'elevada' : 'elevadas'}` : base;
   }
-  if (own === 0) return 'No access';
-  return `${own} ${own === 1 ? 'permission' : 'permissions'}`;
+  if (own === 0) return 'Sem acesso';
+  return `${own} ${own === 1 ? 'permissão' : 'permissões'}`;
 }
 
 export function lastUsedText(key: Pick<ApiKey, 'lastUsedAt'>, now = Date.now()): string {
-  return key.lastUsedAt ? `Used ${formatRelativeTime(key.lastUsedAt, { now, words: true, dateAfterDays: 30 })}` : 'Never used';
+  return key.lastUsedAt ? `Usada ${formatRelativeTime(key.lastUsedAt, { now, words: true, dateAfterDays: 30 })}` : 'Nunca usada';
 }
 
 export function expiryText(key: Pick<ApiKey, 'expiresAt' | 'expired'>): string {
-  if (key.expired) return `Expired ${key.expiresAt ? formatDate(key.expiresAt) : ''}`.trim();
-  return key.expiresAt ? `Expires ${formatDate(key.expiresAt)}` : 'Never expires';
+  if (key.expired) return key.expiresAt ? `Expirada em ${formatDate(key.expiresAt)}` : 'Expirada';
+  return key.expiresAt ? `Expira em ${formatDate(key.expiresAt)}` : 'Nunca expira';
 }
 
 /** Whether a key that has not expired will within a week, for the warning colour. */

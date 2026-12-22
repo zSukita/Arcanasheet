@@ -197,7 +197,7 @@ export function WebSocketProvider({ children }: WebSocketProviderProps) {
     manager.on('reconnect_failed', () => {
       if (!isMountedRef.current) return;
       setStatus('error');
-      setError('Connection lost. Click Retry to try again.');
+      setError('Conexão perdida. Clique em Tentar Novamente.');
     });
   }, []);
 
@@ -270,7 +270,7 @@ export function WebSocketProvider({ children }: WebSocketProviderProps) {
       console.error('[WebSocket] Connection failed:', errorMessage(err));
       if (isMountedRef.current) {
         setStatus('error');
-        setError(errorMessage(err) || 'Failed to connect to campaign');
+        setError(errorMessage(err) || 'Falha ao conectar à campanha');
         connectedCampaignRef.current = null;
         // A connect that got no answer at all leaves no socket to retry:
         // try again, waiting longer each time up to 30 seconds.

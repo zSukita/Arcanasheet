@@ -44,7 +44,7 @@ interface SectionLinksProps {
 
 export const SectionLinks: React.FC<SectionLinksProps> = ({ sections, prefix }) => {
   return (
-    <nav aria-label="Sections" className="sm:hidden flex flex-wrap gap-2">
+    <nav aria-label="Seções" className="sm:hidden flex flex-wrap gap-2">
       {sections.map((section, index) => (
         <button
           key={index}

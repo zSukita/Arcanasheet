@@ -42,11 +42,11 @@ export function isValidEmail(email: string): boolean {
 export const SPECIAL_CHARACTER = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
 
 export const PASSWORD_REQUIREMENTS: Array<{ test: (p: string) => boolean; label: string }> = [
-  { test: (p) => p.length >= 12,         label: 'At least 12 characters' },
-  { test: (p) => /[A-Z]/.test(p),        label: 'One uppercase letter' },
-  { test: (p) => /[a-z]/.test(p),        label: 'One lowercase letter' },
-  { test: (p) => /[0-9]/.test(p),        label: 'One number' },
-  { test: (p) => SPECIAL_CHARACTER.test(p), label: 'One special character, such as ! @ # $ %' },
+  { test: (p) => p.length >= 12,         label: 'Pelo menos 12 caracteres' },
+  { test: (p) => /[A-Z]/.test(p),        label: 'Uma letra maiúscula' },
+  { test: (p) => /[a-z]/.test(p),        label: 'Uma letra minúscula' },
+  { test: (p) => /[0-9]/.test(p),        label: 'Um número' },
+  { test: (p) => SPECIAL_CHARACTER.test(p), label: 'Um caractere especial, como ! @ # $ %' },
 ];
 
 /** True when every rule in PASSWORD_REQUIREMENTS passes. */
@@ -90,8 +90,8 @@ export function getPasswordStrength(password: string): PasswordStrength {
   if (!meetsPasswordRequirements(password)) score = Math.min(score, 4);
   const percent = Math.round((score / STRENGTH_MAX_SCORE) * 100);
 
-  if (score <= 2) return { score, percent, label: 'Weak', color: 'red' };
-  if (score <= 4) return { score, percent, label: 'Fair', color: 'orange' };
-  if (score <= 6) return { score, percent, label: 'Good', color: 'yellow' };
-  return { score, percent, label: 'Strong', color: 'green' };
+  if (score <= 2) return { score, percent, label: 'Fraca', color: 'red' };
+  if (score <= 4) return { score, percent, label: 'Razoável', color: 'orange' };
+  if (score <= 6) return { score, percent, label: 'Boa', color: 'yellow' };
+  return { score, percent, label: 'Forte', color: 'green' };
 }

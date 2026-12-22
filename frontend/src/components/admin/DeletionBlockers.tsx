@@ -39,7 +39,7 @@ export default function DeletionBlockers({ campaigns, onCleared, onError }: Dele
   return (
     <div className="mb-3 space-y-2">
       <p className="text-xs text-warm-gray">
-        Hand each campaign to another member as GM, or delete it. The campaign then belongs to its new GM.
+        Transfira cada campanha para outro membro como Mestre (GM) ou exclua-a. A campanha passará a pertencer ao novo Mestre.
       </p>
       {campaigns.map((c) => {
         const heir = heirs[c.id] ?? c.members[0]?.userId ?? '';
@@ -50,7 +50,7 @@ export default function DeletionBlockers({ campaigns, onCleared, onError }: Dele
             {c.members.length > 0 ? (
               <div className="flex items-center gap-2">
                 <select
-                  aria-label={`New GM for ${c.name}`}
+                  aria-label={`Novo Mestre para ${c.name}`}
                   value={heir}
                   onChange={(e) => setHeirs((prev) => ({ ...prev, [c.id]: e.target.value }))}
                   disabled={busy}
@@ -64,35 +64,35 @@ export default function DeletionBlockers({ campaigns, onCleared, onError }: Dele
                 </select>
                 <button
                   type="button"
-                  onClick={() => act(c.id, () => api.transferGM(c.id, heir), 'Failed to hand over the campaign')}
+                  onClick={() => act(c.id, () => api.transferGM(c.id, heir), 'Falha ao transferir a campanha')}
                   disabled={busy || heir === ''}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-moss-green text-brand-text disabled:opacity-50"
                 >
                   {busy && <Loader2 className="w-3 h-3 animate-spin" />}
-                  Make GM
+                  Tornar Mestre
                 </button>
               </div>
             ) : (
-              <p className="text-warm-gray">No other members, so it can only be deleted.</p>
+              <p className="text-warm-gray">Não há outros membros, portanto a campanha só pode ser excluída.</p>
             )}
             {confirming === c.id ? (
               <div className="flex items-center gap-2">
-                <span className="text-danger-ink">Its maps, tokens, chat and rolls go with it.</span>
+                <span className="text-danger-ink">Seus mapas, tokens, chat e rolagens também serão excluídos.</span>
                 <button
                   type="button"
-                  onClick={() => act(c.id, () => api.deleteCampaign(c.id), 'Failed to delete the campaign')}
+                  onClick={() => act(c.id, () => api.deleteCampaign(c.id), 'Falha ao excluir a campanha')}
                   disabled={busy}
                   className="px-3 py-1.5 rounded-lg font-medium bg-danger-fill text-white disabled:opacity-50"
                 >
-                  {`Delete ${c.name} for good`}
+                  {`Excluir ${c.name} permanentemente`}
                 </button>
                 <button type="button" onClick={() => setConfirming(null)} className="underline">
-                  Keep it
+                  Manter
                 </button>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirming(c.id)} disabled={busy} className="text-danger-ink underline disabled:opacity-50">
-                Delete campaign
+                Excluir campanha
               </button>
             )}
           </div>

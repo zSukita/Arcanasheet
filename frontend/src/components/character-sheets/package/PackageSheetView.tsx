@@ -167,13 +167,13 @@ export const PackageSheetView: React.FC<PackageSheetViewProps> = ({ character, e
         </div>
         {onEdit && (
           <Button onClick={onEdit} icon={Edit}>
-            Edit
+            Editar
           </Button>
         )}
       </div>
 
       {definition === null || reading === null ? (
-        <p className="text-center py-12 text-stone-gray">This game system&apos;s sheet has not loaded yet.</p>
+        <p className="text-center py-12 text-stone-gray">A ficha deste sistema de jogo ainda não foi carregada.</p>
       ) : (
         <>
           <div className="space-y-4">
@@ -183,7 +183,7 @@ export const PackageSheetView: React.FC<PackageSheetViewProps> = ({ character, e
             {showRetiredValues && <RetiredValues anchorId={retiredId} sheet={character.data} definition={definition} readerIsGm={readerIsGm} onDiscard={onDiscardRetired} />}
           </div>
           <footer className="mt-6 pt-4 border-t border-moss-green/20 space-y-1 text-xs text-stone-gray">
-            <p>{`${definition.name} ${definition.version} · Licence: ${definition.licence.name}`}</p>
+            <p>{`${definition.name} ${definition.version} · Licença: ${definition.licence.name}`}</p>
             {definition.licence.notice !== undefined && <p className="whitespace-pre-wrap">{definition.licence.notice}</p>}
           </footer>
         </>

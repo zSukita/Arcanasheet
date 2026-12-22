@@ -88,11 +88,11 @@ export const RollNumberControl: React.FC<RollNumberControlProps> = ({ field, val
         layout={(box, hint) => (
           <>
             <div className="flex flex-wrap items-start gap-1.5">
-              <button type="button" aria-label={`One fewer: ${field.label}`} aria-disabled={fewerOff || undefined} onClick={() => step(-1, fewerOff)} className={`${STEP}${size}`}>
+              <button type="button" aria-label={`Um a menos: ${field.label}`} aria-disabled={fewerOff || undefined} onClick={() => step(-1, fewerOff)} className={`${STEP}${size}`}>
                 <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
               {box}
-              <button type="button" aria-label={`One more: ${field.label}`} aria-disabled={moreOff || undefined} onClick={() => step(1, moreOff)} className={`${STEP}${size}`}>
+              <button type="button" aria-label={`Um a mais: ${field.label}`} aria-disabled={moreOff || undefined} onClick={() => step(1, moreOff)} className={`${STEP}${size}`}>
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>

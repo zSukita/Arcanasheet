@@ -48,7 +48,7 @@ export default function AssetPicker({
   campaignId,
   campaignOption,
   allowUpload = true,
-  searchPlaceholder = 'Search assets...',
+  searchPlaceholder = 'Buscar arquivos...',
   emptyMessage,
   columns = 3,
 }: AssetPickerProps) {
@@ -87,7 +87,7 @@ export default function AssetPicker({
               onClick={() => onSelect(null)}
               className="text-xs text-danger-ink hover:text-danger-ink"
             >
-              Clear
+              Limpar
             </button>
           )}
           {allowUpload && (
@@ -97,7 +97,7 @@ export default function AssetPicker({
               variant="secondary" className="text-xs py-1 px-2 flex items-center gap-1"
             >
               <Upload className="w-3 h-3" />
-              Upload New
+              Enviar Novo
             </Button>
           )}
           <Button
@@ -105,7 +105,7 @@ export default function AssetPicker({
             onClick={() => setExpanded((v) => !v)}
             variant="secondary" className="text-xs py-1 px-2"
           >
-            {expanded ? 'Hide' : 'Browse Assets'}
+            {expanded ? 'Ocultar' : 'Explorar Arquivos'}
           </Button>
         </div>
       </div>
@@ -131,12 +131,12 @@ export default function AssetPicker({
         <div className="flex items-center gap-3 p-2 bg-moss-green/10 border border-moss-green/30 rounded-lg">
           <img
             src={api.getAssetUrl(selectedAssetId, dir)}
-            alt={selectedAsset?.name ?? 'Selected asset'}
+            alt={selectedAsset?.name ?? 'Arquivo selecionado'}
             className="w-12 h-12 object-cover rounded-sm"
             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
           />
           <span className="text-sm text-brand-ink font-medium truncate flex-1">
-            {selectedAsset?.name ?? 'Selected'}
+            {selectedAsset?.name ?? 'Selecionado'}
           </span>
           <Check className="w-4 h-4 text-brand-ink shrink-0" />
         </div>

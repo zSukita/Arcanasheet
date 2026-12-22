@@ -6,27 +6,27 @@ import type { AdminSystemLog } from '@/types';
 
 /** The names the Admin Panel gives the fields a line's changes can list; any other is shown as stored. */
 const FIELD_LABELS: Record<string, string> = {
-  globalAssetManager: 'Global Assets',
-  templateEditor: 'Templates',
-  email: 'Email',
-  displayName: 'Display name',
+  globalAssetManager: 'Recursos Globais',
+  templateEditor: 'Modelos',
+  email: 'E-mail',
+  displayName: 'Nome de exibição',
   avatarUrl: 'Avatar',
-  bio: 'Bio',
-  instanceName: 'Instance Name',
-  timezone: 'Timezone',
-  allowRegistration: 'Allow Public Registration',
-  requireAdminApproval: 'Require Admin Approval',
-  themeId: 'Theme',
-  fontId: 'Font',
-  customThemeColors: 'Custom colours',
+  bio: 'Biografia',
+  instanceName: 'Nome da instância',
+  timezone: 'Fuso horário',
+  allowRegistration: 'Permitir cadastro público',
+  requireAdminApproval: 'Exigir aprovação do administrador',
+  themeId: 'Tema',
+  fontId: 'Fonte',
+  customThemeColors: 'Cores personalizadas',
   customLogoUrl: 'Logo',
   customFaviconUrl: 'Favicon',
-  customMascotUrl: 'Mascot',
+  customMascotUrl: 'Mascote',
 };
 
 function formatValue(value: unknown): string {
-  if (value === null || value === undefined || value === '') return 'none';
-  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (value === null || value === undefined || value === '') return 'nenhum';
+  if (typeof value === 'boolean') return value ? 'sim' : 'não';
   if (typeof value === 'string') return `"${value}"`;
   if (typeof value === 'number') return String(value);
   return JSON.stringify(value);
@@ -53,10 +53,10 @@ export function changeLines(context: AdminSystemLog['context']): string[] {
   if (typeof changes !== 'object' || changes === null || Array.isArray(changes)) return [];
   return Object.entries(changes as Record<string, unknown>).map(([field, value]) => {
     const label = FIELD_LABELS[field] ?? field;
-    if (isChangedOnly(value)) return `${label}: changed`;
+    if (isChangedOnly(value)) return `${label}: alterado`;
     return isBeforeAndAfter(value)
-      ? `${label}: was ${formatValue(value.from)}, now ${formatValue(value.to)}`
-      : `${label}: now ${formatValue(value)}`;
+      ? `${label}: era ${formatValue(value.from)}, agora é ${formatValue(value.to)}`
+      : `${label}: agora é ${formatValue(value)}`;
   });
 }
 
@@ -70,8 +70,8 @@ export function LogActor({ log }: { log: Pick<AdminSystemLog, 'userId' | 'actor'
       </>
     );
   }
-  if (log.userId) return <span className="text-xs text-warm-gray italic">Deleted account</span>;
-  return <span className="text-xs text-warm-gray">The instance</span>;
+  if (log.userId) return <span className="text-xs text-warm-gray italic">Conta excluída</span>;
+  return <span className="text-xs text-warm-gray">A instância</span>;
 }
 
 /** The values before and after, folded away under the message. */
@@ -80,7 +80,7 @@ export function LogChanges({ context }: { context: AdminSystemLog['context'] }) 
   if (lines.length === 0) return null;
   return (
     <details className="mt-1">
-      <summary className="text-xs text-warm-gray cursor-pointer">What changed</summary>
+      <summary className="text-xs text-warm-gray cursor-pointer">O que mudou</summary>
       <ul className="mt-1 space-y-0.5 text-xs text-stone-gray">
         {lines.map((text) => (
           <li key={text} className="wrap-break-word whitespace-pre-wrap">{text}</li>

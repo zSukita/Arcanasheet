@@ -114,9 +114,9 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
   const confirmDialog = (
     <ConfirmDialog
       isOpen={confirmOpen}
-      title="Delete Asset"
-      message={`Are you sure you want to delete "${asset.name}"? This action cannot be undone.`}
-      confirmLabel="Delete"
+      title="Excluir Arquivo"
+      message={`Tem certeza de que deseja excluir "${asset.name}"? Esta ação não pode ser desfeita.`}
+      confirmLabel="Excluir"
       variant="danger"
       isLoading={isDeleting}
       onConfirm={handleConfirmDelete}
@@ -183,7 +183,7 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
                 ))}
                 {asset.tags.length > 3 && (
                   <span className="text-xs text-stone-gray/50">
-                    +{asset.tags.length - 3} more
+                    +{asset.tags.length - 3} mais
                   </span>
                 )}
               </div>
@@ -196,8 +196,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
               type="button"
               onClick={onView}
               className="p-2 rounded-lg bg-moss-green/10 hover:bg-moss-green/15 text-brand-ink transition-colors"
-              title="View details"
-              aria-label={`View ${asset.name}`}
+              title="Ver detalhes"
+              aria-label={`Ver ${asset.name}`}
             >
               <Eye className="w-5 h-5" />
             </button>
@@ -205,8 +205,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
               type="button"
               onClick={handleDownload}
               className="p-2 rounded-lg bg-sunset-orange/10 hover:bg-sunset-orange/15 text-accent-ink transition-colors"
-              title="Download"
-              aria-label={`Download ${asset.name}`}
+              title="Baixar"
+              aria-label={`Baixar ${asset.name}`}
             >
               <Download className="w-5 h-5" />
             </button>
@@ -215,8 +215,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
                 onClick={handleDelete}
                 disabled={isDeleting}
                 className="p-2 rounded-lg bg-danger/10 hover:bg-danger/15 text-danger-ink transition-colors disabled:opacity-50"
-                title="Delete"
-                aria-label={`Delete ${asset.name}`}
+                title="Excluir"
+                aria-label={`Excluir ${asset.name}`}
               >
                 <Trash2 className="w-5 h-5" />
               </button>
@@ -280,8 +280,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
             type="button"
             onClick={onView}
             className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-white transition-colors"
-            title="View details"
-            aria-label={`View ${asset.name}`}
+            title="Ver detalhes"
+            aria-label={`Ver ${asset.name}`}
           >
             <Eye className="w-5 h-5 text-brand-ink" aria-hidden="true" />
           </button>
@@ -289,8 +289,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
             type="button"
             onClick={handleDownload}
             className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-white transition-colors"
-            title="Download"
-            aria-label={`Download ${asset.name}`}
+            title="Baixar"
+            aria-label={`Baixar ${asset.name}`}
           >
             <Download className="w-5 h-5 text-accent-ink" aria-hidden="true" />
           </button>
@@ -300,8 +300,8 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
               onClick={handleDelete}
               disabled={isDeleting}
               className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-danger/90 rounded-full hover:bg-danger transition-colors disabled:opacity-50"
-              title="Delete"
-              aria-label={`Delete ${asset.name}`}
+              title="Excluir"
+              aria-label={`Excluir ${asset.name}`}
             >
               <Trash2 className="w-5 h-5 text-white" aria-hidden="true" />
             </button>

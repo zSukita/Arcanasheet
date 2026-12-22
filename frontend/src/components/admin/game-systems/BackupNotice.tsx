@@ -21,11 +21,11 @@ export function BackupNotice({ children, onOpenBackups, disabled = false }: Back
     <div className="space-y-2">
       <p className="font-semibold text-danger-ink">{children}</p>
       <p className="flex flex-wrap items-center gap-2">
-        <span>Make one in the Admin Panel&apos;s Backups tab.</span>
+        <span>Crie um na aba Backups do Painel do Administrador.</span>
         {onOpenBackups && (
           <Button type="button" variant="secondary" onClick={onOpenBackups} disabled={disabled} className="flex items-center gap-1.5 text-xs py-1 px-2">
             <HardDrive className="w-3.5 h-3.5" aria-hidden="true" />
-            Open Backups
+            Abrir Backups
           </Button>
         )}
       </p>

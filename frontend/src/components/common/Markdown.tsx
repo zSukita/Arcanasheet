@@ -71,7 +71,7 @@ const components: Components = {
     src && isOwnPicture(src) ? (
       <img src={src} alt={alt ?? ''} />
     ) : (
-      <span className="italic text-warm-gray">{alt || 'image not shown'}</span>
+      <span className="italic text-warm-gray">{alt || 'imagem não exibida'}</span>
     ),
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noopener noreferrer">

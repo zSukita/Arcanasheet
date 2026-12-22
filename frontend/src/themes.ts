@@ -60,8 +60,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   // ── WARM ──
   {
     id: 'cozy-default',
-    name: 'Cozy Default',
-    description: 'The original warm, earthy CozyVTT palette',
+    name: 'Padrão Aconchegante',
+    description: 'A paleta quente e terrosa original do Arcanasheet',
     category: 'warm',
     colors: {
       brand: '74 93 78',
@@ -83,8 +83,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'autumn-hearth',
-    name: 'Autumn Hearth',
-    description: 'Warm oranges and deep browns, like a fireside tavern',
+    name: 'Lareira de Outono',
+    description: 'Laranjas quentes e marrons profundos, como uma taverna à beira do fogo',
     category: 'warm',
     colors: {
       brand: '139 90 43',
@@ -106,8 +106,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'desert-sand',
-    name: 'Desert Sand',
-    description: 'Sandy golds and terracotta for arid adventures',
+    name: 'Areia do Deserto',
+    description: 'Dourados arenosos e terracota para aventuras áridas',
     category: 'warm',
     colors: {
       brand: '163 110 60',
@@ -129,8 +129,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'rose-garden',
-    name: 'Rose Garden',
-    description: 'Soft pinks and muted rose tones for a romantic feel',
+    name: 'Jardim de Rosas',
+    description: 'Rosas suaves e tons rosados discretos para um clima romântico',
     category: 'warm',
     colors: {
       brand: '155 75 95',
@@ -154,8 +154,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   // ── COOL ──
   {
     id: 'ocean-depths',
-    name: 'Ocean Depths',
-    description: 'Deep blues and teals for seafaring campaigns',
+    name: 'Profundezas do Oceano',
+    description: 'Azuis profundos e azul-petróleo para campanhas marítimas',
     category: 'cool',
     colors: {
       brand: '45 100 130',
@@ -177,8 +177,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'northern-frost',
-    name: 'Northern Frost',
-    description: 'Icy blues and silver for frozen tundra settings',
+    name: 'Geada do Norte',
+    description: 'Azuis gélidos e prata para cenários de tundra congelada',
     category: 'cool',
     colors: {
       brand: '70 110 145',
@@ -200,8 +200,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'enchanted-forest',
-    name: 'Enchanted Forest',
-    description: 'Deep greens and moss for woodland adventures',
+    name: 'Floresta Encantada',
+    description: 'Verdes profundos e musgo para aventuras nas matas',
     category: 'cool',
     colors: {
       brand: '50 105 70',
@@ -223,8 +223,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'twilight-vale',
-    name: 'Twilight Vale',
-    description: 'Purples and lavender for mystical, fey-touched realms',
+    name: 'Vale do Crepúsculo',
+    description: 'Roxos e lavanda para reinos místicos e tocados pelas fadas',
     category: 'cool',
     colors: {
       brand: '100 75 140',
@@ -248,8 +248,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   // ── DARK ──
   {
     id: 'obsidian-night',
-    name: 'Obsidian Night',
-    description: 'Dark mode with warm amber accents',
+    name: 'Noite de Obsidiana',
+    description: 'Modo escuro com detalhes em âmbar quente',
     category: 'dark',
     colors: {
       brand: '180 155 100',
@@ -274,8 +274,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
     // 3:1 contrast against a lighter row of this theme (2.3 to 2.6:1 on a
     // character sheet's rows). It should be at least 3:1 on every surface.
     id: 'shadow-realm',
-    name: 'Shadow Realm',
-    description: 'Deep dark with crimson highlights for horror campaigns',
+    name: 'Reino das Sombras',
+    description: 'Escuro profundo com destaques carmesim para campanhas de horror',
     category: 'dark',
     colors: {
       brand: '170 70 70',
@@ -297,8 +297,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'deep-dungeon',
-    name: 'Deep Dungeon',
-    description: 'Dark stone grey with emerald green accents',
+    name: 'Masmorra Profunda',
+    description: 'Cinza-pedra escuro com detalhes em verde-esmeralda',
     category: 'dark',
     colors: {
       brand: '80 170 120',
@@ -320,8 +320,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'midnight-court',
-    name: 'Midnight Court',
-    description: 'Royal dark blue with gold accents for noble intrigue',
+    name: 'Corte da Meia-Noite',
+    description: 'Azul-escuro real com detalhes dourados para intrigas da nobreza',
     category: 'dark',
     colors: {
       brand: '160 145 90',
@@ -345,8 +345,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   // ── NEUTRAL ──
   {
     id: 'parchment-classic',
-    name: 'Parchment Classic',
-    description: 'Clean, traditional paper-and-ink aesthetic',
+    name: 'Pergaminho Clássico',
+    description: 'Estética limpa e tradicional de papel e tinta',
     category: 'neutral',
     colors: {
       brand: '85 85 85',
@@ -368,8 +368,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'slate-modern',
-    name: 'Slate Modern',
-    description: 'Clean modern greys with blue-grey accent',
+    name: 'Ardósia Moderna',
+    description: 'Cinzas modernos e limpos com destaque azul-acinzentado',
     category: 'neutral',
     colors: {
       brand: '70 85 105',
@@ -393,8 +393,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   // ── VIBRANT ──
   {
     id: 'dragonfire',
-    name: 'Dragonfire',
-    description: 'Bold reds and charcoal for high-energy combat',
+    name: 'Fogo de Dragão',
+    description: 'Vermelhos marcantes e carvão para combates de alta energia',
     category: 'vibrant',
     colors: {
       brand: '170 55 50',
@@ -416,8 +416,8 @@ export const PRESET_THEMES: ThemeDefinition[] = [
   },
   {
     id: 'arcane-storm',
-    name: 'Arcane Storm',
-    description: 'Electric blues and violet for high-magic settings',
+    name: 'Tempestade Arcana',
+    description: 'Azuis elétricos e violeta para cenários de alta magia',
     category: 'vibrant',
     colors: {
       brand: '60 80 175',
@@ -447,7 +447,7 @@ export const PRESET_THEMES: ThemeDefinition[] = [
 export const FONT_OPTIONS: FontOption[] = [
   {
     id: 'default',
-    name: 'Default (Quicksand + Inter)',
+    name: 'Padrão (Quicksand + Inter)',
     heading: "'Quicksand', 'Comfortaa', sans-serif",
     body: "'Inter', 'Open Sans', sans-serif",
     mono: "'JetBrains Mono', monospace",
@@ -461,42 +461,42 @@ export const FONT_OPTIONS: FontOption[] = [
   },
   {
     id: 'elegant',
-    name: 'Elegant (Playfair Display + Lora)',
+    name: 'Elegante (Playfair Display + Lora)',
     heading: "'Playfair Display', serif",
     body: "'Lora', serif",
     mono: "'JetBrains Mono', monospace",
   },
   {
     id: 'modern',
-    name: 'Modern (Poppins + Nunito)',
+    name: 'Moderna (Poppins + Nunito)',
     heading: "'Poppins', sans-serif",
     body: "'Nunito', sans-serif",
     mono: "'Fira Code', monospace",
   },
   {
     id: 'handwritten',
-    name: 'Handwritten (Caveat + Patrick Hand)',
+    name: 'Manuscrita (Caveat + Patrick Hand)',
     heading: "'Caveat', cursive",
     body: "'Patrick Hand', cursive",
     mono: "'JetBrains Mono', monospace",
   },
   {
     id: 'clean',
-    name: 'Clean (Raleway + Source Sans 3)',
+    name: 'Limpa (Raleway + Source Sans 3)',
     heading: "'Raleway', sans-serif",
     body: "'Source Sans 3', sans-serif",
     mono: "'Source Code Pro', monospace",
   },
   {
     id: 'scholarly',
-    name: 'Scholarly (Cinzel + EB Garamond)',
+    name: 'Erudita (Cinzel + EB Garamond)',
     heading: "'Cinzel', serif",
     body: "'EB Garamond', serif",
     mono: "'JetBrains Mono', monospace",
   },
   {
     id: 'gothic',
-    name: 'Gothic (UnifrakturMaguntia + Crimson Text)',
+    name: 'Gótica (UnifrakturMaguntia + Crimson Text)',
     heading: "'UnifrakturMaguntia', cursive",
     body: "'Crimson Text', serif",
     mono: "'JetBrains Mono', monospace",

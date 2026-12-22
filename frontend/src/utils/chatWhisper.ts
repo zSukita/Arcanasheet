@@ -37,7 +37,7 @@ export interface WhisperTarget {
 
 /** The day a member joined, short, as the browser writes dates: "3 Oct" or "Oct 3". */
 export function joinedDay(joinedAt: string): string {
-  return new Date(joinedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return new Date(joinedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 }
 
 /** A name as two are compared: case and surrounding space ignored. */
@@ -67,7 +67,7 @@ const byJoining = (a: Labelling, b: Labelling) =>
 
 /** Every member of the campaign by user id, labelled by the rule above. */
 export function whisperTargets(memberships: readonly CampaignMembership[], characters: readonly Character[]): Map<string, WhisperTarget> {
-  const all: Labelling[] = memberships.map((membership) => ({ membership, displayName: membership.user?.displayName ?? 'Unknown User', parts: [] }));
+  const all: Labelling[] = memberships.map((membership) => ({ membership, displayName: membership.user?.displayName ?? 'Usuário desconhecido', parts: [] }));
 
   for (const group of equalGroups(all, (l) => l.displayName)) {
     for (const l of group) {
@@ -81,7 +81,7 @@ export function whisperTargets(memberships: readonly CampaignMembership[], chara
     }
   }
   for (const group of equalGroups(all, labelOf)) {
-    for (const l of group) l.parts.push(`joined ${joinedDay(l.membership.joinedAt)}`);
+    for (const l of group) l.parts.push(`entrou em ${joinedDay(l.membership.joinedAt)}`);
   }
   // Each round leaves the members of every equal group unequal to each
   // other; only a name copied from one of the new ones can make another.
@@ -154,11 +154,11 @@ export function readSlashWhisper(text: string, targets: readonly WhisperTarget[]
 export function slashWhisperRefusal(read: Exclude<SlashWhisper, { kind: 'none' }>): string {
   switch (read.kind) {
     case 'to':
-      return 'Write your message after the name.';
+      return 'Escreva sua mensagem após o nome.';
     case 'several':
-      return `That name fits more than one person: ${read.labels.join(', ')}. Choose one in the To list.`;
+      return `Esse nome corresponde a mais de uma pessoa: ${read.labels.join(', ')}. Escolha uma na lista Para.`;
     case 'nobody':
-      return read.typed ? `Nobody in this campaign is called "${read.typed}".` : 'Write a name after /w or /whisper, then your message.';
+      return read.typed ? `Ninguém nesta campanha se chama "${read.typed}".` : 'Escreva um nome após /w ou /whisper e depois a sua mensagem.';
   }
 }
 

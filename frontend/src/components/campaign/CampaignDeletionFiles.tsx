@@ -9,20 +9,20 @@ import { api } from '@/services/api';
 import { AssetType, type CampaignDeletionFiles as Files } from '@/types';
 
 const KIND: Record<AssetType, string> = {
-  [AssetType.MAP]: 'Map',
+  [AssetType.MAP]: 'Mapa',
   [AssetType.TOKEN]: 'Token',
-  [AssetType.AUDIO]: 'Audio',
+  [AssetType.AUDIO]: 'Áudio',
   [AssetType.AVATAR]: 'Avatar',
-  [AssetType.DOCUMENT]: 'Document',
-  [AssetType.OTHER]: 'Other',
+  [AssetType.DOCUMENT]: 'Documento',
+  [AssetType.OTHER]: 'Outro',
 };
 
-const count = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
 
 /** What becomes of the files that are not offered. */
 function keptSentence(kept: number, othersOffered: boolean): string {
-  const which = othersOffered ? (kept === 1 ? 'The other file' : `The other ${count(kept, 'file', 'files')}`) : (kept === 1 ? "The campaign's file" : `The campaign's ${count(kept, 'file', 'files')}`);
-  return `${which} ${kept === 1 ? 'moves' : 'move'} to the personal library of whoever uploaded ${kept === 1 ? 'it' : 'each'}.`;
+  const which = othersOffered ? (kept === 1 ? 'O outro arquivo' : `Os outros ${count(kept, 'arquivo', 'arquivos')}`) : (kept === 1 ? 'O arquivo da campanha' : `Os ${count(kept, 'arquivo', 'arquivos')} da campanha`);
+  return `${which} ${kept === 1 ? 'será movido' : 'serão movidos'} para a biblioteca pessoal de quem ${kept === 1 ? 'o enviou' : 'enviou cada um'}.`;
 }
 
 interface CampaignDeletionFilesProps {
@@ -60,10 +60,10 @@ export default function CampaignDeletionFiles({ campaignId, open, onChange }: Ca
   }, [open, campaignId]);
 
   if (loaded.state === 'loading') {
-    return <p className="text-sm text-ink/70">Checking the campaign's files…</p>;
+    return <p className="text-sm text-ink/70">Verificando os arquivos da campanha…</p>;
   }
   if (loaded.state === 'failed') {
-    return <p className="text-sm text-ink/70">The campaign's files could not be checked, so each one moves to the personal library of whoever uploaded it.</p>;
+    return <p className="text-sm text-ink/70">Não foi possível verificar os arquivos da campanha, portanto cada um será movido para a biblioteca pessoal de quem o enviou.</p>;
   }
 
   const { files, kept } = loaded.files;
@@ -78,9 +78,9 @@ export default function CampaignDeletionFiles({ campaignId, open, onChange }: Ca
         <>
           <label className="flex items-start gap-2">
             <input type="checkbox" checked={deleteToo} onChange={(e) => toggle(e.target.checked)} className="mt-0.5" />
-            <span>Also delete the {count(files.length, 'file', 'files')} only this campaign uses</span>
+            <span>Também excluir {files.length === 1 ? 'o arquivo' : `os ${count(files.length, 'arquivo', 'arquivos')}`} que apenas esta campanha usa</span>
           </label>
-          <ul className="max-h-40 overflow-y-auto rounded-sm border border-ink/10 px-3 py-2 space-y-1" aria-label="Files only this campaign uses">
+          <ul className="max-h-40 overflow-y-auto rounded-sm border border-ink/10 px-3 py-2 space-y-1" aria-label="Arquivos usados apenas por esta campanha">
             {files.map((f) => (
               <li key={f.id} className="flex justify-between gap-3">
                 <span className="min-w-0 truncate">{f.name}</span>
@@ -89,7 +89,7 @@ export default function CampaignDeletionFiles({ campaignId, open, onChange }: Ca
             ))}
           </ul>
           <p className="text-ink/70">
-            {deleteToo ? 'They are removed from the server and cannot be brought back.' : 'Left unticked, they move to the personal library of whoever uploaded each.'}
+            {deleteToo ? 'Eles serão removidos do servidor e não poderão ser recuperados.' : 'Se desmarcado, eles serão movidos para a biblioteca pessoal de quem enviou cada um.'}
           </p>
         </>
       )}

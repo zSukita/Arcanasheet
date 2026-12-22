@@ -39,15 +39,15 @@ type ImportStep = 'upload' | 'preview' | 'importing' | 'done' | 'error';
  * message of the server's to show.
  */
 const TOO_LARGE_FOR_SERVER =
-  'This archive is larger than the server accepts. Whoever runs the server can raise the size limit for campaign imports on the web proxy in front of CozyVTT; the deployment guide explains how.';
+  'Este arquivo é maior do que o servidor aceita. Quem administra o servidor pode aumentar o limite de tamanho para importações de campanha no proxy web à frente do Arcanasheet; o guia de implantação explica como.';
 
 /** Each kind of thing an import can leave out, as the done screen names it. */
 const SKIPPED_KIND: Record<CampaignImportSkipped['kind'], string> = {
-  map: 'map',
+  map: 'mapa',
   token: 'token',
-  creature: 'creature',
-  tokenTemplate: 'token template',
-  asset: 'file',
+  creature: 'criatura',
+  tokenTemplate: 'modelo de token',
+  asset: 'arquivo',
 };
 
 /**
@@ -129,7 +129,7 @@ export default function CampaignImportDialog({
       setCampaignName(previewData.campaignName);
       setStep('preview');
     } catch (err) {
-      setErrorMessage(refusalMessage(err, 'Failed to read archive.'));
+      setErrorMessage(refusalMessage(err, 'Falha ao ler o arquivo.'));
       setStep('error');
     } finally {
       setLoading(false);
@@ -161,7 +161,7 @@ export default function CampaignImportDialog({
       setStep('done');
       onSuccess?.();
     } catch (err) {
-      setErrorMessage(refusalMessage(err, 'Import failed.'));
+      setErrorMessage(refusalMessage(err, 'Falha na importação.'));
       setStep('error');
     }
   };
@@ -174,7 +174,7 @@ export default function CampaignImportDialog({
     <Modal
       open={isOpen}
       onClose={handleClose}
-      title="Import Campaign"
+      title="Importar Campanha"
       icon={FileArchive}
       size="md"
       closeDisabled={step === 'importing'}
@@ -186,7 +186,7 @@ export default function CampaignImportDialog({
             <div
               role="button"
               tabIndex={0}
-              aria-label="Choose a campaign archive"
+              aria-label="Escolher um arquivo de campanha"
               className="border-2 border-dashed border-moss-green/30 rounded-xl p-8 text-center
                          hover:border-moss-green/50 hover:bg-moss-green/5 transition-colors cursor-pointer
                          focus:outline-hidden focus:ring-2 focus:ring-brand"
@@ -203,15 +203,15 @@ export default function CampaignImportDialog({
               {loading ? (
                 <div className="flex flex-col items-center gap-3">
                   <Loader2 className="w-10 h-10 text-brand-ink animate-spin" />
-                  <p className="text-sm text-stone-gray">Reading archive...</p>
+                  <p className="text-sm text-stone-gray">Lendo arquivo...</p>
                 </div>
               ) : (
                 <>
                   <Upload className="w-10 h-10 text-brand-ink/50 mx-auto mb-3" />
                   <p className="text-sm font-medium text-stone-gray mb-1">
-                    Drop a <span className="font-mono text-brand-ink">.cozyvtt</span> file here
+                    Solte um arquivo <span className="font-mono text-brand-ink">.cozyvtt</span> aqui
                   </p>
-                  <p className="text-xs text-warm-gray">or click to browse</p>
+                  <p className="text-xs text-warm-gray">ou clique para procurar</p>
                 </>
               )}
             </div>
@@ -240,27 +240,27 @@ export default function CampaignImportDialog({
 
             {/* Archive summary */}
             <div className="grid grid-cols-2 gap-3">
-              <StatCard icon={<MapIcon className="w-4 h-4" />} label="Maps" value={preview.mapCount} />
-              <StatCard icon={<Skull className="w-4 h-4" />} label="Creatures" value={preview.creatureCount} />
-              <StatCard icon={<Stamp className="w-4 h-4" />} label="Token Templates" value={preview.tokenTemplateCount} />
-              <StatCard icon={<Music className="w-4 h-4" />} label="Audio" value={preview.includesAudio ? 'Yes' : 'No'} />
+              <StatCard icon={<MapIcon className="w-4 h-4" />} label="Mapas" value={preview.mapCount} />
+              <StatCard icon={<Skull className="w-4 h-4" />} label="Criaturas" value={preview.creatureCount} />
+              <StatCard icon={<Stamp className="w-4 h-4" />} label="Modelos de Token" value={preview.tokenTemplateCount} />
+              <StatCard icon={<Music className="w-4 h-4" />} label="Áudio" value={preview.includesAudio ? 'Sim' : 'Não'} />
             </div>
 
             <div className="text-xs text-warm-gray flex items-center justify-between">
-              <span>Total tokens: {preview.tokenCount} | Assets: {preview.assetCount}</span>
+              <span>Total de tokens: {preview.tokenCount} | Arquivos: {preview.assetCount}</span>
               <span>{formatFileSize(preview.totalSizeBytes, { largest: 'MB' })}</span>
             </div>
 
             <div className="text-xs text-warm-gray">
-              Exported from {preview.exportedFrom} on{' '}
-              {new Date(preview.exportedAt).toLocaleDateString()}
+              Exportado de {preview.exportedFrom} em{' '}
+              {new Date(preview.exportedAt).toLocaleDateString('pt-BR')}
             </div>
 
             {/* Options */}
             <div className="space-y-3 pt-2 border-t border-moss-green/10">
               <div>
                 <label htmlFor="import-name" className="block text-sm font-semibold text-stone-gray mb-1">
-                  Campaign Name
+                  Nome da Campanha
                 </label>
                 <input
                   id="import-name"
@@ -275,8 +275,8 @@ export default function CampaignImportDialog({
 
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p id="import-tokens" className="text-sm font-semibold text-stone-gray">Import tokens</p>
-                  <p className="text-xs text-warm-gray">Include tokens placed on maps</p>
+                  <p id="import-tokens" className="text-sm font-semibold text-stone-gray">Importar tokens</p>
+                  <p className="text-xs text-warm-gray">Incluir tokens posicionados nos mapas</p>
                 </div>
                 <Switch checked={importTokens} onChange={setImportTokens} labelledBy="import-tokens" />
               </div>
@@ -288,7 +288,7 @@ export default function CampaignImportDialog({
                 onClick={handleClose}
                 variant="secondary" className="flex-1"
               >
-                Cancel
+                Cancelar
               </Button>
               <Button
                 onClick={handleImport}
@@ -296,7 +296,7 @@ export default function CampaignImportDialog({
                 className="flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Upload className="w-4 h-4" />
-                Import Campaign
+                Importar Campanha
               </Button>
             </div>
           </div>
@@ -306,8 +306,8 @@ export default function CampaignImportDialog({
         {step === 'importing' && (
           <div className="text-center py-8">
             <Loader2 className="w-12 h-12 text-brand-ink animate-spin mx-auto mb-4" />
-            <p className="text-sm font-medium text-stone-gray mb-1">Importing campaign...</p>
-            <p className="text-xs text-warm-gray">This may take a moment for large archives.</p>
+            <p className="text-sm font-medium text-stone-gray mb-1">Importando campanha...</p>
+            <p className="text-xs text-warm-gray">Isso pode levar um momento para arquivos grandes.</p>
           </div>
         )}
 
@@ -316,20 +316,20 @@ export default function CampaignImportDialog({
           <div className="text-center py-6 space-y-4">
             <CheckCircle2 className="w-12 h-12 text-brand-ink mx-auto" />
             <div>
-              <p className="text-lg font-bold text-brand-ink mb-1">Import Complete!</p>
+              <p className="text-lg font-bold text-brand-ink mb-1">Importação Concluída!</p>
               <p className="text-sm text-stone-gray">
-                <span className="font-semibold">{result.campaignName}</span> is ready.
+                <span className="font-semibold">{result.campaignName}</span> está pronta.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-sm max-w-xs mx-auto">
-              <div className="text-warm-gray text-right">Maps:</div>
+              <div className="text-warm-gray text-right">Mapas:</div>
               <div className="text-stone-gray font-medium text-left">{result.mapCount}</div>
               <div className="text-warm-gray text-right">Tokens:</div>
               <div className="text-stone-gray font-medium text-left">{result.tokenCount}</div>
-              <div className="text-warm-gray text-right">Creatures:</div>
+              <div className="text-warm-gray text-right">Criaturas:</div>
               <div className="text-stone-gray font-medium text-left">{result.creatureCount}</div>
-              <div className="text-warm-gray text-right">Templates:</div>
+              <div className="text-warm-gray text-right">Modelos:</div>
               <div className="text-stone-gray font-medium text-left">{result.tokenTemplateCount}</div>
             </div>
 
@@ -337,7 +337,7 @@ export default function CampaignImportDialog({
 
             <div className="flex items-center gap-3 pt-2">
               <Button onClick={handleClose} variant="secondary" className="flex-1">
-                Close
+                Fechar
               </Button>
               <Button
                 onClick={() => {
@@ -346,7 +346,7 @@ export default function CampaignImportDialog({
                 }}
                 className="flex-1"
               >
-                Open Campaign
+                Abrir Campanha
               </Button>
             </div>
           </div>
@@ -357,15 +357,15 @@ export default function CampaignImportDialog({
           <div className="text-center py-6 space-y-4">
             <AlertCircle className="w-12 h-12 text-danger-ink mx-auto" />
             <div>
-              <p className="text-lg font-bold text-danger-ink mb-1">Import Failed</p>
+              <p className="text-lg font-bold text-danger-ink mb-1">Falha na Importação</p>
               <p className="text-sm text-stone-gray">{errorMessage}</p>
             </div>
             <div className="flex items-center gap-3 pt-2">
               <Button onClick={handleClose} variant="secondary" className="flex-1">
-                Close
+                Fechar
               </Button>
               <Button onClick={resetState} className="flex-1">
-                Try Again
+                Tentar Novamente
               </Button>
             </div>
           </div>
@@ -380,10 +380,10 @@ function ImportReport({ skipped, warnings }: { skipped: CampaignImportSkipped[];
   if (skipped.length === 0 && warnings.length === 0) return null;
   return (
     <div className="text-left max-h-56 overflow-y-auto rounded-lg border border-moss-green/20 bg-parchment/50 p-3 space-y-3">
-      <p className="text-sm text-stone-gray">Some of the archive could not be imported as it was.</p>
+      <p className="text-sm text-stone-gray">Parte do arquivo não pôde ser importada como estava.</p>
       {skipped.length > 0 && (
         <div>
-          <p id="import-left-out" className="text-sm font-semibold text-stone-gray">Left out</p>
+          <p id="import-left-out" className="text-sm font-semibold text-stone-gray">Ignorados</p>
           <ul aria-labelledby="import-left-out" className="mt-1 space-y-1 text-xs text-stone-gray list-disc pl-4">
             {skipped.map((item, i) => (
               <li key={i}>
@@ -395,7 +395,7 @@ function ImportReport({ skipped, warnings }: { skipped: CampaignImportSkipped[];
       )}
       {warnings.length > 0 && (
         <div>
-          <p id="import-changed" className="text-sm font-semibold text-stone-gray">Changed to fit</p>
+          <p id="import-changed" className="text-sm font-semibold text-stone-gray">Ajustados para compatibilidade</p>
           <ul aria-labelledby="import-changed" className="mt-1 space-y-1 text-xs text-stone-gray list-disc pl-4">
             {warnings.map((warning, i) => (
               <li key={i}>{warning}</li>

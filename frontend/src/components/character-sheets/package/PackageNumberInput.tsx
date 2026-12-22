@@ -44,11 +44,11 @@ interface PackageNumberInputProps {
   layout?: (box: ReactElement, hint: ReactElement | null) => ReactNode;
 }
 
-const writtenOut = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 20 });
+const writtenOut = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 20 });
 
 /** What a box with these bounds holds, in words. */
 export function numberBoundsText(bounds: PackageNumberBounds): string {
-  return `${bounds.integer ? 'A whole number' : 'A number'} from ${writtenOut(bounds.min)} to ${writtenOut(bounds.max)}`;
+  return `${bounds.integer ? 'Um número inteiro' : 'Um número'} de ${writtenOut(bounds.min)} a ${writtenOut(bounds.max)}`;
 }
 
 /** The number nearest `value` that the bounds take, or null where they take none. */

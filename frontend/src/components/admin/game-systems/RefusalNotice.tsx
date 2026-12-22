@@ -14,17 +14,17 @@ import { removalSentences } from './RemovalDialog';
 import { count, countList } from './wording';
 
 export const COUNT_LABELS: readonly [keyof GameSystemCounts, string][] = [
-  ['campaigns', 'Campaigns'],
-  ['characters', 'Characters'],
-  ['characterTemplates', 'Templates'],
-  ['creatures', 'Creatures'],
+  ['campaigns', 'Campanhas'],
+  ['characters', 'Personagens'],
+  ['characterTemplates', 'Modelos'],
+  ['creatures', 'Criaturas'],
 ];
 
 /** How many sheets are on a system, as a sentence. */
 export function sheetsSentence({ characters, characterTemplates }: { characters: number; characterTemplates: number }): string {
-  const sheets = countList([[characters, 'character', 'characters'], [characterTemplates, 'character template', 'character templates']]);
-  if (sheets === '') return 'No characters or character templates are on this game system.';
-  return `${sheets} ${characters + characterTemplates === 1 ? 'is' : 'are'} on this game system.`;
+  const sheets = countList([[characters, 'personagem', 'personagens'], [characterTemplates, 'modelo de personagem', 'modelos de personagem']]);
+  if (sheets === '') return 'Nenhum personagem ou modelo de personagem usa este sistema de jogo.';
+  return `${sheets} ${characters + characterTemplates === 1 ? 'usa' : 'usam'} este sistema de jogo.`;
 }
 
 /**
@@ -34,13 +34,13 @@ export function sheetsSentence({ characters, characterTemplates }: { characters:
  */
 export function movedSentences({ characters, characterTemplates }: RetiredValueCounts): string[] {
   const sheets = (characterCount: number, templateCount: number) =>
-    countList([[characterCount, 'character', 'characters'], [templateCount, 'character template', 'character templates']]);
+    countList([[characterCount, 'personagem', 'personagens'], [templateCount, 'modelo de personagem', 'modelos de personagem']]);
   return [
     ...(characters.moved + characterTemplates.moved > 0
-      ? [`On ${sheets(characters.moved, characterTemplates.moved)}, values move to Values no longer on the sheet.`]
+      ? [`Em ${sheets(characters.moved, characterTemplates.moved)}, valores serão movidos para Valores fora da ficha.`]
       : []),
     ...(characters.back + characterTemplates.back > 0
-      ? [`On ${sheets(characters.back, characterTemplates.back)}, values come back from Values no longer on the sheet.`]
+      ? [`Em ${sheets(characters.back, characterTemplates.back)}, valores retornarão de Valores fora da ficha.`]
       : []),
   ];
 }
@@ -54,30 +54,30 @@ export function movedSentences({ characters, characterTemplates }: RetiredValueC
  */
 export function creatureMovedSentences({ creatures, tokenTemplates, tokens }: CreatureValueCounts): string[] {
   const kinds = (pick: (moves: { moved: number; cut: number }) => number) =>
-    countList([[pick(creatures), 'creature', 'creatures'], [pick(tokenTemplates), 'token template', 'token templates'], [pick(tokens), 'token', 'tokens']]);
+    countList([[pick(creatures), 'criatura', 'criaturas'], [pick(tokenTemplates), 'modelo de token', 'modelos de token'], [pick(tokens), 'token', 'tokens']]);
   const moved = creatures.moved + tokenTemplates.moved + tokens.moved;
   const cut = creatures.cut + tokenTemplates.cut + tokens.cut;
   return [
     ...(moved > 0
-      ? [`On ${kinds((moves) => moves.moved)}, values the new version has no place for are written into their notes, under the names they had; values that fit stay where they are.`]
+      ? [`Em ${kinds((moves) => moves.moved)}, valores para os quais a nova versão não tem campo serão gravados nas notas, com os nomes que tinham; valores compatíveis permanecem onde estão.`]
       : []),
     ...(cut > 0
-      ? [`The notes and traits of ${count(cut, 'creature, token template or token', 'creatures, token templates or tokens')} cannot hold all of it, so the rest is cut.`]
+      ? [`As notas e traços de ${count(cut, 'criatura, modelo de token ou token', 'criaturas, modelos de token ou tokens')} não comportam tudo, portanto o excedente será cortado.`]
       : []),
   ];
 }
 
 /** How many sheets already keep as many values no longer on the sheet as one can, as a sentence. */
 export function overLimitSentence(overLimit: number): string {
-  return `${count(overLimit, 'character or character template already keeps', 'characters and character templates already keep')} as many values no longer on the sheet as a sheet can.`;
+  return `${count(overLimit, 'personagem ou modelo de personagem já atingiu', 'personagens e modelos de personagem já atingiram')} o limite máximo de valores fora da ficha.`;
 }
 
-const KIND_NAMES: Record<OverLimitSheet['kind'], string> = { character: 'Character', characterTemplate: 'Character template' };
+const KIND_NAMES: Record<OverLimitSheet['kind'], string> = { character: 'Personagem', characterTemplate: 'Modelo de personagem' };
 
 /** One sheet past its limit, as a line: its kind, its name, a character's owner and its id. */
 function overLimitLine({ kind, id, name, owner }: OverLimitSheet): string {
-  const owned = owner === null ? '' : `, owned by ${owner.displayName} (${owner.email})`;
-  return `${KIND_NAMES[kind]}: ${name}${owned}, id ${id}`;
+  const owned = owner === null ? '' : `, de ${owner.displayName} (${owner.email})`;
+  return `${KIND_NAMES[kind]}: ${name}${owned}, ID ${id}`;
 }
 
 /** The sheets past their limit an answer names, and how many more there are. Every text is shown as text. */
@@ -86,19 +86,19 @@ export function OverLimitSheets({ counts }: { counts: RetiredValueCounts }) {
   const more = counts.overLimit - counts.overLimitSheets.length;
   return (
     <div className="space-y-1">
-      <ul aria-label="Sheets that keep as many values no longer on the sheet as they can" className="list-disc pl-5 space-y-0.5 wrap-anywhere">
+      <ul aria-label="Fichas que atingiram o limite de valores fora da ficha" className="list-disc pl-5 space-y-0.5 wrap-anywhere">
         {counts.overLimitSheets.map((sheet) => <li key={`${sheet.kind}:${sheet.id}`}>{overLimitLine(sheet)}</li>)}
       </ul>
-      {more > 0 && <p>{`and ${more.toLocaleString()} more`}</p>}
+      {more > 0 && <p>{`e mais ${more.toLocaleString()}`}</p>}
     </div>
   );
 }
 
 /** How many creatures, token templates and tokens carry a system's stat blocks, as a sentence. */
 export function creaturesSentence({ creatures, tokenTemplates, creatureTokens }: CreaturesOnSystem): string {
-  const carrying = countList([[creatures, 'creature', 'creatures'], [tokenTemplates, 'token template', 'token templates'], [creatureTokens, 'token', 'tokens']]);
-  if (carrying === '') return "No creatures, token templates or tokens use this game system's stat blocks.";
-  return `${carrying} ${creatures + tokenTemplates + creatureTokens === 1 ? 'uses' : 'use'} this game system's stat blocks.`;
+  const carrying = countList([[creatures, 'criatura', 'criaturas'], [tokenTemplates, 'modelo de token', 'modelos de token'], [creatureTokens, 'token', 'tokens']]);
+  if (carrying === '') return 'Nenhuma criatura, modelo de token ou token usa as fichas de atributos deste sistema de jogo.';
+  return `${carrying} ${creatures + tokenTemplates + creatureTokens === 1 ? 'usa' : 'usam'} as fichas de atributos deste sistema de jogo.`;
 }
 
 /** A stored size in plain words. */
@@ -112,10 +112,10 @@ export function HeaviestAccounts({ accounts }: { accounts: HeavyAccount[] }) {
   if (accounts.length === 0) return null;
   return (
     <div className="space-y-1">
-      <p>These accounts hold the most on this game system. Ask them to trim or delete characters and templates they no longer need, or delete an account in the Users tab, then try again.</p>
-      <ul aria-label="Accounts that hold the most on this game system" className="list-disc pl-5 space-y-0.5 wrap-anywhere">
+      <p>Estas contas possuem mais dados neste sistema de jogo. Peça que reduzam ou excluam personagens e modelos que não precisam mais, ou exclua uma conta na aba Usuários, e tente novamente.</p>
+      <ul aria-label="Contas com mais dados neste sistema de jogo" className="list-disc pl-5 space-y-0.5 wrap-anywhere">
         {accounts.map((account) => (
-          <li key={account.email}>{`${account.displayName} (${account.email}): ${count(account.sheets, 'sheet', 'sheets')}, ${sizeText(account.bytes)}`}</li>
+          <li key={account.email}>{`${account.displayName} (${account.email}): ${count(account.sheets, 'ficha', 'fichas')}, ${sizeText(account.bytes)}`}</li>
         ))}
       </ul>
     </div>

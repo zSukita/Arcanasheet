@@ -159,11 +159,11 @@ function formatLockTime(dateStr: string): string {
 function formatExpiry(dateStr: string | null): string {
   if (!dateStr) return '\u2014';
   const diff = new Date(dateStr).getTime() - Date.now();
-  if (diff <= 0) return 'expired';
+  if (diff <= 0) return 'expirada';
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 60) return `in ${minutes}m`;
+  if (minutes < 60) return `em ${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `in ${hours}h ${minutes % 60}m`;
+  if (hours < 48) return `em ${hours}h ${minutes % 60}m`;
   return new Date(dateStr).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
@@ -397,7 +397,7 @@ export default function AdminPage() {
     try {
       setStats(await adminService.getStats());
     } catch (err: unknown) {
-      setStatsError(apiErrorMessage(err) ?? (err instanceof Error ? err.message : 'Failed to load stats'));
+      setStatsError(apiErrorMessage(err) ?? (err instanceof Error ? err.message : 'Falha ao carregar estatísticas'));
     } finally {
       setStatsLoading(false);
     }
@@ -409,7 +409,7 @@ export default function AdminPage() {
     try {
       setUsers(await adminService.getUsers());
     } catch (err: unknown) {
-      setUsersError(err instanceof Error ? err.message : 'Failed to load users');
+      setUsersError(err instanceof Error ? err.message : 'Falha ao carregar usuários');
     } finally {
       setUsersLoading(false);
     }
@@ -421,7 +421,7 @@ export default function AdminPage() {
     try {
       setSettings(await adminService.getSettings());
     } catch (err: unknown) {
-      setSettingsLoadError(apiErrorMessage(err) ?? 'The settings could not be loaded.');
+      setSettingsLoadError(apiErrorMessage(err) ?? 'Não foi possível carregar as configurações.');
     } finally {
       setSettingsLoading(false);
     }
@@ -444,7 +444,7 @@ export default function AdminPage() {
     try {
       setBackups(await adminService.listBackups());
     } catch (err: unknown) {
-      setBackupsError(apiErrorMessage(err) ?? 'Failed to load backups');
+      setBackupsError(apiErrorMessage(err) ?? 'Falha ao carregar backups');
     } finally {
       setBackupsLoading(false);
     }
@@ -456,7 +456,7 @@ export default function AdminPage() {
     try {
       setActivity(await adminService.getActivity());
     } catch (err: unknown) {
-      setActivityError(err instanceof Error ? err.message : 'Failed to load activity');
+      setActivityError(err instanceof Error ? err.message : 'Falha ao carregar atividades');
     } finally {
       setActivityLoading(false);
     }
@@ -487,7 +487,7 @@ export default function AdminPage() {
       setAdminAssetsTotalPages(resp.pagination.totalPages);
     } catch (err: unknown) {
       if (request !== adminAssetsRequestRef.current) return;
-      setAdminAssetsError(apiErrorMessage(err) ?? (err instanceof Error ? err.message : 'Failed to load assets'));
+      setAdminAssetsError(apiErrorMessage(err) ?? (err instanceof Error ? err.message : 'Falha ao carregar recursos'));
     } finally {
       if (request === adminAssetsRequestRef.current) setAdminAssetsLoading(false);
     }
@@ -570,10 +570,10 @@ export default function AdminPage() {
     try {
       const updated = await adminService.updateUser(u.id, { apiKeysEnabled: next });
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, ...updated } : x));
-      showToast(`API keys ${next ? 'enabled' : 'disabled'} for ${u.displayName}`, 'success');
+      showToast(`Chaves de API ${next ? 'ativadas' : 'desativadas'} para ${u.displayName}`, 'success');
     } catch (err: unknown) {
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, apiKeysEnabled: !next } : x));
-      showToast(apiErrorMessage(err) ?? 'Failed to update permission', 'error');
+      showToast(apiErrorMessage(err) ?? 'Falha ao atualizar permissão', 'error');
     } finally {
       setTogglingApiKeys(null);
     }
@@ -587,12 +587,12 @@ export default function AdminPage() {
     try {
       const updated = await adminService.updateUser(u.id, { templateEditor: next });
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, ...updated } : x));
-      showToast(`Template editing ${next ? 'enabled' : 'disabled'} for ${u.displayName}`, 'success');
+      showToast(`Edição de modelos ${next ? 'ativada' : 'desativada'} para ${u.displayName}`, 'success');
     } catch (err: unknown) {
       // Revert on error
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, templateEditor: !next } : x));
       const e = err as { response?: { data?: { message?: string } } };
-      showToast(apiErrorMessage(e) ?? 'Failed to update permission', 'error');
+      showToast(apiErrorMessage(e) ?? 'Falha ao atualizar permissão', 'error');
     } finally {
       setTogglingTemplateEditor(null);
     }
@@ -606,12 +606,12 @@ export default function AdminPage() {
     try {
       const updated = await adminService.updateUser(u.id, { globalAssetManager: next });
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, ...updated } : x));
-      showToast(`Global Assets ${next ? 'enabled' : 'disabled'} for ${u.displayName}`, 'success');
+      showToast(`Recursos Globais ${next ? 'ativados' : 'desativados'} para ${u.displayName}`, 'success');
     } catch (err: unknown) {
       // Revert on error
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, globalAssetManager: !next } : x));
       const e = err as { response?: { data?: { message?: string } } };
-      showToast(apiErrorMessage(e) ?? 'Failed to update permission', 'error');
+      showToast(apiErrorMessage(e) ?? 'Falha ao atualizar permissão', 'error');
     } finally {
       setTogglingGlobalAssets(null);
     }
@@ -626,10 +626,10 @@ export default function AdminPage() {
         : PlatformRole.ADMIN;
       const updated = await adminService.updateUser(u.id, { platformRole: newRole });
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, ...updated } : x));
-      showToast(`Role updated to ${newRole}`, 'success');
+      showToast(`Papel atualizado para ${newRole === PlatformRole.ADMIN ? 'Administrador' : 'Usuário'}`, 'success');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      showToast(apiErrorMessage(e) ?? 'Failed to change role', 'error');
+      showToast(apiErrorMessage(e) ?? 'Falha ao alterar papel', 'error');
     } finally {
       setRoleChangingId(null);
     }
@@ -644,7 +644,7 @@ export default function AdminPage() {
       setTempPassword(pwd);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setResetError(apiErrorMessage(e) ?? 'Failed to reset password');
+      setResetError(apiErrorMessage(e) ?? 'Falha ao redefinir senha');
     } finally {
       setIsResetting(false);
     }
@@ -659,7 +659,7 @@ export default function AdminPage() {
       setResetLinkSent(true);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setResetLinkError(apiErrorMessage(e) ?? 'Failed to send reset link');
+      setResetLinkError(apiErrorMessage(e) ?? 'Falha ao enviar link de redefinição');
     } finally {
       setIsSendingResetLink(false);
     }
@@ -675,9 +675,9 @@ export default function AdminPage() {
       setUsers(prev => prev.filter(u => u.id !== deletingUser.id));
       setDeletingUser(null);
       setDeleteEmail('');
-      showToast(`User "${deletedName}" deleted`, 'success');
+      showToast(`Usuário "${deletedName}" excluído`, 'success');
     } catch (err: unknown) {
-      setDeleteError(apiErrorMessage(err) ?? 'Failed to delete user');
+      setDeleteError(apiErrorMessage(err) ?? 'Falha ao excluir usuário');
       setDeleteBlockers(apiDeletionBlockers(err) ?? []);
     } finally {
       setIsDeleting(false);
@@ -696,7 +696,7 @@ export default function AdminPage() {
       setCopiedFn(true);
       setTimeout(() => setCopiedFn(false), 2000);
     } else {
-      showToast('Could not copy the password. Select it and copy it yourself.', 'warning');
+      showToast('Não foi possível copiar a senha. Selecione-a e copie manualmente.', 'warning');
     }
   };
 
@@ -752,14 +752,14 @@ export default function AdminPage() {
       if (createUserMode === 'invite') {
         const { user: newUser, expiresInDays } = await adminService.inviteUser(payload);
         setCreateUserSuccess(
-          `Invitation sent to ${newUser.email}. The link expires in ${expiresInDays} days.`
+          `Convite enviado para ${newUser.email}. O link expira em ${expiresInDays} dias.`
         );
         setUsers(prev => [newUser, ...prev]);
       } else {
         const { user: newUser, emailSent, temporaryPassword } = await adminService.createUser(payload);
         if (emailSent) {
           // The user has their password by email; the admin doesn't need it
-          setCreateUserSuccess(`User created. Sign-in details were emailed to ${newUser.email}.`);
+          setCreateUserSuccess(`Usuário criado. Os dados de acesso foram enviados por e-mail para ${newUser.email}.`);
         } else {
           setNewUserPassword(temporaryPassword ?? '');
         }
@@ -769,7 +769,7 @@ export default function AdminPage() {
       const e = err as { response?: { data?: { message?: string } } };
       setCreateUserError(
         apiErrorMessage(e) ??
-          (createUserMode === 'invite' ? 'Failed to send invitation' : 'Failed to create user')
+          (createUserMode === 'invite' ? 'Falha ao enviar convite' : 'Falha ao criar usuário')
       );
     } finally {
       setCreatingUser(false);
@@ -786,7 +786,7 @@ export default function AdminPage() {
       const e = err as { response?: { data?: { message?: string } } };
       setResendInviteResult({
         id: userId,
-        message: apiErrorMessage(e) ?? 'Failed to resend invitation',
+        message: apiErrorMessage(e) ?? 'Falha ao reenviar convite',
       });
     } finally {
       setResendingInviteId(null);
@@ -811,7 +811,7 @@ export default function AdminPage() {
       setResetMfaConfirmId(null);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setResetMfaError(apiErrorMessage(e) ?? 'Failed to reset MFA');
+      setResetMfaError(apiErrorMessage(e) ?? 'Falha ao redefinir MFA');
     } finally {
       setIsResettingMfa(false);
     }
@@ -822,9 +822,9 @@ export default function AdminPage() {
     try {
       await adminService.clearSignInLock(target.id);
       setUsers(prev => prev.map(u => u.id === target.id ? { ...u, signInLockedUntil: null } : u));
-      showToast(`Sign-in lock cleared for ${target.displayName}`, 'success');
+      showToast(`Bloqueio de acesso removido para ${target.displayName}`, 'success');
     } catch (err: unknown) {
-      showToast(apiErrorMessage(err) ?? 'Failed to clear the sign-in lock', 'error');
+      showToast(apiErrorMessage(err) ?? 'Falha ao remover o bloqueio de acesso', 'error');
     } finally {
       setClearingLock(false);
       setLockToClear(null);
@@ -836,10 +836,10 @@ export default function AdminPage() {
     try {
       await adminService.approveUser(userId);
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, isApproved: true } : u));
-      showToast('User approved!', 'success');
+      showToast('Usuário aprovado!', 'success');
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      showToast(apiErrorMessage(e) ?? 'Failed to approve user', 'error');
+      showToast(apiErrorMessage(e) ?? 'Falha ao aprovar usuário', 'error');
     } finally {
       setApprovingUserId(null);
     }
@@ -856,9 +856,9 @@ export default function AdminPage() {
       const result = await api.patchAssetScope(asset.id, newScope, campaignId);
       setAdminAssets(prev => prev.map(a => a.id === asset.id ? result.asset : a));
       setAssetScopePicker(null);
-      showToast('Asset scope updated', 'success');
+      showToast('Escopo do recurso atualizado', 'success');
     } catch (err: unknown) {
-      showToast(apiErrorMessage(err) ?? 'Failed to update scope', 'error');
+      showToast(apiErrorMessage(err) ?? 'Falha ao atualizar escopo', 'error');
     } finally {
       setAssetScopeChanging(null);
     }
@@ -899,7 +899,7 @@ export default function AdminPage() {
       setSmtpTestResult({ ok: true, message });
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setSmtpTestResult({ ok: false, message: apiErrorMessage(e) ?? 'Test failed' });
+      setSmtpTestResult({ ok: false, message: apiErrorMessage(e) ?? 'Falha no teste' });
     } finally {
       setSmtpTesting(false);
     }
@@ -920,7 +920,7 @@ export default function AdminPage() {
       if (warning) showToast(warning, 'warning', BACKUP_WARNING_MS);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setBackupCreateError(apiErrorMessage(e) ?? 'Failed to create backup');
+      setBackupCreateError(apiErrorMessage(e) ?? 'Falha ao criar backup');
     } finally {
       setCreatingBackup(false);
     }
@@ -934,7 +934,7 @@ export default function AdminPage() {
       setBackups(prev => prev.filter(b => b.filename !== filename));
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      showToast(apiErrorMessage(e) ?? 'Failed to delete backup', 'error');
+      showToast(apiErrorMessage(e) ?? 'Falha ao excluir backup', 'error');
     } finally {
       setDeletingBackupFile(null);
     }
@@ -955,7 +955,7 @@ export default function AdminPage() {
       setRestoreFile(null);
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setRestoreError(apiErrorMessage(e) ?? 'Restore failed. Check server logs for details.');
+      setRestoreError(apiErrorMessage(e) ?? 'Falha na restauração. Verifique os registros do servidor para mais detalhes.');
     } finally {
       setRestoring(false);
     }
@@ -971,12 +971,12 @@ export default function AdminPage() {
     try {
       const updated = await adminService.updateSettings(settingsForm);
       setSettings(updated);
-      showToast('Settings saved!', 'success');
+      showToast('Configurações salvas!', 'success');
       // The instance name is the browser tab's title.
       void refreshAppearance();
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } };
-      setSettingsError(apiErrorMessage(e) ?? 'Failed to save settings');
+      setSettingsError(apiErrorMessage(e) ?? 'Falha ao salvar configurações');
     } finally {
       setSettingsSaving(false);
     }
@@ -1000,14 +1000,14 @@ export default function AdminPage() {
   // ============================================
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'users',     label: 'Users',     icon: <Users className="w-4 h-4" /> },
-    { id: 'assets',    label: 'Assets',    icon: <Layers className="w-4 h-4" /> },
-    { id: 'settings',  label: 'Settings',  icon: <Settings className="w-4 h-4" /> },
-    { id: 'appearance', label: 'Appearance', icon: <Palette className="w-4 h-4" /> },
+    { id: 'dashboard', label: 'Painel', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'users',     label: 'Usuários',     icon: <Users className="w-4 h-4" /> },
+    { id: 'assets',    label: 'Recursos',    icon: <Layers className="w-4 h-4" /> },
+    { id: 'settings',  label: 'Configurações',  icon: <Settings className="w-4 h-4" /> },
+    { id: 'appearance', label: 'Aparência', icon: <Palette className="w-4 h-4" /> },
     { id: 'backups',   label: 'Backups',   icon: <HardDrive className="w-4 h-4" /> },
-    { id: 'activity',  label: 'Activity',  icon: <Activity className="w-4 h-4" /> },
-    { id: 'gameSystems', label: 'Game Systems', icon: <Package className="w-4 h-4" /> },
+    { id: 'activity',  label: 'Atividade',  icon: <Activity className="w-4 h-4" /> },
+    { id: 'gameSystems', label: 'Sistemas de Jogo', icon: <Package className="w-4 h-4" /> },
   ];
 
   // The open tab is the one stop for Tab; the arrows, Home and End open
@@ -1034,30 +1034,30 @@ export default function AdminPage() {
             <div className="flex items-center gap-4">
               <button
                 onClick={() => navigate('/dashboard')}
-                aria-label="Back to Dashboard"
+                aria-label="Voltar para o Painel"
                 className="flex items-center gap-1 text-sm text-warm-gray hover:text-brand-ink transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                Dashboard
+                Painel
               </button>
               <div>
                 <h1 className="text-2xl font-bold text-brand-ink font-heading flex items-center gap-2">
                   <Shield className="w-6 h-6" aria-hidden="true" />
-                  Admin Panel
+                  Painel do Administrador
                 </h1>
-                <p className="text-xs text-warm-gray mt-0.5">Platform administration</p>
+                <p className="text-xs text-warm-gray mt-0.5">Administração da plataforma</p>
               </div>
             </div>
             {/* A name of one long word breaks where it must, so on a phone
                 it never pushes the header past the screen's edge. */}
             <span className="min-w-0 wrap-anywhere text-sm text-warm-gray">
-              Signed in as{' '}
+              Conectado como{' '}
               <span className="font-medium text-brand-ink">{user?.displayName}</span>
             </span>
           </div>
 
           {/* Tab Navigation */}
-          <nav aria-label="Admin panel sections" className={tabStripMore === 'none' ? undefined : 'relative'}>
+          <nav aria-label="Seções do painel do administrador" className={tabStripMore === 'none' ? undefined : 'relative'}>
             {/* The eight tabs are wider than a phone. Below 1024 px they scroll
                 sideways in their own strip, which runs to the screen's
                 edges, so the page never does; from 1024 px they wrap onto
@@ -1069,7 +1069,7 @@ export default function AdminPage() {
             <div
               ref={tabStripCue}
               role="tablist"
-              aria-label="Admin tabs"
+              aria-label="Abas do administrador"
               className={cn(
                 'flex gap-1 mt-4 lg:flex-wrap max-lg:-mx-4 max-lg:px-4 max-lg:py-1 max-lg:overflow-x-auto max-lg:overscroll-x-contain',
                 scrollFade(tabStripMore, { belowLg: true })
@@ -1111,14 +1111,14 @@ export default function AdminPage() {
         {activeTab === 'dashboard' && (
           <div role="tabpanel" id="tabpanel-dashboard" aria-labelledby="tab-dashboard">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-brand-ink">System Overview</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Visão Geral do Sistema</h2>
               <Button
                 onClick={loadStats}
                 disabled={statsLoading}
                 variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
-                Refresh
+                Atualizar
               </Button>
             </div>
 
@@ -1149,17 +1149,17 @@ export default function AdminPage() {
                 {stats?.uploadsDisk?.warning && (
                   <div
                     role="alert"
-                    aria-label="Disk nearly full"
+                    aria-label="Disco quase cheio"
                     className="bg-danger/10 border border-danger/30 text-danger-ink rounded-lg p-4 text-sm flex items-start gap-3"
                   >
                     <HardDrive className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <p className="font-semibold">
-                        The disk that holds your uploads is {stats.uploadsDisk.usedPercent}% full ({formatFileSize(stats.uploadsDisk.freeBytes, ADMIN_SIZES)} free).
+                        O disco que armazena seus uploads está {stats.uploadsDisk.usedPercent}% cheio ({formatFileSize(stats.uploadsDisk.freeBytes, ADMIN_SIZES)} livres).
                       </p>
                       <p className="mt-1">
-                        When it fills, uploads fail, and backups and the database stop working too if they are on the same disk.
-                        Delete files nobody needs from the Assets tab, delete old backups, or move the uploads folder to a larger disk.
+                        Quando encher, novos envios falharão, e os backups e o banco de dados também deixarão de funcionar se estiverem no mesmo disco.
+                        Exclua arquivos desnecessários na aba Recursos, remova backups antigos ou mova a pasta de uploads para um disco maior.
                       </p>
                     </div>
                   </div>
@@ -1170,37 +1170,37 @@ export default function AdminPage() {
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
                     <Users className="w-7 h-7 text-brand-ink mb-2" />
                     <p className="text-3xl font-bold text-brand-ink">{stats?.userCount ?? '\u2014'}</p>
-                    <p className="text-xs text-warm-gray mt-1">Users</p>
+                    <p className="text-xs text-warm-gray mt-1">Usuários</p>
                   </div>
 
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
                     <FolderOpen className="w-7 h-7 text-accent-ink mb-2" />
                     <p className="text-3xl font-bold text-brand-ink">{stats?.campaignCount ?? '\u2014'}</p>
-                    <p className="text-xs text-warm-gray mt-1">Campaigns</p>
+                    <p className="text-xs text-warm-gray mt-1">Campanhas</p>
                     {stats && (
-                      <p className="text-xs text-success-ink mt-0.5">{stats.activeCampaignCount} active</p>
+                      <p className="text-xs text-success-ink mt-0.5">{stats.activeCampaignCount} {stats.activeCampaignCount === 1 ? 'ativa' : 'ativas'}</p>
                     )}
                   </div>
 
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
                     <CalendarDays className="w-7 h-7 text-info-ink mb-2" />
                     <p className="text-3xl font-bold text-brand-ink">{stats?.sessionCount ?? '\u2014'}</p>
-                    <p className="text-xs text-warm-gray mt-1">Sessions</p>
+                    <p className="text-xs text-warm-gray mt-1">Sessões</p>
                     {stats && (
-                      <p className="text-xs text-success-ink mt-0.5">{stats.activeSessionCount} live</p>
+                      <p className="text-xs text-success-ink mt-0.5">{stats.activeSessionCount} ao vivo</p>
                     )}
                   </div>
 
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
                     <BookUser className="w-7 h-7 text-info-ink mb-2" />
                     <p className="text-3xl font-bold text-brand-ink">{stats?.characterCount ?? '\u2014'}</p>
-                    <p className="text-xs text-warm-gray mt-1">Characters</p>
+                    <p className="text-xs text-warm-gray mt-1">Personagens</p>
                   </div>
 
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
                     <Database className="w-7 h-7 text-token-friendly-ink mb-2" />
                     <p className="text-3xl font-bold text-brand-ink">{stats?.mapCount ?? '\u2014'}</p>
-                    <p className="text-xs text-warm-gray mt-1">Maps</p>
+                    <p className="text-xs text-warm-gray mt-1">Mapas</p>
                   </div>
 
                   <div className="glass-panel p-5 flex flex-col items-center text-center">
@@ -1208,10 +1208,10 @@ export default function AdminPage() {
                     <p className="text-2xl font-bold text-brand-ink break-all">
                       {stats ? formatFileSize(stats.totalStorageBytes, ADMIN_SIZES) : '\u2014'}
                     </p>
-                    <p className="text-xs text-warm-gray mt-1">Storage</p>
+                    <p className="text-xs text-warm-gray mt-1">Armazenamento</p>
                     {stats?.uploadsDisk && (
                       <p className={`text-xs mt-0.5 ${stats.uploadsDisk.warning ? 'text-danger-ink' : 'text-success-ink'}`}>
-                        {formatFileSize(stats.uploadsDisk.freeBytes, ADMIN_SIZES)} free on disk
+                        {formatFileSize(stats.uploadsDisk.freeBytes, ADMIN_SIZES)} livres no disco
                       </p>
                     )}
                   </div>
@@ -1224,15 +1224,15 @@ export default function AdminPage() {
                   <section className="glass-panel overflow-hidden">
                     <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                       <FolderOpen className="w-4 h-4 text-accent-ink" />
-                      <h3 className="font-semibold text-brand-ink text-sm">Asset Breakdown</h3>
+                      <h3 className="font-semibold text-brand-ink text-sm">Resumo de Recursos</h3>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Type</th>
-                            <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Count</th>
-                            <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Storage</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Tipo</th>
+                            <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Quantidade</th>
+                            <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Armazenamento</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1271,7 +1271,7 @@ export default function AdminPage() {
                 second row if they must, so the page is never wider than the
                 screen. */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <h2 className="text-xl font-semibold text-brand-ink">User Management</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Gerenciamento de Usuários</h2>
               <div className="flex flex-wrap items-center gap-2">
                 {/* Only offered when email can actually be delivered — the
                     invitation link is the sole way into an invited account */}
@@ -1281,7 +1281,7 @@ export default function AdminPage() {
                     className="flex items-center gap-2 text-sm py-1.5 px-3"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    Invite User
+                    Convidar Usuário
                   </Button>
                 )}
                 <Button
@@ -1290,7 +1290,7 @@ export default function AdminPage() {
                   className="flex items-center gap-2 text-sm py-1.5 px-3"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  Create User
+                  Criar Usuário
                 </Button>
                 <Button
                   onClick={loadUsers}
@@ -1298,7 +1298,7 @@ export default function AdminPage() {
                   variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${usersLoading ? 'animate-spin' : ''}`} />
-                  Refresh
+                  Atualizar
                 </Button>
               </div>
             </div>
@@ -1314,7 +1314,7 @@ export default function AdminPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-gray" />
               <input
                 type="text"
-                placeholder="Search by name or email..."
+                placeholder="Buscar por nome ou e-mail..."
                 value={userSearch}
                 onChange={e => setUserSearch(e.target.value)}
                 className="input-cozy pl-9 w-full max-w-sm"
@@ -1331,20 +1331,20 @@ export default function AdminPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-warm-gray/20 bg-moss-green/5">
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">User</th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Email</th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Role</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">E-mail</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Papel</th>
                         <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">MFA</th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Joined</th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Last Login</th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Actions</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Cadastro</th>
+                        <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Último Acesso</th>
+                        <th className="text-right px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredUsers.length === 0 ? (
                         <tr>
                           <td colSpan={7} className="text-center py-10 text-warm-gray">
-                            {userSearch ? 'No users match your search.' : 'No users found.'}
+                            {userSearch ? 'Nenhum usuário corresponde à busca.' : 'Nenhum usuário encontrado.'}
                           </td>
                         </tr>
                       ) : (
@@ -1368,17 +1368,17 @@ export default function AdminPage() {
                                     </div>
                                     <span className="font-medium text-stone-gray">{u.displayName}</span>
                                     {isSelf && (
-                                      <span className="text-xs text-warm-gray">(you)</span>
+                                      <span className="text-xs text-warm-gray">(você)</span>
                                     )}
                                     {isPending && (
-                                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-warning/10 text-warning-ink font-medium">Pending</span>
+                                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-warning/10 text-warning-ink font-medium">Pendente</span>
                                     )}
                                     {u.signInLockedUntil && (
                                       <span
                                         className="text-xs px-1.5 py-0.5 rounded-full bg-danger/10 text-danger-ink font-medium whitespace-nowrap"
-                                        title="Too many wrong passwords or sign-in codes. The account cannot sign in until then, or until the lock is cleared."
+                                        title="Muitas senhas ou códigos de acesso incorretos. A conta não pode entrar até esse horário ou até o bloqueio ser removido."
                                       >
-                                        Locked until {formatLockTime(u.signInLockedUntil)}
+                                        Bloqueado até {formatLockTime(u.signInLockedUntil)}
                                       </span>
                                     )}
                                   </div>
@@ -1392,8 +1392,8 @@ export default function AdminPage() {
                                     <button
                                       onClick={() => !isSelf && !isRoleChanging && setRoleChangeTarget(u)}
                                       disabled={isSelf || isRoleChanging}
-                                      aria-label={`Change role of ${u.displayName} (currently ${u.platformRole})`}
-                                      title={isSelf ? 'Cannot change your own role' : 'Change role (asks to confirm)'}
+                                      aria-label={`Alterar papel de ${u.displayName} (atualmente ${u.platformRole === PlatformRole.ADMIN ? 'Administrador' : 'Usuário'})`}
+                                      title={isSelf ? 'Não é possível alterar seu próprio papel' : 'Alterar papel (solicita confirmação)'}
                                       className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
                                         u.platformRole === PlatformRole.ADMIN
                                           ? 'bg-moss-green/15 text-brand-ink hover:bg-moss-green/30'
@@ -1401,15 +1401,15 @@ export default function AdminPage() {
                                       } ${isSelf ? 'opacity-60 cursor-default' : 'cursor-pointer'}`}
                                     >
                                       {isRoleChanging && <Loader2 className="w-3 h-3 animate-spin" />}
-                                      {u.platformRole}
+                                      {u.platformRole === PlatformRole.ADMIN ? 'Administrador' : 'Usuário'}
                                     </button>
                                     {/* Global Assets toggle — only for non-admin users */}
                                     {u.platformRole !== PlatformRole.ADMIN && (
                                       <button
                                         onClick={() => !isSelf && togglingGlobalAssets !== u.id && handleToggleGlobalAssets(u)}
                                         disabled={isSelf || togglingGlobalAssets === u.id}
-                                        title="Can upload and delete global assets"
-                                        aria-label={`Global Assets, ${u.displayName}`}
+                                        title="Pode enviar e excluir recursos globais"
+                                        aria-label={`Recursos Globais, ${u.displayName}`}
                                         aria-pressed={!!u.globalAssetManager}
                                         className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
                                           u.globalAssetManager
@@ -1421,7 +1421,7 @@ export default function AdminPage() {
                                           ? <Loader2 className="w-3 h-3 animate-spin" />
                                           : <Globe className="w-3 h-3" />
                                         }
-                                        Global Assets
+                                        Recursos Globais
                                       </button>
                                     )}
                                     {/* Template editor toggle — only for non-admin users */}
@@ -1429,8 +1429,8 @@ export default function AdminPage() {
                                       <button
                                         onClick={() => !isSelf && togglingTemplateEditor !== u.id && handleToggleTemplateEditor(u)}
                                         disabled={isSelf || togglingTemplateEditor === u.id}
-                                        title="Can edit and delete anyone's character template"
-                                        aria-label={`Templates, ${u.displayName}`}
+                                        title="Pode editar e excluir o modelo de personagem de qualquer usuário"
+                                        aria-label={`Modelos, ${u.displayName}`}
                                         aria-pressed={!!u.templateEditor}
                                         className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
                                           u.templateEditor
@@ -1442,7 +1442,7 @@ export default function AdminPage() {
                                           ? <Loader2 className="w-3 h-3 animate-spin" />
                                           : <FileText className="w-3 h-3" />
                                         }
-                                        Templates
+                                        Modelos
                                       </button>
                                     )}
                                     {/* API key toggle — admins hold keys regardless; shown while keys are on */}
@@ -1450,8 +1450,8 @@ export default function AdminPage() {
                                       <button
                                         onClick={() => !isSelf && togglingApiKeys !== u.id && handleToggleApiKeys(u)}
                                         disabled={isSelf || togglingApiKeys === u.id}
-                                        title="Can make API keys for scripts and other tools"
-                                        aria-label={`API Keys, ${u.displayName}`}
+                                        title="Pode criar chaves de API para scripts e outras ferramentas"
+                                        aria-label={`Chaves de API, ${u.displayName}`}
                                         aria-pressed={!!u.apiKeysEnabled}
                                         className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
                                           u.apiKeysEnabled
@@ -1463,7 +1463,7 @@ export default function AdminPage() {
                                           ? <Loader2 className="w-3 h-3 animate-spin" />
                                           : <KeyRound className="w-3 h-3" />
                                         }
-                                        API Keys
+                                        Chaves de API
                                       </button>
                                     )}
                                   </div>
@@ -1471,7 +1471,7 @@ export default function AdminPage() {
                                 {/* MFA */}
                                 <td className="px-4 py-3">
                                   <span className={`text-xs font-medium ${u.mfaEnabled ? 'text-success-ink' : 'text-warm-gray'}`}>
-                                    {u.mfaEnabled ? 'Enabled' : 'Off'}
+                                    {u.mfaEnabled ? 'Ativo' : 'Desativado'}
                                   </span>
                                 </td>
                                 {/* Joined */}
@@ -1482,7 +1482,7 @@ export default function AdminPage() {
                                     formatDate(u.lastLoginAt)
                                   ) : (
                                     <span className="inline-flex items-center rounded-full bg-warm-amber/15 text-accent-ink px-2 py-0.5 text-[10px] font-medium">
-                                      Never signed in
+                                      Nunca entrou
                                     </span>
                                   )}
                                 </td>
@@ -1494,24 +1494,24 @@ export default function AdminPage() {
                                       <button
                                         onClick={() => handleResendInvite(u.id)}
                                         disabled={resendingInviteId === u.id}
-                                        title="Email a fresh invitation link (invalidates any previous one)"
+                                        title="Enviar um novo link de convite por e-mail (invalida o anterior)"
                                         className="touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 rounded-sm border border-moss-green/30 text-brand-ink hover:bg-moss-green/5 transition-colors disabled:opacity-50"
                                       >
                                         {resendingInviteId === u.id
                                           ? <Loader2 className="w-3 h-3 animate-spin" />
                                           : <Mail className="w-3 h-3" />}
-                                        Invite
+                                        Convite
                                       </button>
                                     )}
                                     {/* Clear lock: only while the account's sign-in is locked */}
                                     {u.signInLockedUntil && (
                                       <button
                                         onClick={() => setLockToClear(u)}
-                                        title="Let this account sign in again at once (asks to confirm)"
+                                        title="Permitir que esta conta entre novamente agora (solicita confirmação)"
                                         className="touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 rounded-sm border border-danger/30 text-danger-ink hover:bg-danger/10 transition-colors whitespace-nowrap"
                                       >
                                         <LockOpen className="w-3 h-3" />
-                                        Clear lock
+                                        Desbloquear
                                       </button>
                                     )}
                                     {/* Approve — only when pending */}
@@ -1519,11 +1519,11 @@ export default function AdminPage() {
                                       <button
                                         onClick={() => handleApproveUser(u.id)}
                                         disabled={isApproving}
-                                        title="Approve this account"
+                                        title="Aprovar esta conta"
                                         className="touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 rounded-sm border border-success/30 text-success-ink hover:bg-success/10 transition-colors disabled:opacity-50"
                                       >
                                         {isApproving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
-                                        Approve
+                                        Aprovar
                                       </button>
                                     )}
                                     {/* Reset MFA — only when MFA enabled */}
@@ -1541,7 +1541,7 @@ export default function AdminPage() {
                                           }
                                         }}
                                         disabled={isSelf}
-                                        title={isSelf ? 'Cannot reset your own MFA here' : 'Reset MFA'}
+                                        title={isSelf ? 'Não é possível redefinir seu próprio MFA aqui' : 'Redefinir MFA'}
                                         className={`touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 rounded border transition-colors ${
                                           isSelf
                                             ? 'opacity-40 cursor-not-allowed border-warm-gray/20 text-warm-gray'
@@ -1566,11 +1566,11 @@ export default function AdminPage() {
                                       }
                                       }}
                                       disabled={isSelf}
-                                      title={isSelf ? 'Cannot reset your own password here' : 'Reset password'}
+                                      title={isSelf ? 'Não é possível redefinir sua própria senha aqui' : 'Redefinir senha'}
                                       variant="secondary" className={`touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 ${isSelf ? 'opacity-40 cursor-not-allowed' : ''}`}
                                     >
                                       <RefreshCw className="w-3 h-3" />
-                                      Pwd
+                                      Senha
                                     </Button>
                                     {/* Delete */}
                                     <button
@@ -1582,7 +1582,7 @@ export default function AdminPage() {
                                         }
                                       }}
                                       disabled={isSelf || loadingDeleteWarning === u.id}
-                                      title={isSelf ? 'Cannot delete your own account' : 'Delete user'}
+                                      title={isSelf ? 'Não é possível excluir sua própria conta' : 'Excluir usuário'}
                                       className={`touch-target text-xs py-1 px-2 flex items-center justify-center gap-1 rounded border transition-colors ${
                                         isSelf
                                           ? 'opacity-40 cursor-not-allowed border-warm-gray/20 text-warm-gray'
@@ -1604,10 +1604,10 @@ export default function AdminPage() {
                                   <td colSpan={7} className="px-6 py-4">
                                     <div className="max-w-md">
                                       <p className="text-sm font-medium text-warning-ink mb-1">
-                                        Reset MFA for <strong>{u.displayName}</strong>?
+                                        Redefinir MFA de <strong>{u.displayName}</strong>?
                                       </p>
                                       <p className="text-xs text-warning-ink mb-3">
-                                        This clears their authenticator app enrollment. They sign in with their password alone until they set it up again; an administrator is asked to set it up within 7 days.
+                                        Isso remove o cadastro do aplicativo autenticador. O usuário entrará apenas com a senha até configurar novamente; administradores precisam reconfigurar em até 7 dias.
                                       </p>
                                       {resetMfaError && (
                                         <p className="text-xs text-danger-ink mb-2">{resetMfaError}</p>
@@ -1619,13 +1619,13 @@ export default function AdminPage() {
                                           className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium bg-warning/15 border border-warning/30 text-warning-ink hover:bg-warning/25 disabled:opacity-50 transition-colors"
                                         >
                                           {isResettingMfa && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                                          Confirm Reset
+                                          Confirmar redefinição
                                         </button>
                                         <Button
                                           onClick={() => { setResetMfaConfirmId(null); setResetMfaError(''); }}
                                           variant="secondary" className="text-sm py-1.5 px-4"
                                         >
-                                          Cancel
+                                          Cancelar
                                         </Button>
                                       </div>
                                     </div>
@@ -1647,12 +1647,12 @@ export default function AdminPage() {
                                   <td colSpan={7} className="px-6 py-4">
                                     <div className="max-w-md">
                                       <p className="text-sm font-medium text-stone-gray mb-3">
-                                        Reset password for <strong>{u.displayName}</strong>
+                                        Redefinir senha de <strong>{u.displayName}</strong>
                                       </p>
                                       {tempPassword ? (
                                         <div>
                                           <p className="text-xs text-warm-gray mb-2">
-                                            Temporary password generated. Share it securely - the user must change it on next login.
+                                            Senha temporária gerada. Compartilhe com segurança — o usuário deverá trocá-la no próximo login.
                                           </p>
                                           <div className="flex items-center gap-2">
                                             <code className="flex-1 bg-paper border border-warm-gray/30 rounded-sm px-3 py-2 text-sm font-mono text-ink-secondary select-all">
@@ -1663,21 +1663,21 @@ export default function AdminPage() {
                                               variant="secondary" className="flex items-center gap-1 text-xs py-2 px-3"
                                             >
                                               {copied ? <Check className="w-3.5 h-3.5 text-success-ink" /> : <Copy className="w-3.5 h-3.5" />}
-                                              {copied ? 'Copied' : 'Copy'}
+                                              {copied ? 'Copiada' : 'Copiar'}
                                             </Button>
                                           </div>
                                           <button
                                             onClick={closeResetModal}
                                             className="mt-3 text-xs text-warm-gray hover:text-stone-gray"
                                           >
-                                            Close
+                                            Fechar
                                           </button>
                                         </div>
                                       ) : (
                                         <div className="space-y-3">
                                           {/* Option 1: Generate temporary password */}
                                           <div>
-                                            <p className="text-xs text-warm-gray mb-1.5">Generate a temporary password to share with the user directly:</p>
+                                            <p className="text-xs text-warm-gray mb-1.5">Gere uma senha temporária para compartilhar diretamente com o usuário:</p>
                                             {resetError && (
                                               <p className="text-xs text-danger-ink mb-1.5">{resetError}</p>
                                             )}
@@ -1687,16 +1687,16 @@ export default function AdminPage() {
                                               className="flex items-center gap-2 text-sm py-1.5 px-4"
                                             >
                                               {isResetting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                                              Generate Temporary Password
+                                              Gerar Senha Temporária
                                             </Button>
                                           </div>
 
                                           {/* Option 2: Send reset link via email */}
                                           <div>
-                                            <p className="text-xs text-warm-gray mb-1.5">Or send a password reset link to their email address:</p>
+                                            <p className="text-xs text-warm-gray mb-1.5">Ou envie um link de redefinição de senha para o e-mail dele:</p>
                                             {resetLinkSent ? (
                                               <p className="text-xs text-success-ink flex items-center gap-1">
-                                                <Check className="w-3.5 h-3.5" /> Reset link sent to {resetTarget?.email}
+                                                <Check className="w-3.5 h-3.5" /> Link de redefinição enviado para {resetTarget?.email}
                                               </p>
                                             ) : (
                                               <>
@@ -1709,7 +1709,7 @@ export default function AdminPage() {
                                                   variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-4"
                                                 >
                                                   {isSendingResetLink ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
-                                                  Send Reset Link
+                                                  Enviar Link de Redefinição
                                                 </Button>
                                               </>
                                             )}
@@ -1719,7 +1719,7 @@ export default function AdminPage() {
                                             onClick={closeResetModal}
                                             className="text-xs text-warm-gray hover:text-stone-gray"
                                           >
-                                            Cancel
+                                            Cancelar
                                           </button>
                                         </div>
                                       )}
@@ -1734,18 +1734,18 @@ export default function AdminPage() {
                                   <td colSpan={7} className="px-6 py-4">
                                     <div className="max-w-md">
                                       <p className="text-sm font-medium text-danger-ink mb-1">
-                                        Delete <strong>{u.displayName}</strong>?
+                                        Excluir <strong>{u.displayName}</strong>?
                                       </p>
                                       <p className="text-xs text-warm-gray mb-3">
-                                        This action is permanent. Type their email address to confirm.
+                                        Esta ação é permanente. Digite o endereço de e-mail para confirmar.
                                       </p>
                                       {deletingUserAssetCount > 0 && (
                                         <div className="flex items-start gap-2 mb-3 p-2.5 bg-warning/10 border border-warning/30 rounded-lg text-xs text-warning-ink">
                                           <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-warning-ink" />
                                           <span>
-                                            This user has <strong>{deletingUserAssetCount}</strong> personal file{deletingUserAssetCount !== 1 ? 's' : ''}. Their avatar, and any of them nothing uses and no campaign shares, are deleted with the account.
-                                            The rest stay, owned by no one, and a file a campaign uses can then be seen by admins alone.
-                                            To keep one usable, move it to Global or into the campaign from the <button onClick={() => { closeDeleteModal(); setActiveTab('assets'); }} className="underline hover:no-underline">Assets tab</button> first.
+                                            Este usuário possui <strong>{deletingUserAssetCount}</strong> {deletingUserAssetCount === 1 ? 'arquivo pessoal' : 'arquivos pessoais'}. O avatar e os arquivos que não estão em uso nem compartilhados em campanhas serão excluídos com a conta.
+                                            Os demais permanecerão sem dono, e arquivos usados em campanhas só poderão ser vistos por administradores.
+                                            Para mantê-los utilizáveis, mova-os para Global ou para a campanha na <button onClick={() => { closeDeleteModal(); setActiveTab('assets'); }} className="underline hover:no-underline">aba Recursos</button> primeiro.
                                           </span>
                                         </div>
                                       )}
@@ -1769,13 +1769,13 @@ export default function AdminPage() {
                                           className="flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium bg-danger-fill text-white hover:bg-danger-fill disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                         >
                                           {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                                          Delete
+                                          Excluir
                                         </button>
                                         <Button
                                           onClick={closeDeleteModal}
                                           variant="secondary" className="text-sm py-2 px-4"
                                         >
-                                          Cancel
+                                          Cancelar
                                         </Button>
                                       </div>
                                     </div>
@@ -1791,7 +1791,7 @@ export default function AdminPage() {
                 </div>
                 {users.length > 0 && (
                   <div className="px-4 py-2 border-t border-warm-gray/10 text-xs text-warm-gray">
-                    {filteredUsers.length} of {users.length} users
+                    {filteredUsers.length} de {users.length} {users.length === 1 ? 'usuário' : 'usuários'}
                   </div>
                 )}
               </div>
@@ -1803,14 +1803,14 @@ export default function AdminPage() {
         {activeTab === 'assets' && (
           <div role="tabpanel" id="tabpanel-assets" aria-labelledby="tab-assets">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-brand-ink">Asset Management</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Gerenciamento de Recursos</h2>
               <Button
                 onClick={() => loadAdminAssets(adminAssetsPage, adminAssetsScope, adminAssetsType, debouncedAdminAssetsSearch, adminAssetsOwner)}
                 disabled={adminAssetsLoading}
                 variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${adminAssetsLoading ? 'animate-spin' : ''}`} />
-                Refresh
+                Atualizar
               </Button>
             </div>
 
@@ -1821,7 +1821,7 @@ export default function AdminPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-gray" />
                 <input
                   type="text"
-                  placeholder="Search by name…"
+                  placeholder="Buscar por nome…"
                   value={adminAssetsSearch}
                   onChange={e => setAdminAssetsSearch(e.target.value)}
                   className="input-cozy pl-9 w-full"
@@ -1842,10 +1842,10 @@ export default function AdminPage() {
                 onChange={e => setAdminAssetsScope(e.target.value)}
                 className="input-cozy text-sm"
               >
-                <option value="">All Scopes</option>
+                <option value="">Todos os escopos</option>
                 <option value="GLOBAL">Global</option>
-                <option value="USER">Personal</option>
-                <option value="CAMPAIGN">Campaign</option>
+                <option value="USER">Pessoal</option>
+                <option value="CAMPAIGN">Campanha</option>
               </select>
 
               {/* Type filter */}
@@ -1853,14 +1853,14 @@ export default function AdminPage() {
                 value={adminAssetsType}
                 onChange={e => setAdminAssetsType(e.target.value)}
                 className="input-cozy text-sm"
-                aria-label="Type"
+                aria-label="Tipo"
               >
-                <option value="">All Types</option>
-                <option value="MAP">Map</option>
+                <option value="">Todos os tipos</option>
+                <option value="MAP">Mapa</option>
                 <option value="TOKEN">Token</option>
-                <option value="AUDIO">Audio</option>
+                <option value="AUDIO">Áudio</option>
                 <option value="AVATAR">Avatar</option>
-                <option value="DOCUMENT">Document</option>
+                <option value="DOCUMENT">Documento</option>
               </select>
 
               {/* Uploader filter: an asset whose uploader was deleted, in no
@@ -1869,10 +1869,10 @@ export default function AdminPage() {
                 value={adminAssetsOwner}
                 onChange={e => setAdminAssetsOwner(e.target.value)}
                 className="input-cozy text-sm"
-                aria-label="Uploader"
+                aria-label="Enviado por"
               >
-                <option value="">Any Uploader</option>
-                <option value="none">No Uploader (account deleted)</option>
+                <option value="">Qualquer remetente</option>
+                <option value="none">Sem remetente (conta excluída)</option>
               </select>
             </div>
 
@@ -1888,21 +1888,21 @@ export default function AdminPage() {
               ) : adminAssets.length === 0 ? (
                 <div className="text-center py-12 text-warm-gray">
                   <Layers className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">No assets found.</p>
+                  <p className="text-sm">Nenhum recurso encontrado.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-warm-gray/20 bg-moss-green/5">
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide w-14">Preview</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Name</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Type</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Scope</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Uploader</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Campaign</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Size</th>
-                        <th className="text-right px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Actions</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide w-14">Prévia</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Nome</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Tipo</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Escopo</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Enviado por</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Campanha</th>
+                        <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Tamanho</th>
+                        <th className="text-right px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1974,7 +1974,7 @@ export default function AdminPage() {
                               </td>
                               {/* Uploader */}
                               <td className="px-3 py-2 text-warm-gray text-xs">
-                                {asset.uploadedBy?.displayName ?? 'No one'}
+                                {asset.uploadedBy?.displayName ?? 'Ninguém'}
                               </td>
                               {/* Campaign */}
                               <td className="px-3 py-2 text-warm-gray text-xs">
@@ -2001,11 +2001,11 @@ export default function AdminPage() {
                                         }
                                       }}
                                       className="text-xs py-1 px-2 pr-6 rounded-sm border border-moss-green/30 text-stone-gray bg-paper-white hover:border-moss-green/60 cursor-pointer disabled:opacity-50 appearance-none"
-                                      title="Change scope"
+                                      title="Alterar escopo"
                                     >
                                       <option value={AssetScope.GLOBAL}>Global</option>
-                                      <option value={AssetScope.USER}>Personal</option>
-                                      <option value={AssetScope.CAMPAIGN}>Campaign…</option>
+                                      <option value={AssetScope.USER}>Pessoal</option>
+                                      <option value={AssetScope.CAMPAIGN}>Campanha…</option>
                                     </select>
                                     {isChangingScope && (
                                       <Loader2 className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 animate-spin text-brand-ink pointer-events-none" />
@@ -2019,8 +2019,8 @@ export default function AdminPage() {
                                     onClick={() => setAssetToDelete(asset)}
                                     disabled={isDeleting || isChangingScope}
                                     className="text-xs py-1 px-2 flex items-center gap-1 rounded-sm border border-danger/30 text-danger-ink hover:bg-danger/10 transition-colors disabled:opacity-50"
-                                    title="Delete asset"
-                                    aria-label={`Delete asset ${asset.name}`}
+                                    title="Excluir recurso"
+                                    aria-label={`Excluir recurso ${asset.name}`}
                                   >
                                     {isDeleting
                                       ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -2037,14 +2037,14 @@ export default function AdminPage() {
                                 <td colSpan={8} className="px-6 py-3">
                                   <div className="flex items-center gap-3 max-w-lg">
                                     <Users className="w-4 h-4 text-accent-ink shrink-0" />
-                                    <p className="text-xs text-stone-gray font-medium whitespace-nowrap">Move to campaign:</p>
+                                    <p className="text-xs text-stone-gray font-medium whitespace-nowrap">Mover para campanha:</p>
                                     <select
                                       value={assetScopePicker?.campaignId ?? ''}
                                       onChange={e => setAssetScopePicker(p => p ? { ...p, campaignId: e.target.value } : null)}
                                       className="input-cozy text-xs flex-1"
                                       autoFocus
                                     >
-                                      <option value="">- select campaign -</option>
+                                      <option value="">- selecione a campanha -</option>
                                       {adminCampaigns.map(c => (
                                         <option key={c.id} value={c.id}>{c.name}</option>
                                       ))}
@@ -2059,13 +2059,13 @@ export default function AdminPage() {
                                       className="text-xs py-1 px-3 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                       {isChangingScope && <Loader2 className="w-3 h-3 animate-spin" />}
-                                      Move
+                                      Mover
                                     </Button>
                                     <Button
                                       onClick={() => setAssetScopePicker(null)}
                                       variant="secondary" className="text-xs py-1 px-3"
                                     >
-                                      Cancel
+                                      Cancelar
                                     </Button>
                                   </div>
                                 </td>
@@ -2083,8 +2083,8 @@ export default function AdminPage() {
               {adminAssetsTotal > 0 && (
                 <div className="px-4 py-3 border-t border-warm-gray/10 flex items-center justify-between text-xs text-warm-gray">
                   <span>
-                    {adminAssetsTotal} asset{adminAssetsTotal !== 1 ? 's' : ''} total
-                    {(adminAssetsScope || adminAssetsType || adminAssetsSearch || adminAssetsOwner) ? ' (filtered)' : ''}
+                    {adminAssetsTotal} {adminAssetsTotal === 1 ? 'recurso' : 'recursos'} no total
+                    {(adminAssetsScope || adminAssetsType || adminAssetsSearch || adminAssetsOwner) ? ' (filtrado)' : ''}
                   </span>
                   {adminAssetsTotalPages > 1 && (
                     <div className="flex items-center gap-2">
@@ -2095,7 +2095,7 @@ export default function AdminPage() {
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <span>Page {adminAssetsPage} of {adminAssetsTotalPages}</span>
+                      <span>Página {adminAssetsPage} de {adminAssetsTotalPages}</span>
                       <button
                         onClick={() => setAdminAssetsPage(p => Math.min(adminAssetsTotalPages, p + 1))}
                         disabled={adminAssetsPage >= adminAssetsTotalPages || adminAssetsLoading}
@@ -2116,7 +2116,7 @@ export default function AdminPage() {
         {/* ===== SETTINGS TAB ===== */}
         {activeTab === 'settings' && (
           <div role="tabpanel" id="tabpanel-settings" aria-labelledby="tab-settings" className="max-w-2xl space-y-6">
-            <h2 className="text-xl font-semibold text-brand-ink">System Settings</h2>
+            <h2 className="text-xl font-semibold text-brand-ink">Configurações do Sistema</h2>
 
             {settingsLoading && !settings ? (
               <div className="flex items-center justify-center py-20">
@@ -2129,7 +2129,7 @@ export default function AdminPage() {
                 {/* Instance Name */}
                 <div>
                   <label htmlFor="admin-instance-name" className="block text-sm font-medium text-stone-gray mb-1">
-                    Instance Name
+                    Nome da Instância
                   </label>
                   <input
                     id="admin-instance-name"
@@ -2141,30 +2141,30 @@ export default function AdminPage() {
                     placeholder="Arcanasheet"
                   />
                   <p className="text-xs text-warm-gray mt-1">
-                    Shown in the browser tab and in the emails the instance sends.
+                    Exibido na aba do navegador e nos e-mails enviados pela instância.
                   </p>
                 </div>
 
                 <SettingSwitch
                   id="settings-allow-registration"
-                  label="Allow Public Registration"
-                  description="When enabled, anyone can create an account via the registration page."
+                  label="Permitir Cadastro Público"
+                  description="Quando ativado, qualquer pessoa pode criar uma conta pela página de cadastro."
                   checked={settingsForm.allowRegistration}
                   onChange={allowRegistration => setSettingsForm(f => ({ ...f, allowRegistration }))}
                 />
 
                 <SettingSwitch
                   id="settings-require-approval"
-                  label="Require Admin Approval"
-                  description="New accounts must be approved by an admin before they can log in."
+                  label="Exigir Aprovação do Administrador"
+                  description="Novas contas precisam ser aprovadas por um administrador antes de poderem entrar."
                   checked={settingsForm.requireAdminApproval}
                   onChange={requireAdminApproval => setSettingsForm(f => ({ ...f, requireAdminApproval }))}
                 />
 
                 <SettingSwitch
                   id="settings-allow-api-keys"
-                  label="Allow API Keys"
-                  description="Admins, and users you give them to, can make keys for scripts and other tools. Off, as it starts, every key stops working."
+                  label="Permitir Chaves de API"
+                  description="Administradores e usuários autorizados podem criar chaves para scripts e outras ferramentas. Quando desativado (padrão inicial), todas as chaves deixam de funcionar."
                   checked={settingsForm.apiKeysEnabled}
                   onChange={apiKeysEnabled => setSettingsForm(f => ({ ...f, apiKeysEnabled }))}
                 />
@@ -2179,7 +2179,7 @@ export default function AdminPage() {
                     className="flex items-center gap-2 ml-auto"
                   >
                     {settingsSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Save Settings
+                    Salvar Configurações
                   </Button>
                 </div>
 
@@ -2204,14 +2204,14 @@ export default function AdminPage() {
             <section className="glass-panel p-6 space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-warm-gray/20">
                 <Mail className="w-4 h-4 text-accent-ink" />
-                <h3 className="font-semibold text-brand-ink text-sm">SMTP Configuration</h3>
-                <span className="ml-auto text-xs text-warm-gray">Read-only - set via environment variables</span>
+                <h3 className="font-semibold text-brand-ink text-sm">Configuração SMTP</h3>
+                <span className="ml-auto text-xs text-warm-gray">Somente leitura — definido via variáveis de ambiente</span>
               </div>
 
               {configLoading ? (
                 <div className="flex items-center gap-2 text-sm text-warm-gray">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Loading...
+                  Carregando...
                 </div>
               ) : serverConfig ? (
                 <div className="space-y-3">
@@ -2222,7 +2222,7 @@ export default function AdminPage() {
                         : 'bg-warning/10 text-warning-ink'
                     }`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${serverConfig.smtp.configured ? 'bg-success' : 'bg-warning'}`} />
-                      {serverConfig.smtp.configured ? 'Configured' : 'Not configured'}
+                      {serverConfig.smtp.configured ? 'Configurado' : 'Não configurado'}
                     </span>
                     {serverConfig.smtp.configured && (
                       <span className="text-xs text-warm-gray">
@@ -2244,7 +2244,7 @@ export default function AdminPage() {
                           ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           : <Mail className="w-3.5 h-3.5" />
                         }
-                        Send Test Email
+                        Enviar E-mail de Teste
                       </button>
                       {smtpTestResult && (
                         <span className={`text-xs ${smtpTestResult.ok ? 'text-success-ink' : 'text-danger-ink'}`}>
@@ -2256,15 +2256,15 @@ export default function AdminPage() {
 
                   {!serverConfig.smtp.configured && (
                     <p className="text-xs text-warm-gray">
-                      Set <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">SMTP_HOST</code>,{' '}
-                      <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">SMTP_USER</code>, and{' '}
+                      Defina <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">SMTP_HOST</code>,{' '}
+                      <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">SMTP_USER</code> e{' '}
                       <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">SMTP_PASS</code>{' '}
-                      in your <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">.env</code> to enable email delivery.
+                      no seu <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">.env</code> para habilitar o envio de e-mails.
                     </p>
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-warm-gray">Could not load SMTP configuration.</p>
+                <p className="text-xs text-warm-gray">Não foi possível carregar a configuração SMTP.</p>
               )}
             </section>
 
@@ -2272,14 +2272,14 @@ export default function AdminPage() {
             <section className="glass-panel p-6 space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-warm-gray/20">
                 <FolderOpen className="w-4 h-4 text-accent-ink" />
-                <h3 className="font-semibold text-brand-ink text-sm">Upload Size Limits</h3>
-                <span className="ml-auto text-xs text-warm-gray">Read-only - set via environment variables</span>
+                <h3 className="font-semibold text-brand-ink text-sm">Limites de Tamanho de Upload</h3>
+                <span className="ml-auto text-xs text-warm-gray">Somente leitura — definido via variáveis de ambiente</span>
               </div>
 
               {configLoading ? (
                 <div className="flex items-center gap-2 text-sm text-warm-gray">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Loading...
+                  Carregando...
                 </div>
               ) : serverConfig ? (
                 <div>
@@ -2297,22 +2297,22 @@ export default function AdminPage() {
                     </tbody>
                   </table>
                   <p className="text-xs text-warm-gray/70 mt-3">
-                    Your reverse proxy must allow request bodies of at least{' '}
-                    <strong>{requiredProxyBodyMB(serverConfig.uploadLimits)} MB</strong>, or larger
-                    uploads fail with HTTP 413 before reaching the API. For the bundled Nginx, set{' '}
+                    Seu proxy reverso deve aceitar requisições de pelo menos{' '}
+                    <strong>{requiredProxyBodyMB(serverConfig.uploadLimits)} MB</strong>, ou envios maiores
+                    falharão com HTTP 413 antes de chegar à API. No Nginx incluso, defina{' '}
                     <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">
                       NGINX_MAX_BODY_SIZE={requiredProxyBodyMB(serverConfig.uploadLimits)}M
                     </code>{' '}
-                    in your <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">.env</code> and
-                    apply it with{' '}
+                    no seu <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">.env</code> e
+                    aplique com{' '}
                     <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">docker compose up -d</code>
                     ; <code className="font-mono bg-warm-gray/10 px-1 rounded-sm">docker compose restart</code>{' '}
-                    keeps the old value. Cloudflare-proxied setups (including Tunnels) also cap request
-                    bodies at 100 MB on Free/Pro plans.
+                    mantém o valor antigo. Configurações com proxy Cloudflare (incluindo Tunnels) também limitam
+                    requisições a 100 MB nos planos Free/Pro.
                   </p>
                 </div>
               ) : (
-                <p className="text-xs text-warm-gray">Could not load upload limits.</p>
+                <p className="text-xs text-warm-gray">Não foi possível carregar os limites de upload.</p>
               )}
             </section>
 
@@ -2320,20 +2320,20 @@ export default function AdminPage() {
             <section className="glass-panel p-6 space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-warm-gray/20">
                 <Clock className="w-4 h-4 text-accent-ink" />
-                <h3 className="font-semibold text-brand-ink text-sm">Session Timeouts</h3>
-                <span className="ml-auto text-xs text-warm-gray">Read-only - set via environment variables</span>
+                <h3 className="font-semibold text-brand-ink text-sm">Tempos Limite de Sessão</h3>
+                <span className="ml-auto text-xs text-warm-gray">Somente leitura — definido via variáveis de ambiente</span>
               </div>
 
               {configLoading ? (
                 <div className="flex items-center gap-2 text-sm text-warm-gray">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Loading...
+                  Carregando...
                 </div>
               ) : serverConfig ? (
                 <table className="w-full text-sm">
                   <tbody>
                     <tr className="border-b border-warm-gray/10">
-                      <td className="py-1.5 text-stone-gray font-medium">Session timeout</td>
+                      <td className="py-1.5 text-stone-gray font-medium">Duração da sessão</td>
                       <td className="py-1.5 text-warm-gray">
                         {formatDuration(serverConfig.sessionTimeoutMs, 'largest')}
                       </td>
@@ -2342,7 +2342,7 @@ export default function AdminPage() {
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-1.5 text-stone-gray font-medium">Remember me</td>
+                      <td className="py-1.5 text-stone-gray font-medium">Lembrar de mim</td>
                       <td className="py-1.5 text-warm-gray">
                         {formatDuration(serverConfig.rememberMeTimeoutMs, 'largest')}
                       </td>
@@ -2353,7 +2353,7 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-xs text-warm-gray">Could not load session configuration.</p>
+                <p className="text-xs text-warm-gray">Não foi possível carregar a configuração de sessão.</p>
               )}
             </section>
           </div>
@@ -2363,11 +2363,11 @@ export default function AdminPage() {
         {activeTab === 'appearance' && (
           <div role="tabpanel" id="tabpanel-appearance" aria-labelledby="tab-appearance" className="max-w-3xl space-y-6">
             <div>
-              <h2 className="text-xl font-semibold text-brand-ink">Default Theme &amp; Branding</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Tema Padrão e Identidade Visual</h2>
               <p className="text-sm text-warm-gray mt-1">
-                The default theme is shown on the login page and applied to brand-new users.
-                Each user can pick their own theme from their <span className="font-medium">Profile</span>.
-                Logo, favicon, and mascot remain instance-wide.
+                O tema padrão é exibido na página de login e aplicado a novos usuários.
+                Cada usuário pode escolher seu próprio tema em seu <span className="font-medium">Perfil</span>.
+                Logo, favicon e mascote continuam válidos para toda a instância.
               </p>
             </div>
 
@@ -2411,9 +2411,9 @@ export default function AdminPage() {
                     }
                     await adminService.updateSettings(updateData);
                     await refreshAppearance();
-                    showToast('Appearance saved!', 'success');
+                    showToast('Aparência salva!', 'success');
                     } catch (err: unknown) {
-                    setAppearanceError(apiErrorMessage(err) || 'Failed to save appearance');
+                    setAppearanceError(apiErrorMessage(err) || 'Falha ao salvar aparência');
                     } finally {
                     setAppearanceSaving(false);
                     }
@@ -2422,7 +2422,7 @@ export default function AdminPage() {
                     className="flex items-center gap-2 ml-auto"
                   >
                     {appearanceSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Save Default Theme
+                    Salvar Tema Padrão
                   </Button>
                   <Button
                     onClick={() => {
@@ -2433,7 +2433,7 @@ export default function AdminPage() {
                     }}
                     variant="secondary" className="text-sm"
                   >
-                    Reset to Default
+                    Restaurar Padrão
                   </Button>
                 </div>
               </>
@@ -2444,7 +2444,7 @@ export default function AdminPage() {
         {/* ===== GAME SYSTEMS TAB ===== */}
         {activeTab === 'gameSystems' && (
           <div role="tabpanel" id="tabpanel-gameSystems" aria-labelledby="tab-gameSystems">
-            <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 text-brand-ink animate-spin" aria-label="Loading" /></div>}>
+            <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 text-brand-ink animate-spin" aria-label="Carregando" /></div>}>
               <GameSystemsTab onOpenBackups={() => openTabFromPanel('backups')} />
             </Suspense>
           </div>
@@ -2455,7 +2455,7 @@ export default function AdminPage() {
           <div role="tabpanel" id="tabpanel-backups" aria-labelledby="tab-backups" className="max-w-3xl space-y-6">
             {/* Wraps on a phone as Users' row does. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold text-brand-ink">Instance Backups</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Backups da Instância</h2>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   onClick={handleCreateBackup}
@@ -2466,7 +2466,7 @@ export default function AdminPage() {
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     : <HardDrive className="w-3.5 h-3.5" />
                   }
-                  Create Backup
+                  Criar Backup
                 </Button>
                 <Button
                   onClick={loadBackups}
@@ -2474,7 +2474,7 @@ export default function AdminPage() {
                   variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${backupsLoading ? 'animate-spin' : ''}`} />
-                  Refresh
+                  Atualizar
                 </Button>
               </div>
             </div>
@@ -2495,9 +2495,9 @@ export default function AdminPage() {
             <section className="glass-panel overflow-hidden">
               <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                 <Database className="w-4 h-4 text-brand-ink" />
-                <h3 className="font-semibold text-brand-ink text-sm">Available Backups</h3>
+                <h3 className="font-semibold text-brand-ink text-sm">Backups Disponíveis</h3>
                 {backups.length > 0 && (
-                  <span className="ml-auto text-xs text-warm-gray">{backups.length} backup{backups.length !== 1 ? 's' : ''}</span>
+                  <span className="ml-auto text-xs text-warm-gray">{backups.length} {backups.length === 1 ? 'backup' : 'backups'}</span>
                 )}
               </div>
 
@@ -2508,18 +2508,18 @@ export default function AdminPage() {
               ) : backups.length === 0 ? (
                 <div className="text-center py-10 text-warm-gray">
                   <HardDrive className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">No backups yet.</p>
-                  <p className="text-xs mt-1">Click <strong>Create Backup</strong> to generate your first backup.</p>
+                  <p className="text-sm">Nenhum backup ainda.</p>
+                  <p className="text-xs mt-1">Clique em <strong>Criar Backup</strong> para gerar seu primeiro backup.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Filename</th>
-                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Size</th>
-                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Created</th>
-                        <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Actions</th>
+                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Arquivo</th>
+                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Tamanho</th>
+                        <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Criado</th>
+                        <th className="text-right px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2536,14 +2536,14 @@ export default function AdminPage() {
                                 className="text-xs py-1 px-2 flex items-center gap-1 rounded-sm border border-moss-green/30 text-brand-ink hover:bg-moss-green/10 transition-colors"
                               >
                                 <Download className="w-3 h-3" />
-                                Download
+                                Baixar
                               </a>
                               <button
                                 onClick={() => setBackupToDelete(b.filename)}
                                 disabled={deletingBackupFile === b.filename}
                                 className="text-xs py-1 px-2 flex items-center gap-1 rounded-sm border border-danger/30 text-danger-ink hover:bg-danger/10 transition-colors disabled:opacity-50"
-                                title="Delete backup"
-                                aria-label={`Delete backup ${b.filename}`}
+                                title="Excluir backup"
+                                aria-label={`Excluir backup ${b.filename}`}
                               >
                                 {deletingBackupFile === b.filename
                                   ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -2563,25 +2563,25 @@ export default function AdminPage() {
             <section className="glass-panel overflow-hidden border border-danger/40">
               <div className="px-4 py-3 border-b border-danger/30 flex items-center gap-2 bg-danger/10">
                 <RotateCcw className="w-4 h-4 text-danger-ink" />
-                <h3 className="font-semibold text-danger-ink text-sm">Restore from Backup</h3>
+                <h3 className="font-semibold text-danger-ink text-sm">Restaurar de um Backup</h3>
               </div>
               <div className="p-5 space-y-4">
                 {restoreResult ? (
                   <div className="bg-moss-green/10 border border-moss-green/30 rounded-lg p-4 text-center space-y-2">
-                    <p className="text-sm font-semibold text-brand-ink">Restore complete!</p>
+                    <p className="text-sm font-semibold text-brand-ink">Restauração concluída!</p>
                     <p className="text-xs text-warm-gray">
-                      The database and files have been restored. The database as it was before is saved as{' '}
-                      <span className="font-mono">{restoreResult.safetyBackup}</span> in the backup list, in case this was
-                      the wrong file.
+                      O banco de dados e os arquivos foram restaurados. O banco de dados anterior foi salvo como{' '}
+                      <span className="font-mono">{restoreResult.safetyBackup}</span> na lista de backups, caso este
+                      não tenha sido o arquivo correto.
                     </p>
-                    <p className="text-xs text-warm-gray">Your session has ended. Sign in again.</p>
+                    <p className="text-xs text-warm-gray">Sua sessão foi encerrada. Faça login novamente.</p>
                     <p className="text-xs text-warm-gray">{restoreResult.apiKeys}</p>
                     {/* A full page load: this session went with the old database. */}
                     <a
                       href="/auth/login"
                       className="inline-block text-xs py-1.5 px-4 rounded-lg bg-moss-green text-brand-text hover:bg-brand-hover transition-colors font-medium"
                     >
-                      Go to Login
+                      Ir para o Login
                     </a>
                   </div>
                 ) : (
@@ -2589,11 +2589,11 @@ export default function AdminPage() {
                     <div className="bg-danger/10 border border-danger/60 rounded-lg p-3 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 text-danger-ink mt-0.5 shrink-0" />
                       <p className="text-xs text-danger-ink">
-                        Restoring <strong>replaces the current database</strong> with the backup's and copies the backup's
-                        uploaded files over yours. A backup of the database as it is now is saved to the backup list first,
-                        so the database can be put back if this turns out to be the wrong file.{' '}
-                        <strong>Restore only backups made by this dashboard or the backup script, on an instance you trust:</strong>{' '}
-                        the database carries out the file's instructions with full rights.
+                        A restauração <strong>substitui o banco de dados atual</strong> pelo do backup e sobrescreve os
+                        arquivos enviados pelos do backup. Um backup do banco de dados atual é salvo na lista antes,
+                        permitindo reverter caso este não seja o arquivo correto.{' '}
+                        <strong>Restaure apenas backups gerados por este painel ou pelo script de backup em uma instância confiável:</strong>{' '}
+                        o banco de dados executa as instruções do arquivo com privilégios totais.
                       </p>
                     </div>
 
@@ -2613,7 +2613,7 @@ export default function AdminPage() {
                         variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        {restoreFile ? 'Change file' : 'Select backup file (.zip)'}
+                        {restoreFile ? 'Trocar arquivo' : 'Selecionar arquivo de backup (.zip)'}
                       </Button>
                       {restoreFile && (
                         <p className="text-xs text-warm-gray mt-1.5 font-mono">
@@ -2636,8 +2636,8 @@ export default function AdminPage() {
                         className="flex items-center gap-2 text-sm py-1.5 px-4 rounded-lg bg-danger-fill text-white hover:bg-danger-fill disabled:opacity-50 transition-colors font-medium"
                       >
                         {restoring
-                          ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Restoring…</>
-                          : <><RotateCcw className="w-3.5 h-3.5" /> Restore Instance</>
+                          ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Restaurando…</>
+                          : <><RotateCcw className="w-3.5 h-3.5" /> Restaurar Instância</>
                         }
                       </button>
                     )}
@@ -2652,14 +2652,14 @@ export default function AdminPage() {
         {activeTab === 'activity' && (
           <div role="tabpanel" id="tabpanel-activity" aria-labelledby="tab-activity">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-brand-ink">Platform Activity</h2>
+              <h2 className="text-xl font-semibold text-brand-ink">Atividade da Plataforma</h2>
               <Button
                 onClick={loadActivity}
                 disabled={activityLoading}
                 variant="secondary" className="flex items-center gap-2 text-sm py-1.5 px-3"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${activityLoading ? 'animate-spin' : ''}`} />
-                Refresh
+                Atualizar
               </Button>
             </div>
 
@@ -2684,25 +2684,25 @@ export default function AdminPage() {
                 <section className="glass-panel overflow-hidden">
                   <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                     <Wifi className="w-4 h-4 text-success-ink" />
-                    <h3 className="font-semibold text-brand-ink text-sm">Currently Online</h3>
+                    <h3 className="font-semibold text-brand-ink text-sm">Online Agora</h3>
                     {activity?.onlineUsers && (
                       <span className="ml-auto text-xs font-medium text-success-ink">
-                        {activity.onlineUsers.length} active {activity.onlineUsers.length === 1 ? 'session' : 'sessions'}
+                        {activity.onlineUsers.length} {activity.onlineUsers.length === 1 ? 'sessão ativa' : 'sessões ativas'}
                       </span>
                     )}
                   </div>
                   {!activity?.onlineUsers?.length ? (
-                    <p className="text-sm text-warm-gray text-center py-6">No active sessions right now.</p>
+                    <p className="text-sm text-warm-gray text-center py-6">Nenhuma sessão ativa no momento.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">User</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Email</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Role</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Last Login</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Session Expires</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">E-mail</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Papel</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Último Acesso</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Sessão Expira</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2721,7 +2721,7 @@ export default function AdminPage() {
                                     ? 'bg-moss-green/15 text-brand-ink'
                                     : 'bg-warm-gray/20 text-warm-gray'
                                 }`}>
-                                  {u.platformRole}
+                                  {u.platformRole === PlatformRole.ADMIN ? 'Administrador' : 'Usuário'}
                                 </span>
                               </td>
                               <td className="px-4 py-2 text-warm-gray text-xs">{u.lastLoginAt ? formatRelativeTime(u.lastLoginAt) : '\u2014'}</td>
@@ -2738,20 +2738,20 @@ export default function AdminPage() {
                 <section className="glass-panel overflow-hidden">
                   <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-accent-ink" />
-                    <h3 className="font-semibold text-brand-ink text-sm">Recent Admin Actions</h3>
-                    <span className="text-xs text-warm-gray ml-auto">last 100</span>
+                    <h3 className="font-semibold text-brand-ink text-sm">Ações Recentes de Administradores</h3>
+                    <span className="text-xs text-warm-gray ml-auto">últimas 100</span>
                   </div>
                   {!activity?.recentLogs?.length ? (
-                    <p className="text-sm text-warm-gray text-center py-6">No admin actions logged yet.</p>
+                    <p className="text-sm text-warm-gray text-center py-6">Nenhuma ação de administrador registrada ainda.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Time</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Level</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">By</th>
-                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Action</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Horário</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Nível</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Por</th>
+                            <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Ação</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2780,25 +2780,25 @@ export default function AdminPage() {
                 <section className="glass-panel overflow-hidden">
                   <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                     <Users className="w-4 h-4 text-brand-ink" />
-                    <h3 className="font-semibold text-brand-ink text-sm">Recent Registrations</h3>
-                    <span className="text-xs text-warm-gray ml-auto">50 most recent</span>
+                    <h3 className="font-semibold text-brand-ink text-sm">Cadastros Recentes</h3>
+                    <span className="text-xs text-warm-gray ml-auto">50 mais recentes</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">User</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Email</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Role</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">E-mail</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Papel</th>
                           <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">MFA</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Joined</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Last Login</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Cadastro</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Último Acesso</th>
                         </tr>
                       </thead>
                       <tbody>
                         {!activity?.recentUsers.length ? (
                           <tr>
-                            <td colSpan={6} className="text-center py-8 text-warm-gray">No users yet.</td>
+                            <td colSpan={6} className="text-center py-8 text-warm-gray">Nenhum usuário ainda.</td>
                           </tr>
                         ) : (
                           activity.recentUsers.map(u => (
@@ -2811,12 +2811,12 @@ export default function AdminPage() {
                                     ? 'bg-moss-green/15 text-brand-ink'
                                     : 'bg-warm-gray/20 text-warm-gray'
                                 }`}>
-                                  {u.platformRole}
+                                  {u.platformRole === PlatformRole.ADMIN ? 'Administrador' : 'Usuário'}
                                 </span>
                               </td>
                               <td className="px-4 py-2">
                                 <span className={`text-xs ${u.mfaEnabled ? 'text-success-ink' : 'text-warm-gray'}`}>
-                                  {u.mfaEnabled ? 'On' : 'Off'}
+                                  {u.mfaEnabled ? 'Ativo' : 'Desativado'}
                                 </span>
                               </td>
                               <td className="px-4 py-2 text-warm-gray text-xs">{formatDate(u.createdAt)}</td>
@@ -2833,23 +2833,23 @@ export default function AdminPage() {
                 <section className="glass-panel overflow-hidden">
                   <div className="px-4 py-3 border-b border-warm-gray/20 flex items-center gap-2">
                     <CalendarDays className="w-4 h-4 text-info-ink" />
-                    <h3 className="font-semibold text-brand-ink text-sm">Recent Game Sessions</h3>
-                    <span className="text-xs text-warm-gray ml-auto">20 most recent</span>
+                    <h3 className="font-semibold text-brand-ink text-sm">Sessões de Jogo Recentes</h3>
+                    <span className="text-xs text-warm-gray ml-auto">20 mais recentes</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-warm-gray/10 bg-moss-green/5">
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Campaign</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide"># Session</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Started</th>
-                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Ended</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Campanha</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide"># Sessão</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Início</th>
+                          <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Término</th>
                         </tr>
                       </thead>
                       <tbody>
                         {!activity?.recentSessions.length ? (
                           <tr>
-                            <td colSpan={4} className="text-center py-8 text-warm-gray">No sessions played yet.</td>
+                            <td colSpan={4} className="text-center py-8 text-warm-gray">Nenhuma sessão jogada ainda.</td>
                           </tr>
                         ) : (
                           activity.recentSessions.map(s => (
@@ -2860,7 +2860,7 @@ export default function AdminPage() {
                               <td className="px-4 py-2 text-xs">
                                 {s.endedAt
                                   ? <span className="text-warm-gray">{formatDate(s.endedAt)}</span>
-                                  : <span className="text-success-ink font-medium">In progress</span>
+                                  : <span className="text-success-ink font-medium">Em andamento</span>
                                 }
                               </td>
                             </tr>
@@ -2884,7 +2884,7 @@ export default function AdminPage() {
       <Modal
         open={createUserOpen}
         onClose={closeCreateUserModal}
-        title={createUserMode === 'invite' ? 'Invite User' : 'Create User'}
+        title={createUserMode === 'invite' ? 'Convidar Usuário' : 'Criar Usuário'}
         icon={createUserMode === 'invite' ? Mail : UserPlus}
         closeDisabled={!!newUserPassword || creatingUser}
       >
@@ -2896,19 +2896,19 @@ export default function AdminPage() {
               <p className="text-sm text-success-ink font-medium">{createUserSuccess}</p>
             </div>
             <p className="text-xs text-warm-gray">
-              They choose their own password, so no one else ever sees it.
+              O usuário escolherá a própria senha, então ninguém mais terá acesso a ela.
             </p>
             <Button onClick={closeCreateUserModal} className="w-full">
-              Done
+              Concluir
             </Button>
           </div>
         ) : newUserPassword ? (
           /* Success — show temp password */
           <div>
-            <p className="text-sm text-success-ink font-medium mb-1">User created successfully!</p>
+            <p className="text-sm text-success-ink font-medium mb-1">Usuário criado com sucesso!</p>
             <p className="text-xs text-warm-gray mb-4">
-              Share this temporary password securely - it is shown only once, and they will be
-              required to replace it before they can use their account.
+              Compartilhe esta senha temporária com segurança — ela é exibida apenas uma vez e o usuário
+              deverá trocá-la antes de usar a conta.
             </p>
             <div className="flex items-center gap-2 mb-4">
               <code className="flex-1 bg-warm-amber/10 border border-warm-amber/30 rounded-sm px-3 py-2 text-sm font-mono text-stone-gray select-all">
@@ -2919,11 +2919,11 @@ export default function AdminPage() {
                 variant="secondary" className="flex items-center gap-1 text-xs py-2 px-3"
               >
                 {newUserPasswordCopied ? <Check className="w-3.5 h-3.5 text-success-ink" /> : <Copy className="w-3.5 h-3.5" />}
-                {newUserPasswordCopied ? 'Copied' : 'Copy'}
+                {newUserPasswordCopied ? 'Copiada' : 'Copiar'}
               </Button>
             </div>
             <Button onClick={closeCreateUserModal} className="w-full">
-              Done
+              Concluir
             </Button>
           </div>
         ) : (
@@ -2931,10 +2931,10 @@ export default function AdminPage() {
           <div className="space-y-4">
             <p className="text-xs text-warm-gray">
               {createUserMode === 'invite'
-                ? 'They receive an email with a link to choose their own password. No password is created, so nobody else ever sees one.'
+                ? 'O usuário receberá um e-mail com um link para definir a própria senha. Nenhuma senha é criada previamente.'
                 : serverConfig?.smtp.configured
-                  ? 'A temporary password is generated and emailed to them. They must replace it before they can use the account.'
-                  : 'A temporary password is generated for you to pass on. They must replace it before they can use the account.'}
+                  ? 'Uma senha temporária será gerada e enviada por e-mail. O usuário precisará trocá-la antes de usar a conta.'
+                  : 'Uma senha temporária será gerada para você repassar. O usuário precisará trocá-la antes de usar a conta.'}
             </p>
 
             {createUserError && (
@@ -2945,7 +2945,7 @@ export default function AdminPage() {
 
             <div>
               <label htmlFor="create-user-email" className="block text-sm font-medium text-stone-gray mb-1">
-                Email <span className="text-danger-ink">*</span>
+                E-mail <span className="text-danger-ink">*</span>
               </label>
               <input
                 id="create-user-email"
@@ -2953,14 +2953,14 @@ export default function AdminPage() {
                 value={createUserForm.email}
                 onChange={e => setCreateUserForm(f => ({ ...f, email: e.target.value }))}
                 className="input-cozy w-full"
-                placeholder="user@example.com"
+                placeholder="usuario@exemplo.com"
                 data-autofocus
               />
             </div>
 
             <div>
               <label htmlFor="create-user-name" className="block text-sm font-medium text-stone-gray mb-1">
-                Display Name <span className="text-warm-gray text-xs">(optional)</span>
+                Nome de Exibição <span className="text-warm-gray text-xs">(opcional)</span>
               </label>
               <input
                 id="create-user-name"
@@ -2968,13 +2968,13 @@ export default function AdminPage() {
                 value={createUserForm.displayName}
                 onChange={e => setCreateUserForm(f => ({ ...f, displayName: e.target.value }))}
                 className="input-cozy w-full"
-                placeholder="Defaults to email username"
+                placeholder="Usa o nome do e-mail por padrão"
                 maxLength={50}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-stone-gray mb-2">Platform Role</label>
+              <label className="block text-sm font-medium text-stone-gray mb-2">Papel na Plataforma</label>
               <div className="flex gap-2">
                 {(['USER', 'ADMIN'] as const).map(role => (
                   <button
@@ -2989,7 +2989,7 @@ export default function AdminPage() {
                         : 'border-warm-gray/30 text-warm-gray hover:border-warm-gray/60'
                     }`}
                   >
-                    {role}
+                    {role === 'ADMIN' ? 'Administrador' : 'Usuário'}
                   </button>
                 ))}
               </div>
@@ -3002,14 +3002,14 @@ export default function AdminPage() {
                 className="flex-1 flex items-center justify-center gap-2"
               >
                 {creatingUser && <Loader2 className="w-4 h-4 animate-spin" />}
-                {createUserMode === 'invite' ? 'Send Invitation' : 'Create User'}
+                {createUserMode === 'invite' ? 'Enviar Convite' : 'Criar Usuário'}
               </Button>
               <Button
                 onClick={closeCreateUserModal}
                 disabled={creatingUser}
                 variant="secondary" className="flex-1"
               >
-                Cancel
+                Cancelar
               </Button>
             </div>
           </div>
@@ -3019,13 +3019,13 @@ export default function AdminPage() {
       {/* Delete asset confirmation; the in-use question follows if the server asks it */}
       <ConfirmDialog
         isOpen={assetToDelete !== null}
-        title="Delete Asset"
+        title="Excluir Recurso"
         message={
           assetToDelete
-            ? `Delete "${assetToDelete.name}" (${assetScopeLabel(assetToDelete.scope)} ${assetToDelete.type.toLowerCase()}), uploaded by ${assetToDelete.uploadedBy?.displayName ?? 'a deleted account'}${assetToDelete.campaign ? ` in the campaign "${assetToDelete.campaign.name}"` : ''}? The file is removed from the server and cannot be brought back. If a map, token or anything else still uses it, you will be shown where before it is deleted.`
+            ? `Excluir "${assetToDelete.name}" (${assetScopeLabel(assetToDelete.scope)} · ${assetToDelete.type.toLowerCase()}), enviado por ${assetToDelete.uploadedBy?.displayName ?? 'uma conta excluída'}${assetToDelete.campaign ? ` na campanha "${assetToDelete.campaign.name}"` : ''}? O arquivo será removido do servidor e não poderá ser recuperado. Se algum mapa, token ou outro item ainda o utilizar, você verá onde antes de excluí-lo.`
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel="Excluir"
         variant="danger"
         onConfirm={handleAdminDeleteAsset}
         onCancel={() => setAssetToDelete(null)}
@@ -3035,9 +3035,9 @@ export default function AdminPage() {
       {/* Delete backup confirmation */}
       <ConfirmDialog
         isOpen={backupToDelete !== null}
-        title="Delete Backup"
-        message={`Delete the backup "${backupToDelete ?? ''}"? The file is removed from the server and cannot be brought back.`}
-        confirmLabel="Delete Backup"
+        title="Excluir Backup"
+        message={`Excluir o backup "${backupToDelete ?? ''}"? O arquivo será removido do servidor e não poderá ser recuperado.`}
+        confirmLabel="Excluir Backup"
         variant="danger"
         onConfirm={() => backupToDelete && handleDeleteBackup(backupToDelete)}
         onCancel={() => setBackupToDelete(null)}
@@ -3046,13 +3046,13 @@ export default function AdminPage() {
       {/* Role change confirmation */}
       <ConfirmDialog
         isOpen={roleChangeTarget !== null}
-        title={roleChangeTarget?.platformRole === PlatformRole.ADMIN ? 'Remove Admin Rights' : 'Make Administrator'}
+        title={roleChangeTarget?.platformRole === PlatformRole.ADMIN ? 'Remover Privilégios de Administrador' : 'Tornar Administrador'}
         message={
           roleChangeTarget?.platformRole === PlatformRole.ADMIN
-            ? `Remove ${roleChangeTarget.displayName}'s administrator rights? They become a regular user and can no longer open the Admin Panel.`
-            : `Make ${roleChangeTarget?.displayName ?? ''} an administrator? Administrators can manage every user, campaign, asset and setting on this instance, including deleting other people's work and restoring backups. They will have 7 days to set up two-factor authentication.`
+            ? `Remover os privilégios de administrador de ${roleChangeTarget.displayName}? A conta passará a ser de usuário comum e não poderá mais acessar o Painel do Administrador.`
+            : `Tornar ${roleChangeTarget?.displayName ?? ''} administrador? Administradores podem gerenciar todos os usuários, campanhas, recursos e configurações desta instância, inclusive excluir dados de outras pessoas e restaurar backups. A conta terá 7 dias para configurar a autenticação em dois fatores.`
         }
-        confirmLabel={roleChangeTarget?.platformRole === PlatformRole.ADMIN ? 'Remove admin rights' : 'Make administrator'}
+        confirmLabel={roleChangeTarget?.platformRole === PlatformRole.ADMIN ? 'Remover privilégios' : 'Tornar administrador'}
         variant="warning"
         onConfirm={() => roleChangeTarget && handleRoleChange(roleChangeTarget)}
         onCancel={() => setRoleChangeTarget(null)}
@@ -3061,13 +3061,13 @@ export default function AdminPage() {
       {/* Clear sign-in lock confirmation */}
       <ConfirmDialog
         isOpen={lockToClear !== null}
-        title="Clear Sign-in Lock"
+        title="Remover Bloqueio de Acesso"
         message={
           lockToClear?.signInLockedUntil
-            ? `Clear the sign-in lock on ${lockToClear.displayName} (${lockToClear.email})? Too many wrong passwords or sign-in codes locked it until ${formatLockTime(lockToClear.signInLockedUntil)}. Clearing it lets the next correct password sign in at once. If they did not make those attempts, someone may be guessing the password: consider resetting it as well.`
+            ? `Remover o bloqueio de acesso de ${lockToClear.displayName} (${lockToClear.email})? Muitas senhas ou códigos incorretos bloquearam a conta até ${formatLockTime(lockToClear.signInLockedUntil)}. Remover o bloqueio permite entrar imediatamente com a senha correta. Se não foi o próprio usuário quem tentou, alguém pode estar tentando adivinhar a senha: considere redefini-la também.`
             : ''
         }
-        confirmLabel="Clear lock"
+        confirmLabel="Remover bloqueio"
         variant="warning"
         isLoading={clearingLock}
         onConfirm={() => lockToClear && handleClearSignInLock(lockToClear)}
@@ -3077,9 +3077,9 @@ export default function AdminPage() {
       {/* Restore backup confirmation */}
       <ConfirmDialog
         isOpen={showRestoreConfirm}
-        title="Restore Backup"
-        message="This replaces the whole database with the backup's and copies the backup's uploaded files over yours, and it signs everyone out, you included. A backup of the database as it is now is saved to the backup list first, so it can be put back. Continue?"
-        confirmLabel="Restore Backup"
+        title="Restaurar Backup"
+        message="Isto substituirá todo o banco de dados pelo do backup, sobrescreverá os arquivos enviados pelos do backup e encerrará a sessão de todos, incluindo você. Um backup do banco de dados atual é salvo na lista antes para permitir reverter. Continuar?"
+        confirmLabel="Restaurar Backup"
         variant="danger"
         isLoading={restoring}
         onConfirm={handleRestoreBackupConfirmed}
@@ -3096,11 +3096,11 @@ export default function AdminPage() {
 type PartState = 'working' | 'polling only' | 'down' | 'not known' | 'checking';
 
 const PART_TEXT: Record<PartState, string> = {
-  working: 'Working',
-  'polling only': 'Polling only',
-  down: 'Down',
-  'not known': 'Not known',
-  checking: 'Checking…',
+  working: 'Funcionando',
+  'polling only': 'Apenas polling',
+  down: 'Fora do ar',
+  'not known': 'Desconhecido',
+  checking: 'Verificando…',
 };
 
 const PART_COLOUR: Record<PartState, string> = {
@@ -3132,11 +3132,11 @@ function HealthCard({ health, failed, answers }: { health: AdminHealth | null; f
     ['WS', live],
   ];
   const status = !health
-    ? failed ? 'Unknown' : 'Checking…'
+    ? failed ? 'Desconhecido' : 'Verificando…'
     : health.status === 'degraded' || live === 'down' || live === 'polling only'
-      ? 'Degraded'
-      : live === 'checking' ? 'Checking…' : 'Healthy';
-  const tone = status === 'Healthy' ? 'text-success-ink' : status === 'Degraded' ? 'text-danger-ink' : 'text-warm-gray';
+      ? 'Degradado'
+      : live === 'checking' ? 'Verificando…' : 'Saudável';
+  const tone = status === 'Saudável' ? 'text-success-ink' : status === 'Degradado' ? 'text-danger-ink' : 'text-warm-gray';
   // The last answer of the WS check, kept while the next one runs, so a
   // screen reader hears it once and not again when a check ends the same.
   const [heard, setHeard] = useState<PartState | null>(null);
@@ -3158,19 +3158,19 @@ function HealthCard({ health, failed, answers }: { health: AdminHealth | null; f
       </dl>
       {health && (
         <p className="text-[10px] text-warm-gray mt-1">
-          {health.connections} live {health.connections === 1 ? 'connection' : 'connections'}
+          {health.connections} {health.connections === 1 ? 'conexão ativa' : 'conexões ativas'}
         </p>
       )}
       {live === 'polling only' && (
         <p className="text-[11px] text-warm-gray mt-2 text-left w-full">
-          Tables work, but slower.{' '}
-          <GuideLink section="minimum-proxy-requirements">Check your proxy&apos;s WebSocket settings</GuideLink>
+          As mesas funcionam, mas mais devagar.{' '}
+          <GuideLink section="minimum-proxy-requirements">Verifique as configurações de WebSocket do proxy</GuideLink>
         </p>
       )}
       {live === 'down' && (
         <p className="text-[11px] text-warm-gray mt-2 text-left w-full">
-          Tables cannot connect.{' '}
-          <GuideLink section="live-features-dont-work-dice-token-movement-chat">Troubleshoot live connections</GuideLink>
+          As mesas não conseguem se conectar.{' '}
+          <GuideLink section="live-features-dont-work-dice-token-movement-chat">Solucionar conexões em tempo real</GuideLink>
         </p>
       )}
     </div>
@@ -3182,7 +3182,7 @@ function GuideLink({ section, children }: { section: string; children: React.Rea
   return (
     <a href={`${DEPLOYMENT_GUIDE}#${section}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-ink">
       {children}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> (abre em uma nova aba)</span>
     </a>
   );
 }
@@ -3212,12 +3212,12 @@ function SettingsLoadFailed({ message, onRetry }: { message: string; onRetry: ()
     <section className="glass-panel p-6 space-y-3">
       <div className="bg-danger/10 border border-danger/30 text-danger-ink rounded-lg p-4 text-sm flex items-start gap-2">
         <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{message || 'The settings could not be loaded.'}</span>
+        <span>{message || 'Não foi possível carregar as configurações.'}</span>
       </div>
-      <p className="text-xs text-warm-gray">Nothing can be changed here until they load, so nothing is saved over them.</p>
+      <p className="text-xs text-warm-gray">Nada pode ser alterado aqui até que elas carreguem, para evitar sobrescrevê-las.</p>
       <Button onClick={onRetry} variant="secondary" className="flex items-center gap-2 text-sm">
         <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-        Retry
+        Tentar novamente
       </Button>
     </section>
   );

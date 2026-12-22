@@ -156,7 +156,7 @@ const LoadedEditor: React.FC<LoadedEditorProps> = ({
 
   const nameField = definition.sheet.nameField;
   // The package's reader holds the name field to a text field of a group.
-  const nameLabel = definition.sheet.sections.flatMap((section) => (section.type === 'group' ? section.fields : [])).find((field) => field.id === nameField)?.label ?? 'Name';
+  const nameLabel = definition.sheet.sections.flatMap((section) => (section.type === 'group' ? section.fields : [])).find((field) => field.id === nameField)?.label ?? 'Nome';
   const typedName = storedText(ownValue(sheet, nameField)).trim();
   // Said once Save finds the name empty, until a name is typed.
   const askForName = nameMissing && typedName === '';
@@ -203,7 +203,7 @@ const LoadedEditor: React.FC<LoadedEditorProps> = ({
           newTokenImageUrl = await uploadTokenPicture(uploadedPicture, typedName || character.name, character.campaignId);
         } catch (uploadError: unknown) {
           console.error('Error uploading token image:', errorSummary(uploadError));
-          setTokenError(apiErrorMessage(uploadError) || 'Failed to upload token image');
+          setTokenError(apiErrorMessage(uploadError) || 'Falha ao enviar a imagem do token');
           return;
         }
       }
@@ -250,21 +250,21 @@ const LoadedEditor: React.FC<LoadedEditorProps> = ({
             </div>
           )}
           <div className="min-w-0">
-            <h2 className="text-2xl font-bold text-brand-ink">{`Editing: ${typedName || character.name}`}</h2>
+            <h2 className="text-2xl font-bold text-brand-ink">{`Editando: ${typedName || character.name}`}</h2>
             <p className="text-sm text-stone-gray">{entry.label}</p>
           </div>
         </div>
         <div className="flex gap-2">
           <Button onClick={handleSave} disabled={isSaving} icon={Save}>
-            {isSaving ? 'Saving...' : 'Save'}
+            {isSaving ? 'Salvando...' : 'Salvar'}
           </Button>
           <button type="button" onClick={onCancel} className={CANCEL}>
             <X className="w-4 h-4" aria-hidden="true" />
-            Cancel
+            Cancelar
           </button>
         </div>
         {askForName && (
-          <p role="alert" className="basis-full text-sm text-danger-ink">{`${nameLabel} is required.`}</p>
+          <p role="alert" className="basis-full text-sm text-danger-ink">{`${nameLabel} é obrigatório.`}</p>
         )}
       </div>
 
@@ -304,15 +304,15 @@ export const PackageSheetEditor: React.FC<PackageSheetEditorProps> = (props) => 
     <div className="bg-paper border border-ink/10 rounded-cozy shadow-lg p-3 sm:p-6 wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-moss-green/20 mb-6">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold text-brand-ink">{`Editing: ${character.name}`}</h2>
+          <h2 className="text-2xl font-bold text-brand-ink">{`Editando: ${character.name}`}</h2>
           <p className="text-sm text-stone-gray">{entry.label}</p>
         </div>
         <button type="button" onClick={onCancel} className={CANCEL}>
           <X className="w-4 h-4" aria-hidden="true" />
-          Cancel
+          Cancelar
         </button>
       </div>
-      <p className="text-center py-12 text-stone-gray">This game system&apos;s sheet has not loaded yet.</p>
+      <p className="text-center py-12 text-stone-gray">A ficha deste sistema de jogo ainda não foi carregada.</p>
     </div>
   );
 };

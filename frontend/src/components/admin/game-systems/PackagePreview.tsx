@@ -80,15 +80,15 @@ function BlankSheet({ summary, text }: { summary: PackageSummary; text: string |
     }
   }, [text, summary.id, summary.checksum]);
   const character = useMemo<Character>(() => ({
-    id: 'preview', userId: '', campaignId: null, gameSystem: summary.id, name: 'Blank sheet', tokenImageUrl: null,
+    id: 'preview', userId: '', campaignId: null, gameSystem: summary.id, name: 'Ficha em branco', tokenImageUrl: null,
     data: (summary.startingSheets.find((sheet) => sheet.key === BLANK)?.data ?? {}) as CharacterData,
     createdAt: '', updatedAt: '',
   }), [summary]);
 
-  const notDrawn = <p className="text-xs text-warm-gray">The blank sheet cannot be drawn here.</p>;
+  const notDrawn = <p className="text-xs text-warm-gray">A ficha em branco não pôde ser exibida aqui.</p>;
   if (entry === null) return notDrawn;
   return (
-    <section aria-label="Blank sheet" className="max-h-[32rem] overflow-y-auto rounded-lg">
+    <section aria-label="Ficha em branco" className="max-h-[32rem] overflow-y-auto rounded-lg">
       <ErrorBoundary fallback={notDrawn}>
         {/* The administrator sees every part, the GM's included, as the GM of a campaign on it would. */}
         <PackageSheetView character={character} entry={entry} readerIsGm />
@@ -112,15 +112,15 @@ export function PackagePreview({ summary, text }: { summary: PackageSummary; tex
       <div className="space-y-1 text-xs">
         <p className="text-sm font-semibold text-brand-ink wrap-anywhere">{summary.name}</p>
         <dl className="space-y-0.5">
-          <Detail label="Id" value={summary.id} />
-          <Detail label="Version" value={summary.version} />
-          {summary.authors.length > 0 && <Detail label="Authors" value={summary.authors.join(', ')} />}
-          <Detail label="Licence" value={summary.licenceName} />
+          <Detail label="ID" value={summary.id} />
+          <Detail label="Versão" value={summary.version} />
+          {summary.authors.length > 0 && <Detail label="Autores" value={summary.authors.join(', ')} />}
+          <Detail label="Licença" value={summary.licenceName} />
         </dl>
         {summary.description !== null && <p className="text-stone-gray whitespace-pre-wrap wrap-anywhere">{summary.description}</p>}
       </div>
       <div className="text-xs">
-        <p className="text-warm-gray">Starting sheets</p>
+        <p className="text-warm-gray">Fichas iniciais</p>
         <ul className="list-disc pl-5 text-stone-gray wrap-anywhere">
           {summary.startingSheets.map((sheet) => <li key={sheet.key}>{sheet.name}</li>)}
         </ul>

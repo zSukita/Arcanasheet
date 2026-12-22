@@ -35,29 +35,29 @@ export function removalSentences(counts: RemovalCounts): string[] {
   const sheets = characters + characterTemplates;
   const creatures = creatureTemplates + tokenTemplates + tokens;
   const furtherSheets = joinAnd([
-    furtherCharactersCreated === 0 ? null : `${count(furtherCharactersCreated, 'further character', 'further characters')} for their owners`,
-    furtherTemplatesCreated === 0 ? null : `${count(furtherTemplatesCreated, 'further character template', 'further character templates')} (which everyone sees in the template list)`,
+    furtherCharactersCreated === 0 ? null : `${count(furtherCharactersCreated, 'personagem adicional', 'personagens adicionais')} para seus donos`,
+    furtherTemplatesCreated === 0 ? null : `${count(furtherTemplatesCreated, 'modelo de personagem adicional', 'modelos de personagem adicionais')} (visível para todos na lista de modelos)`,
   ].filter((part): part is string => part !== null));
   const lines: (string | null)[] = [
-    campaigns === 0 ? null : `${count(campaigns, 'campaign', 'campaigns')} will have no game system, and go on as before.`,
+    campaigns === 0 ? null : `${count(campaigns, 'campanha ficará', 'campanhas ficarão')} sem sistema de jogo e continuarão funcionando normalmente.`,
     sheets === 0
       ? null
-      : `${countList([[characters, 'character', 'characters'], [characterTemplates, 'character template', 'character templates']])} will become ${sheets === 1 ? 'a Flexible sheet: a free-form sheet' : 'Flexible sheets: free-form sheets'} with no game system that ${sheets === 1 ? 'holds' : 'hold'} every value. Worked-out values and roll buttons are not kept.`,
+      : `${countList([[characters, 'personagem', 'personagens'], [characterTemplates, 'modelo de personagem', 'modelos de personagem']])} ${sheets === 1 ? 'se tornará uma Ficha Flexível: uma ficha livre' : 'se tornarão Fichas Flexíveis: fichas livres'} sem sistema de jogo que ${sheets === 1 ? 'mantém' : 'mantêm'} todos os valores. Valores calculados e botões de rolagem não são mantidos.`,
     creatures === 0
       ? null
-      : `${countList([[creatureTemplates, 'creature', 'creatures'], [tokenTemplates, 'token template', 'token templates'], [tokens, 'token', 'tokens']])} will lose ${creatures === 1 ? 'its' : 'their'} game system. ${creatures === 1 ? 'Its values are' : 'Their values are'} kept as text in ${creatures === 1 ? 'its' : 'their'} notes, and what does not fit in the notes is added to ${creatures === 1 ? 'its' : 'their'} traits.`,
-    gmOnlyToNotes === 0 ? null : `${count(gmOnlyToNotes, 'value that only the GM can read goes', 'values that only the GM can read go')} into a personal note of the GM of the character's campaign.`,
+      : `${countList([[creatureTemplates, 'criatura', 'criaturas'], [tokenTemplates, 'modelo de token', 'modelos de token'], [tokens, 'token', 'tokens']])} ${creatures === 1 ? 'perderá' : 'perderão'} seu sistema de jogo. Os valores serão mantidos como texto nas notas, e o que não couber nas notas será adicionado aos traços.`,
+    gmOnlyToNotes === 0 ? null : `${count(gmOnlyToNotes, 'valor visível apenas para o Mestre irá', 'valores visíveis apenas para o Mestre irão')} para uma nota pessoal do Mestre da campanha do personagem.`,
     gmOnlyDropped === 0
       ? null
-      : `${count(gmOnlyDropped, 'value that only the GM can read is', 'values that only the GM can read are')} on characters in no campaign or on templates, which have no GM to keep them, so ${gmOnlyDropped === 1 ? 'it' : 'they'} will be deleted.`,
+      : `${count(gmOnlyDropped, 'valor visível apenas para o Mestre está', 'valores visíveis apenas para o Mestre estão')} em personagens sem campanha ou em modelos, que não têm Mestre para guardá-los, portanto ${gmOnlyDropped === 1 ? 'será excluído' : 'serão excluídos'}.`,
     creatureValuesCut === 0
       ? null
-      : `${count(creatureValuesCut, 'creature, token template or token holds', 'creatures, token templates or tokens hold')} more than ${creatureValuesCut === 1 ? 'its' : 'their'} notes and traits have room for, so what does not fit will be cut.`,
-    restToGmNotes === 0 ? null : `${count(restToGmNotes, 'character in a campaign holds', 'characters in a campaign hold')} more than a Flexible sheet can. What does not fit will go into a personal note of the campaign's GM, and the sheet will say so; the player cannot read that note.`,
-    restToFurtherSheets === 0 ? null : `${count(restToFurtherSheets, 'character in no campaign or character template holds', 'characters in no campaign or character templates hold')} more than a Flexible sheet can. What does not fit will go onto further sheets named after each, "(rest of the sheet, part 2)" and on.`,
-    everyValueToGmNotes === 0 ? null : `${count(everyValueToGmNotes, 'character in a campaign cannot', 'characters in a campaign cannot')} be sorted into what only the GM reads and the rest, so every value will go into a personal note of the campaign's GM.`,
-    notesCreated === 0 ? null : `The removal will write ${count(notesCreated, "personal note for the campaigns' GMs", "personal notes for the campaigns' GMs")}.`,
-    furtherSheets === '' ? null : `It will make ${furtherSheets} to hold the rest of sheets too long for one.`,
+      : `${count(creatureValuesCut, 'criatura, modelo de token ou token guarda', 'criaturas, modelos de token ou tokens guardam')} mais dados do que cabe em suas notas e traços, portanto o excedente será cortado.`,
+    restToGmNotes === 0 ? null : `${count(restToGmNotes, 'personagem em uma campanha guarda', 'personagens em campanhas guardam')} mais dados do que cabe em uma Ficha Flexível. O excedente irá para uma nota pessoal do Mestre da campanha, e a ficha indicará isso; o jogador não pode ler essa nota.`,
+    restToFurtherSheets === 0 ? null : `${count(restToFurtherSheets, 'personagem sem campanha ou modelo de personagem guarda', 'personagens sem campanha ou modelos de personagem guardam')} mais dados do que cabe em uma Ficha Flexível. O excedente irá para fichas adicionais com o mesmo nome, "(restante da ficha, parte 2)" e assim por diante.`,
+    everyValueToGmNotes === 0 ? null : `${count(everyValueToGmNotes, 'personagem em uma campanha não pode', 'personagens em campanhas não podem')} ter seus valores separados entre os exclusivos do Mestre e os demais, portanto todos os valores irão para uma nota pessoal do Mestre da campanha.`,
+    notesCreated === 0 ? null : `A remoção criará ${count(notesCreated, 'nota pessoal para os Mestres das campanhas', 'notas pessoais para os Mestres das campanhas')}.`,
+    furtherSheets === '' ? null : `Serão criados ${furtherSheets} para guardar o restante das fichas longas demais para uma só.`,
   ];
   return lines.filter((line): line is string => line !== null);
 }
@@ -65,18 +65,18 @@ export function removalSentences(counts: RemovalCounts): string[] {
 /** What importing the package's file again does not do, for what is on it; null where nothing is on it. */
 export function reimportSentence({ campaigns, characters, characterTemplates, creatureTemplates, tokenTemplates, tokens }: RemovalCounts): string | null {
   const parts = [
-    characters + characterTemplates > 0 ? "turn the Flexible sheets back into the game system's sheets" : null,
+    characters + characterTemplates > 0 ? 'transformar as Fichas Flexíveis novamente em fichas do sistema de jogo' : null,
     campaigns + creatureTemplates + tokenTemplates + tokens > 0
-      ? `give the ${[campaigns > 0 ? 'campaigns' : null, creatureTemplates + tokenTemplates + tokens > 0 ? 'creatures' : null].filter((kind) => kind !== null).join(' and ')} their game system back`
+      ? `devolver o sistema de jogo para ${[campaigns > 0 ? 'as campanhas' : null, creatureTemplates + tokenTemplates + tokens > 0 ? 'as criaturas' : null].filter((kind) => kind !== null).join(' e ')}`
       : null,
   ].filter((part): part is string => part !== null);
-  return parts.length === 0 ? null : `Importing the package again later does not ${parts.join(', or ')}.`;
+  return parts.length === 0 ? null : `Importar o pacote novamente depois não irá ${parts.join(', nem ')}.`;
 }
 
 /** What the removal does differently where the installed package cannot be read; null where it can. */
 export function unreadableSentence(preview: RemovalPreview): string | null {
   if (!preview.unreadable) return null;
-  return "The installed package cannot be read, so each value is kept under the name it was stored by, as there is no label to show. For a character in a campaign it cannot be told which values only the GM reads, so every value of one goes into a personal note of the campaign's GM.";
+  return 'O pacote instalado não pôde ser lido, portanto cada valor será mantido sob o nome com que foi salvo, já que não há rótulo para exibir. Para personagens em campanhas, não é possível identificar quais valores são exclusivos do Mestre, então todos os valores irão para uma nota pessoal do Mestre da campanha.';
 }
 
 interface RemovalDialogProps {
@@ -107,15 +107,15 @@ export function RemovalDialog({ name, id, preview, busy, onConfirm, onCancel, on
     <Modal
       open
       onClose={cancel}
-      title={`Remove ${name}`}
+      title={`Remover ${name}`}
       icon={Trash2}
       size="md"
       layer="overlay"
       closeDisabled={busy}
       footer={
         <>
-          {!matches && <p id={hintId} className="w-full sm:w-auto sm:mr-auto self-center text-xs text-ink-muted">Remove stays off until you type the id above exactly.</p>}
-          <Button type="button" variant="secondary" onClick={cancel} disabled={busy}>Cancel</Button>
+          {!matches && <p id={hintId} className="w-full sm:w-auto sm:mr-auto self-center text-xs text-ink-muted">O botão Remover fica desativado até você digitar o ID acima exatamente.</p>}
+          <Button type="button" variant="secondary" onClick={cancel} disabled={busy}>Cancelar</Button>
           <Button
             type="button"
             variant="danger"
@@ -126,30 +126,30 @@ export function RemovalDialog({ name, id, preview, busy, onConfirm, onCancel, on
             className="flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-            Remove
+            Remover
           </Button>
         </>
       }
     >
       <div className="space-y-3 text-sm text-ink-secondary wrap-anywhere">
         <p>
-          {name} is in use. Removing it takes everything on it off the game system and changes nothing else on the server.
-          This is what happens to each kind of thing on it:
+          {name} está em uso. Removê-lo desvincula tudo o que usa este sistema de jogo e não altera nada mais no servidor.
+          Veja o que acontecerá com cada tipo de item:
         </p>
         {unreadable !== null && <p className="text-warning-ink">{unreadable}</p>}
         {sentences.length > 0 && (
-          <ul className="list-disc pl-5 space-y-1" aria-label="What the removal does">
+          <ul className="list-disc pl-5 space-y-1" aria-label="O que a remoção faz">
             {sentences.map((sentence) => <li key={sentence}>{sentence}</li>)}
           </ul>
         )}
         {reimport !== null && <p>{reimport}</p>}
         <BackupNotice onOpenBackups={onOpenBackups} disabled={busy}>
-          Download a backup first: a removal cannot be undone, and a backup is the only way back.
+          Baixe um backup primeiro: a remoção não pode ser desfeita, e um backup é a única forma de reverter.
         </BackupNotice>
-        <p>Restoring a backup takes the whole server back to when the backup was made, so anything done on it since is lost too.</p>
+        <p>Restaurar um backup faz o servidor inteiro voltar ao momento em que o backup foi criado, portanto tudo o que foi feito depois também será perdido.</p>
         <div>
           <label htmlFor={boxId} className="block font-semibold text-danger-ink mb-1.5">
-            Type <span className="font-mono bg-danger/10 px-1 rounded-sm">{id}</span> to confirm:
+            Digite <span className="font-mono bg-danger/10 px-1 rounded-sm">{id}</span> para confirmar:
           </label>
           <input
             id={boxId}

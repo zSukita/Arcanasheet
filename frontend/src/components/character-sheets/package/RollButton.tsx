@@ -32,7 +32,7 @@ interface RollButtonProps {
 export const RollButton: React.FC<RollButtonProps> = ({ roll, onRoll, text = null }) => (
   <button
     type="button"
-    aria-label={`Roll ${roll.name}`}
+    aria-label={`Rolar ${roll.name}`}
     onClick={() => onRoll(roll)}
     onKeyDown={oneRollForAHeldKey}
     {...sheetRoll}

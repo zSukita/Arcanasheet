@@ -175,8 +175,8 @@ export default function AssetGrid({
   const emptyNote = filtered.length === 0 && !hideEmptyMessage && (
     <p className="text-center text-sm text-stone-gray/60 py-4">
       {searching
-        ? 'No results for your search.'
-        : emptyMessage ?? 'No assets found. Upload one to get started.'}
+        ? 'Nenhum resultado para a sua busca.'
+        : emptyMessage ?? 'Nenhum arquivo encontrado. Envie um para começar.'}
     </p>
   );
   if (emptyNote && !leadingItem) return emptyNote;
@@ -238,7 +238,7 @@ export default function AssetGrid({
       {!controlled && !loading && page < totalPages && (
         <div className="flex justify-center pt-2">
           <Button type="button" variant="secondary" size="sm" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? 'Loading…' : 'Load more'}
+            {loadingMore ? 'Carregando…' : 'Carregar mais'}
           </Button>
         </div>
       )}

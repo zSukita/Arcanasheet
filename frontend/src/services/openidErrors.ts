@@ -5,22 +5,22 @@
  */
 
 const SENTENCES = new Map(Object.entries({
-  cancelled: 'The sign-in was cancelled or refused at your sign-in provider.',
-  connected_elsewhere: 'That account at your sign-in provider already signs in to another account here.',
-  email_taken: 'An account here already uses your email address. If it is yours, sign in with your password, then connect your sign-in provider in your profile.',
-  expired: 'That sign-in took too long or was started in another browser. Please try again.',
-  no_account: 'Your sign-in provider is not connected to an account here. If you have one, sign in with your password, then connect the provider in your profile. If not, ask an administrator for an account.',
-  no_email: 'Your sign-in provider did not give a verified email address, which a new account here needs.',
-  no_group: 'Your account at the sign-in provider is not in a group that may sign in here.',
-  no_permissions: 'Your sign-in provider did not say what you may do here. Ask an administrator.',
-  not_confirmed: 'Your sign-in provider did not confirm it was you. Sign out at the provider and try again, or ask an administrator if this keeps happening.',
-  off: 'Signing in through a provider is not set up on this server.',
-  pending: 'Your account is waiting for an administrator to approve it.',
-  provider: 'Your sign-in provider could not be used. Try again, or ask an administrator to check the server log.',
+  cancelled: 'O login foi cancelado ou recusado no seu provedor de login.',
+  connected_elsewhere: 'Essa conta no seu provedor de login já está conectada a outra conta aqui.',
+  email_taken: 'Uma conta aqui já usa seu endereço de e-mail. Se for sua, entre com sua senha e conecte seu provedor de login no seu perfil.',
+  expired: 'Esse login demorou demais ou foi iniciado em outro navegador. Tente novamente.',
+  no_account: 'Seu provedor de login não está conectado a uma conta aqui. Se você tiver uma, entre com sua senha e conecte o provedor no seu perfil. Caso contrário, peça uma conta a um administrador.',
+  no_email: 'Seu provedor de login não informou um endereço de e-mail verificado, necessário para uma nova conta aqui.',
+  no_group: 'Sua conta no provedor de login não faz parte de um grupo autorizado a entrar aqui.',
+  no_permissions: 'Seu provedor de login não informou o que você pode fazer aqui. Fale com um administrador.',
+  not_confirmed: 'Seu provedor de login não confirmou sua identidade. Saia do provedor e tente novamente, ou fale com um administrador se isso continuar acontecendo.',
+  off: 'O login por provedor externo não está configurado neste servidor.',
+  pending: 'Sua conta está aguardando aprovação de um administrador.',
+  provider: 'Não foi possível usar seu provedor de login. Tente novamente ou peça a um administrador para verificar o log do servidor.',
 }));
 
 /** The sentence for the code in `search` (a location's query string), or null when it has none. */
 export function openidErrorFrom(search: string): string | null {
   const code = new URLSearchParams(search).get('openid_error');
-  return code === null ? null : (SENTENCES.get(code) ?? 'The sign-in did not finish. Please try again.');
+  return code === null ? null : (SENTENCES.get(code) ?? 'O login não foi concluído. Tente novamente.');
 }

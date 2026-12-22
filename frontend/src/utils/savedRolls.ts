@@ -29,7 +29,7 @@ export function rollLabels(
  * for one with neither.
  */
 export function savedRollDetail(macro: Pick<DiceMacro, 'characterName' | 'purpose'>): string {
-  return [macro.characterName && `as ${macro.characterName}`, macro.purpose && `for ${macro.purpose}`]
+  return [macro.characterName && `como ${macro.characterName}`, macro.purpose && `para ${macro.purpose}`]
     .filter(Boolean)
     .join(', ');
 }
