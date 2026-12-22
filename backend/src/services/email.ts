@@ -32,7 +32,7 @@ function createTransporter() {
   });
 }
 
-const DEFAULT_INSTANCE_NAME = 'CozyVTT';
+const DEFAULT_INSTANCE_NAME = 'Arcanasheet';
 
 /**
  * The instance's name, as emails show it: the name set in the setup wizard
@@ -67,7 +67,7 @@ function emailLayout(name: string, content: string, previewText?: string): strin
     : '';
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -84,8 +84,8 @@ ${preview}
         <!-- Header -->
         <tr>
           <td style="background-color:#3D6B4F;border-radius:12px 12px 0 0;padding:28px 40px;text-align:center;">
-            <div style="font-size:26px;font-weight:bold;color:#FDFAF4;letter-spacing:1px;">&#x2665; CozyVTT</div>
-            ${name !== DEFAULT_INSTANCE_NAME ? `<div style="font-size:11px;color:#A8C8B0;margin-top:6px;letter-spacing:2px;text-transform:uppercase;">${instanceName}</div>` : ''}
+            <div style="font-size:26px;font-weight:bold;color:#FDFAF4;letter-spacing:1px;">&#x2726; ${instanceName}</div>
+            ${name !== DEFAULT_INSTANCE_NAME ? `<div style="font-size:11px;color:#A8C8B0;margin-top:6px;letter-spacing:2px;text-transform:uppercase;">Arcanasheet</div>` : ''}
           </td>
         </tr>
 
@@ -100,10 +100,10 @@ ${preview}
         <tr>
           <td style="background-color:#EDE5D5;border:1px solid #D4C5A9;border-top:none;border-radius:0 0 12px 12px;padding:20px 40px;text-align:center;">
             <p style="margin:0 0 6px;font-size:12px;color:#8B7355;font-family:Georgia,'Times New Roman',serif;">
-              ${instanceName} - Self-hosted Virtual Tabletop
+              ${instanceName} - Mesa Virtual de RPG (VTT)
             </p>
             <p style="margin:0;font-size:11px;color:#A09070;">
-              If you did not expect this email, you can safely ignore it or contact your administrator.
+              Se você não esperava este e-mail, pode ignorá-lo com segurança ou entrar em contato com o administrador.
             </p>
           </td>
         </tr>
@@ -175,17 +175,17 @@ export async function sendTestEmail(toEmail: string, toName: string): Promise<vo
   const instanceName = await getInstanceName();
 
   const content =
-    h2('SMTP Test Successful') +
-    p(`Hello <strong>${escapeHtml(toName)}</strong>,`) +
-    p(`This is a test email from ${escapeHtml(instanceName)}. If you received this, your SMTP configuration is working correctly.`) +
+    h2('Teste de SMTP concluído') +
+    p(`Olá <strong>${escapeHtml(toName)}</strong>,`) +
+    p(`Este é um e-mail de teste do ${escapeHtml(instanceName)}. Se você recebeu esta mensagem, sua configuração SMTP está funcionando corretamente.`) +
     divider +
-    p('<em style="color:#8B7355;font-size:13px;">No action is required. This email was triggered from the Admin Panel.</em>');
+    p('<em style="color:#8B7355;font-size:13px;">Nenhuma ação é necessária. Este e-mail foi disparado pelo Painel Administrativo.</em>');
 
   await transporter.sendMail({
     from: fromAddress,
     to: toEmail,
-    subject: `${instanceName} - SMTP Test`,
-    html: emailLayout(instanceName, content, 'Your SMTP configuration is working correctly.'),
+    subject: `${instanceName} - Teste de SMTP`,
+    html: emailLayout(instanceName, content, 'Sua configuração SMTP está funcionando corretamente.'),
   });
   logger.info('Email sent', { type: 'smtp_test', to: toEmail });
 }
@@ -204,24 +204,24 @@ export async function sendWelcomeEmail(
   const instanceName = await getInstanceName();
 
   const content =
-    h2(`Welcome to ${escapeHtml(instanceName)}!`) +
-    p(`Hello <strong>${escapeHtml(displayName)}</strong>,`) +
-    p(`An administrator has created an account for you on ${escapeHtml(instanceName)}. You can sign in using the credentials below.`) +
+    h2(`Boas-vindas ao ${escapeHtml(instanceName)}!`) +
+    p(`Olá <strong>${escapeHtml(displayName)}</strong>,`) +
+    p(`Um administrador criou uma conta para você no ${escapeHtml(instanceName)}. Você pode entrar usando as credenciais abaixo.`) +
     infoBox(
-      `<strong>Your login details</strong><br>` +
-      `<span style="display:block;margin-top:8px;">Email: <code style="font-family:monospace;background:#E8DFCE;padding:1px 6px;border-radius:3px;">${escapeHtml(toEmail)}</code></span>` +
-      `<span style="display:block;margin-top:4px;">Temporary password: <code style="font-family:monospace;background:#E8DFCE;padding:1px 6px;border-radius:3px;">${escapeHtml(temporaryPassword)}</code></span>`
+      `<strong>Seus dados de acesso</strong><br>` +
+      `<span style="display:block;margin-top:8px;">E-mail: <code style="font-family:monospace;background:#E8DFCE;padding:1px 6px;border-radius:3px;">${escapeHtml(toEmail)}</code></span>` +
+      `<span style="display:block;margin-top:4px;">Senha temporária: <code style="font-family:monospace;background:#E8DFCE;padding:1px 6px;border-radius:3px;">${escapeHtml(temporaryPassword)}</code></span>`
     ) +
-    warningBox('You will be required to choose a new password the first time you sign in. Do not share this temporary password with anyone.') +
-    ctaButton('Sign In Now', `${appUrl}/auth/login`) +
+    warningBox('Você precisará escolher uma nova senha no primeiro acesso. Não compartilhe esta senha temporária com ninguém.') +
+    ctaButton('Entrar agora', `${appUrl}/auth/login`) +
     divider +
-    p('<em style="color:#8B7355;font-size:13px;">If you did not expect this account, please contact your administrator immediately.</em>');
+    p('<em style="color:#8B7355;font-size:13px;">Se você não esperava esta conta, entre em contato com o administrador imediatamente.</em>');
 
   await transporter.sendMail({
     from: fromAddress,
     to: toEmail,
-    subject: `Welcome to ${instanceName} - Your account is ready`,
-    html: emailLayout(instanceName, content, `Your ${instanceName} account has been created.`),
+    subject: `Boas-vindas ao ${instanceName} - Sua conta está pronta`,
+    html: emailLayout(instanceName, content, `Sua conta no ${instanceName} foi criada.`),
   });
   logger.info('Email sent', { type: 'welcome', to: toEmail });
 }
@@ -247,24 +247,24 @@ export async function sendInvitationEmail(
   const inviteLink = `${appUrl}/accept-invite?token=${token}`;
 
   const content =
-    h2(`You're invited to ${escapeHtml(instanceName)}`) +
-    p(`Hello <strong>${escapeHtml(displayName)}</strong>,`) +
-    p(`<strong>${escapeHtml(invitedByName)}</strong> has invited you to join ${escapeHtml(instanceName)}, a cozy virtual tabletop for online tabletop RPG campaigns. Click below to choose a password and finish setting up your account.`) +
-    ctaButton('Accept Invitation', inviteLink) +
+    h2(`Você recebeu um convite para o ${escapeHtml(instanceName)}`) +
+    p(`Olá <strong>${escapeHtml(displayName)}</strong>,`) +
+    p(`<strong>${escapeHtml(invitedByName)}</strong> convidou você para participar do ${escapeHtml(instanceName)}, uma mesa virtual para campanhas de RPG de mesa online. Clique abaixo para escolher sua senha e concluir o cadastro.`) +
+    ctaButton('Aceitar convite', inviteLink) +
     infoBox(
-      `Or copy and paste this link into your browser:<br>` +
+      `Ou copie e cole este link no navegador:<br>` +
       `<span style="word-break:break-all;font-family:monospace;font-size:12px;color:#5C4A2A;">${escapeHtml(inviteLink)}</span>`
     ) +
     warningBox(
-      `<strong>This invitation expires in ${expiryDays} days.</strong> If it expires, ask ${escapeHtml(invitedByName)} to send a new one. ` +
-      'If you were not expecting this invitation, you can safely ignore this email - no account can be used until someone sets a password with this link.'
+      `<strong>Este convite expira em ${expiryDays} dias.</strong> Se expirar, peça para ${escapeHtml(invitedByName)} enviar um novo. ` +
+      'Se você não esperava este convite, pode ignorar este e-mail com segurança — nenhuma conta pode ser usada até que uma senha seja definida por este link.'
     );
 
   await transporter.sendMail({
     from: fromAddress,
     to: toEmail,
-    subject: `${invitedByName} invited you to ${instanceName}`,
-    html: emailLayout(instanceName, content, `Join ${instanceName} - set your password to get started.`),
+    subject: `${invitedByName} convidou você para o ${instanceName}`,
+    html: emailLayout(instanceName, content, `Entre no ${instanceName} — defina sua senha para começar.`),
   });
   logger.info('Email sent', { type: 'invitation', to: toEmail });
 }
@@ -285,21 +285,21 @@ export async function sendPasswordResetEmail(
   const resetLink = `${appUrl}/reset-password?token=${token}`;
 
   const content =
-    h2('Password Reset Request') +
-    p(`Hello <strong>${escapeHtml(displayName)}</strong>,`) +
-    p(`We received a request to reset the password for your ${escapeHtml(instanceName)} account. Click the button below to set a new password.`) +
-    ctaButton('Reset My Password', resetLink) +
+    h2('Solicitação de redefinição de senha') +
+    p(`Olá <strong>${escapeHtml(displayName)}</strong>,`) +
+    p(`Recebemos uma solicitação para redefinir a senha da sua conta no ${escapeHtml(instanceName)}. Clique no botão abaixo para escolher uma nova senha.`) +
+    ctaButton('Redefinir minha senha', resetLink) +
     infoBox(
-      `Or copy and paste this link into your browser:<br>` +
+      `Ou copie e cole este link no navegador:<br>` +
       `<span style="word-break:break-all;font-family:monospace;font-size:12px;color:#5C4A2A;">${escapeHtml(resetLink)}</span>`
     ) +
-    warningBox('<strong>This link expires in 1 hour.</strong> If you did not request a password reset, you can safely ignore this email - your password will not change.');
+    warningBox('<strong>Este link expira em 1 hora.</strong> Se você não solicitou a redefinição de senha, ignore este e-mail — sua senha continuará a mesma.');
 
   await transporter.sendMail({
     from: fromAddress,
     to: email,
-    subject: `${instanceName} - Password Reset Request`,
-    html: emailLayout(instanceName, content, `Reset your ${instanceName} password.`),
+    subject: `${instanceName} - Redefinição de senha`,
+    html: emailLayout(instanceName, content, `Redefina sua senha do ${instanceName}.`),
   });
   logger.info('Email sent', { type: 'password_reset', to: email });
 }
@@ -323,23 +323,23 @@ export async function sendEmailChangedNotice(
   const instanceName = await getInstanceName();
 
   const content =
-    h2('Your email address was changed') +
-    p(`Hello <strong>${escapeHtml(displayName)}</strong>,`) +
+    h2('Seu endereço de e-mail foi alterado') +
+    p(`Olá <strong>${escapeHtml(displayName)}</strong>,`) +
     p(
-      `The email address for your ${escapeHtml(instanceName)} account was changed from ` +
-      `<strong>${escapeHtml(oldEmail)}</strong> to <strong>${escapeHtml(newEmail)}</strong>. ` +
-      'Sign-in and password-reset emails now go to the new address.'
+      `O endereço de e-mail da sua conta no ${escapeHtml(instanceName)} foi alterado de ` +
+      `<strong>${escapeHtml(oldEmail)}</strong> para <strong>${escapeHtml(newEmail)}</strong>. ` +
+      'Os e-mails de acesso e redefinição de senha agora serão enviados para o novo endereço.'
     ) +
     warningBox(
-      '<strong>If you did not make this change, contact your administrator straight away.</strong> ' +
-      'Whoever made it can now reset the password from the new address.'
+      '<strong>Se você não fez esta alteração, entre em contato com o administrador imediatamente.</strong> ' +
+      'Quem fez a alteração poderá redefinir a senha pelo novo endereço.'
     );
 
   await transporter.sendMail({
     from: fromAddress,
     to: oldEmail,
-    subject: `Your ${instanceName} email address was changed`,
-    html: emailLayout(instanceName, content, `The email address for your ${instanceName} account was changed.`),
+    subject: `Seu e-mail no ${instanceName} foi alterado`,
+    html: emailLayout(instanceName, content, `O e-mail da sua conta no ${instanceName} foi alterado.`),
   });
   logger.info('Email sent', { type: 'email_changed', to: oldEmail });
 }
@@ -362,28 +362,28 @@ export async function sendCampaignInvitationEmail(
   const instanceName = await getInstanceName();
 
   const descriptionBlock = campaignDescription
-    ? infoBox(`<strong>About this campaign:</strong><br><em style="color:#6B5035;">${escapeHtml(campaignDescription)}</em>`)
+    ? infoBox(`<strong>Sobre esta campanha:</strong><br><em style="color:#6B5035;">${escapeHtml(campaignDescription)}</em>`)
     : '';
 
   const content =
-    h2("You've Been Invited!") +
-    p(`Hello <strong>${escapeHtml(displayName)}</strong>,`) +
+    h2('Você recebeu um convite!') +
+    p(`Olá <strong>${escapeHtml(displayName)}</strong>,`) +
     p(gmName === null
-      ? `You have been invited to join a campaign on ${escapeHtml(instanceName)}:`
-      : `<strong>${escapeHtml(gmName)}</strong> has invited you to join their campaign on ${escapeHtml(instanceName)}:`) +
+      ? `Você foi convidado(a) para participar de uma campanha no ${escapeHtml(instanceName)}:`
+      : `<strong>${escapeHtml(gmName)}</strong> convidou você para participar de uma campanha no ${escapeHtml(instanceName)}:`) +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;">
       <tr>
         <td style="background-color:#F0EAD8;border:1px solid #C9B99A;border-radius:8px;padding:20px 24px;text-align:center;">
           <div style="font-size:20px;font-weight:bold;color:#3D6B4F;font-family:Georgia,'Times New Roman',serif;">${escapeHtml(campaignName)}</div>
-          ${gmName === null ? '' : `<div style="font-size:13px;color:#8B7355;margin-top:4px;font-family:Georgia,'Times New Roman',serif;">Game master: ${escapeHtml(gmName)}</div>`}
+          ${gmName === null ? '' : `<div style="font-size:13px;color:#8B7355;margin-top:4px;font-family:Georgia,'Times New Roman',serif;">Mestre: ${escapeHtml(gmName)}</div>`}
         </td>
       </tr>
     </table>` +
     descriptionBlock +
-    p('Log in to your account to view and respond to this invitation from your Dashboard.') +
-    ctaButton('View Invitation', `${appUrl}/dashboard`) +
+    p('Entre na sua conta para ver e responder a este convite pelo seu Painel.') +
+    ctaButton('Ver convite', `${appUrl}/dashboard`) +
     divider +
-    p('<em style="color:#8B7355;font-size:13px;">You can accept or decline this invitation from your Dashboard. Invitations may expire if not responded to.</em>');
+    p('<em style="color:#8B7355;font-size:13px;">Você pode aceitar ou recusar este convite pelo Painel. Convites podem expirar se não forem respondidos.</em>');
 
   // The subject and the inbox preview carry no text the GM chose. The
   // campaign name and the GM's display name are anyone's to set, and in a
@@ -392,8 +392,8 @@ export async function sendCampaignInvitationEmail(
   await transporter.sendMail({
     from: fromAddress,
     to: toEmail,
-    subject: `You have a new campaign invitation on ${instanceName}`,
-    html: emailLayout(instanceName, content, `A game master on ${instanceName} has invited you to their campaign.`),
+    subject: `Você tem um novo convite de campanha no ${instanceName}`,
+    html: emailLayout(instanceName, content, `Um Mestre no ${instanceName} convidou você para uma campanha.`),
   });
   logger.info('Email sent', { type: 'campaign_invitation', to: toEmail, campaign: campaignName });
 }

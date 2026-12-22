@@ -1,0 +1,178 @@
+{
+  "cozyVttPackage": 1,
+  "id": "tormenta20",
+  "name": "Tormenta20",
+  "version": "1.0.0",
+  "authors": ["Arcanasheet (comunidade BR)"],
+  "licence": {
+    "name": "AGPL-3.0 (Ficha comunitária)",
+    "notice": "Modelo de ficha comunitária em português para Tormenta20 (Jogo do Ano). Projeto independente feito por fãs, sem afiliação oficial com a Jambô Editora."
+  },
+  "description": "Ficha de personagem em português para Tormenta20 (Jogo do Ano): atributos, PV, PM, Defesa, perícias com bônus de nível e treino, ataques, magias, poderes e inventário.",
+  "tint": "amber",
+  "dice": { "check": "d20-high", "advantage": true },
+  "sheet": {
+    "nameField": "nome",
+    "sections": [
+      {
+        "id": "identidade",
+        "type": "group",
+        "title": "Identidade",
+        "columns": 3,
+        "fields": [
+          { "id": "nome", "label": "Nome do Personagem", "type": "text" },
+          { "id": "raca", "label": "Raça", "type": "text" },
+          { "id": "classe", "label": "Classe", "type": "text" },
+          { "id": "origem", "label": "Origem", "type": "text" },
+          { "id": "divindade", "label": "Divindade", "type": "text" },
+          { "id": "nivel", "label": "Nível", "type": "number", "min": 1, "max": 20, "default": 1 }
+        ]
+      },
+      {
+        "id": "atributos",
+        "type": "group",
+        "title": "Atributos",
+        "columns": 3,
+        "fields": [
+          { "id": "forca", "label": "FOR", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {forca}", "label": "Força" } },
+          { "id": "destreza", "label": "DES", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {destreza}", "label": "Destreza" } },
+          { "id": "constituicao", "label": "CON", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {constituicao}", "label": "Constituição" } },
+          { "id": "inteligencia", "label": "INT", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {inteligencia}", "label": "Inteligência" } },
+          { "id": "sabedoria", "label": "SAB", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {sabedoria}", "label": "Sabedoria" } },
+          { "id": "carisma", "label": "CAR", "type": "number", "min": -5, "max": 15, "default": 0, "roll": { "dice": "1d20 + {carisma}", "label": "Carisma" } }
+        ]
+      },
+      {
+        "id": "pv",
+        "type": "resource",
+        "title": "Pontos de Vida (PV)",
+        "max": 20,
+        "temporary": true
+      },
+      {
+        "id": "pm",
+        "type": "resource",
+        "title": "Pontos de Mana (PM)",
+        "max": 6,
+        "temporary": true
+      },
+      {
+        "id": "combate",
+        "type": "group",
+        "title": "Combate e Defesa",
+        "columns": 4,
+        "fields": [
+          { "id": "armadura", "label": "Bônus de Armadura", "type": "number", "min": 0, "max": 30, "default": 0 },
+          { "id": "escudo", "label": "Bônus de Escudo", "type": "number", "min": 0, "max": 15, "default": 0 },
+          { "id": "outros_defesa", "label": "Outros (Defesa)", "type": "number", "min": -10, "max": 30, "default": 0 },
+          { "id": "defesa", "label": "Defesa Total", "type": "computed", "formula": "10 + destreza + armadura + escudo + outros_defesa" },
+          { "id": "deslocamento", "label": "Deslocamento (m)", "type": "number", "min": 0, "max": 60, "default": 9 },
+          { "id": "metade_nivel", "label": "Metade do Nível", "type": "computed", "formula": "floor(nivel / 2)" },
+          { "id": "bonus_treino", "label": "Bônus de Treino", "type": "computed", "formula": "if(nivel >= 15, 6, if(nivel >= 7, 4, 2))" },
+          { "id": "tibar", "label": "Tibar (T$)", "type": "number", "min": 0, "max": 999999, "default": 0 }
+        ]
+      },
+      {
+        "id": "pericias",
+        "type": "table",
+        "title": "Perícias",
+        "rows": "fixed",
+        "columns": [
+          { "id": "pericia", "label": "Perícia", "type": "label" },
+          { "id": "treinada", "label": "Treinada", "type": "boolean" },
+          { "id": "outros", "label": "Outros", "type": "number", "min": -20, "max": 30 },
+          { "id": "total", "label": "Total", "type": "computed", "formula": "metade_nivel + if(treinada, bonus_treino, 0) + outros" }
+        ],
+        "fixedRows": [
+          { "id": "acrobacia", "labels": { "pericia": "Acrobacia (DES)" } },
+          { "id": "atletismo", "labels": { "pericia": "Atletismo (FOR)" } },
+          { "id": "atuacao", "labels": { "pericia": "Atuação (CAR)" } },
+          { "id": "cavalgar", "labels": { "pericia": "Cavalgar (DES)" } },
+          { "id": "conhecimento", "labels": { "pericia": "Conhecimento (INT)" } },
+          { "id": "cura", "labels": { "pericia": "Cura (SAB)" } },
+          { "id": "diplomacia", "labels": { "pericia": "Diplomacia (CAR)" } },
+          { "id": "enganacao", "labels": { "pericia": "Enganação (CAR)" } },
+          { "id": "fortitude", "labels": { "pericia": "Fortitude (CON)" } },
+          { "id": "furtividade", "labels": { "pericia": "Furtividade (DES)" } },
+          { "id": "guerra", "labels": { "pericia": "Guerra (INT)" } },
+          { "id": "iniciativa", "labels": { "pericia": "Iniciativa (DES)" } },
+          { "id": "intimidacao", "labels": { "pericia": "Intimidação (CAR)" } },
+          { "id": "intuicao", "labels": { "pericia": "Intuição (SAB)" } },
+          { "id": "investigacao", "labels": { "pericia": "Investigação (INT)" } },
+          { "id": "ladinagem", "labels": { "pericia": "Ladinagem (DES)" } },
+          { "id": "luta", "labels": { "pericia": "Luta (FOR)" } },
+          { "id": "misticismo", "labels": { "pericia": "Misticismo (INT)" } },
+          { "id": "nobreza", "labels": { "pericia": "Nobreza (INT)" } },
+          { "id": "percepcao", "labels": { "pericia": "Percepção (SAB)" } },
+          { "id": "pontaria", "labels": { "pericia": "Pontaria (DES)" } },
+          { "id": "reflexos", "labels": { "pericia": "Reflexos (DES)" } },
+          { "id": "religiao", "labels": { "pericia": "Religião (SAB)" } },
+          { "id": "sobrevivencia", "labels": { "pericia": "Sobrevivência (SAB)" } },
+          { "id": "vontade", "labels": { "pericia": "Vontade (SAB)" } }
+        ],
+        "rowRoll": { "dice": "1d20 + {total}", "label": "Teste" }
+      },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques",
+        "rows": "free",
+        "columns": [
+          { "id": "arma", "label": "Arma / Golpe", "type": "text" },
+          { "id": "bonus_ataque", "label": "Ataque (+)", "type": "number", "min": -10, "max": 40 },
+          { "id": "dados_dano", "label": "Dados", "type": "number", "min": 1, "max": 12 },
+          { "id": "tipo_dado", "label": "Dado (d)", "type": "number", "min": 4, "max": 20 },
+          { "id": "bonus_dano", "label": "Dano (+)", "type": "number", "min": -5, "max": 30 },
+          { "id": "critico", "label": "Crítico", "type": "text" }
+        ],
+        "rowRolls": [
+          { "dice": "1d20 + {bonus_ataque}", "label": "Ataque" },
+          { "dice": "{dados_dano}d{tipo_dado} + {bonus_dano}", "label": "Dano" }
+        ]
+      },
+      { "id": "poderes", "type": "list", "title": "Habilidades e Poderes", "checkable": true },
+      { "id": "magias", "type": "list", "title": "Magias", "checkable": true },
+      { "id": "equipamento", "type": "list", "title": "Equipamento e Inventário", "checkable": true },
+      { "id": "historia", "type": "longtext", "title": "História e Aparência" },
+      { "id": "notas_mestre", "type": "longtext", "title": "Anotações do Mestre", "gmOnly": true }
+    ]
+  },
+  "table": {
+    "hitPoints": "pv",
+    "initiative": { "kind": "roll", "expression": "1d20 + {destreza}" },
+    "conditions": [
+      { "name": "Abalado", "abbreviation": "AB" },
+      { "name": "Agarrado", "abbreviation": "AG" },
+      { "name": "Atordoado", "abbreviation": "AT" },
+      { "name": "Caído", "abbreviation": "CA" },
+      { "name": "Cego", "abbreviation": "CE" },
+      { "name": "Desprevenido", "abbreviation": "DP" },
+      { "name": "Envenenado", "abbreviation": "EN" },
+      { "name": "Exausto", "abbreviation": "EX" },
+      { "name": "Inconsciente", "abbreviation": "IN" },
+      { "name": "Paralisado", "abbreviation": "PA" },
+      { "name": "Sangrando", "abbreviation": "SG" }
+    ]
+  },
+  "presets": [
+    { "name": "vazia", "label": "Ficha em branco", "data": {} },
+    {
+      "name": "guerreiro",
+      "label": "Guerreiro (Nível 1)",
+      "description": "Combatente de linha de frente com espada longa e escudo.",
+      "data": { "classe": "Guerreiro", "raca": "Humano", "nivel": 1, "forca": 3, "destreza": 1, "constituicao": 2, "inteligencia": 0, "sabedoria": 1, "carisma": 0, "armadura": 4, "escudo": 2 }
+    },
+    {
+      "name": "arcanista",
+      "label": "Arcanista (Nível 1)",
+      "description": "Conjurador de magias arcanas com foco em Inteligência.",
+      "data": { "classe": "Arcanista", "raca": "Elfo", "nivel": 1, "forca": -1, "destreza": 2, "constituicao": 1, "inteligencia": 4, "sabedoria": 1, "carisma": 1, "armadura": 0, "escudo": 0 }
+    },
+    {
+      "name": "ladino",
+      "label": "Ladino (Nível 1)",
+      "description": "Especialista em furtividade, perícias e ataques furtivos.",
+      "data": { "classe": "Ladino", "raca": "Goblin", "nivel": 1, "forca": 0, "destreza": 4, "constituicao": 1, "inteligencia": 2, "sabedoria": 0, "carisma": 1, "armadura": 2, "escudo": 0 }
+    }
+  ]
+}
