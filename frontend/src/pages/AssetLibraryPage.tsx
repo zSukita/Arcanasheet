@@ -193,23 +193,27 @@ export default function AssetLibraryPage() {
 
       <main id="main-content" className="max-w-7xl mx-auto px-6 py-8">
         {/* Toolbar */}
-        <div className="bg-parchment/50 border border-moss-green/20 rounded-xl p-4 mb-4">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-secondary" />
+        <div className="bg-surface/80 border border-ink-muted/25 rounded-xl p-4 mb-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Search — min 260px, icon inside field, takes full first row if space is tight */}
+            <div className="relative flex-1 basis-[260px] min-w-[260px]">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-secondary"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 aria-label="Buscar recursos"
                 placeholder="Buscar por nome ou tag..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink placeholder:text-ink-secondary"
+                className="w-full h-10 pl-9 pr-9 bg-paper border border-ink-muted/30 rounded-lg text-sm text-ink placeholder:text-ink-secondary focus:outline-hidden focus:ring-2 focus:ring-brand"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink transition-colors"
+                  className="h-8 w-8 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink transition-colors"
                   aria-label="Limpar busca"
                 >
                   <X className="w-4 h-4" />
@@ -217,71 +221,76 @@ export default function AssetLibraryPage() {
               )}
             </div>
 
-            {/* Folder Scope */}
-            <div className="flex gap-2 flex-wrap">
-              {folderButtons.map(({ key, label, icon }) => (
-                <Button
-                  key={key}
-                  onClick={() => setFolderScope(key)}
-                  variant={folderScope === key ? 'primary' : 'secondary'}
-                  className="flex items-center gap-2 rounded-lg!"
+            {/* Filter controls — wrap together onto the second row when space is tight */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Folder Scope */}
+              <div className="flex flex-wrap items-center gap-2">
+                {folderButtons.map(({ key, label, icon }) => (
+                  <Button
+                    key={key}
+                    onClick={() => setFolderScope(key)}
+                    variant={folderScope === key ? 'primary' : 'secondary'}
+                    className="h-10 px-3 py-0! flex items-center gap-2 rounded-lg! shrink-0 whitespace-nowrap text-sm"
+                  >
+                    {icon}
+                    <span className="max-sm:sr-only">{label}</span>
+                  </Button>
+                ))}
+              </div>
+
+              {/* Type Filter */}
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value as AssetType | 'all')}
+                className="h-10 px-3 bg-paper border border-ink-muted/30 rounded-lg text-sm text-ink focus:outline-hidden focus:ring-2 focus:ring-brand shrink-0"
+              >
+                <option value="all">Todos os Tipos</option>
+                <option value={AssetType.MAP}>Mapas</option>
+                <option value={AssetType.TOKEN}>Tokens</option>
+                <option value={AssetType.AUDIO}>Áudio</option>
+                <option value={AssetType.AVATAR}>Avatares</option>
+              </select>
+
+              {/* Sort */}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'name' | 'date' | 'size')}
+                className="h-10 px-3 bg-paper border border-ink-muted/30 rounded-lg text-sm text-ink focus:outline-hidden focus:ring-2 focus:ring-brand shrink-0"
+              >
+                <option value="date">Ordenar por Data</option>
+                <option value="name">Ordenar por Nome</option>
+                <option value="size">Ordenar por Tamanho</option>
+              </select>
+
+              {/* View Mode Toggle */}
+              <div role="group" aria-label="Modo de visualização" className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className={`h-10 w-10 shrink-0 flex items-center justify-center rounded-lg transition-colors ${
+                    viewMode === 'grid'
+                      ? 'bg-brand text-brand-text'
+                      : 'bg-paper text-ink-secondary hover:bg-surface border border-ink-muted/30'
+                  }`}
+                  aria-label="Visualização em grade"
+                  aria-pressed={viewMode === 'grid'}
                 >
-                  {icon}
-                  <span className="max-sm:sr-only">{label}</span>
-                </Button>
-              ))}
-            </div>
-
-            {/* Type Filter */}
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value as AssetType | 'all')}
-              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink"
-            >
-              <option value="all">Todos os Tipos</option>
-              <option value={AssetType.MAP}>Mapas</option>
-              <option value={AssetType.TOKEN}>Tokens</option>
-              <option value={AssetType.AUDIO}>Áudio</option>
-              <option value={AssetType.AVATAR}>Avatares</option>
-            </select>
-
-            {/* Sort */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'name' | 'date' | 'size')}
-              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink"
-            >
-              <option value="date">Ordenar por Data</option>
-              <option value="name">Ordenar por Nome</option>
-              <option value="size">Ordenar por Tamanho</option>
-            </select>
-
-            {/* View Mode Toggle */}
-            <div role="group" aria-label="Modo de visualização" className="flex gap-2">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-moss-green text-brand-text'
-                    : 'bg-paper-white text-stone-gray hover:bg-moss-green/10 border border-moss-green/20'
-                }`}
-                aria-label="Visualização em grade"
-                aria-pressed={viewMode === 'grid'}
-              >
-                <Grid3x3 className="w-5 h-5" aria-hidden="true" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-moss-green text-brand-text'
-                    : 'bg-paper-white text-stone-gray hover:bg-moss-green/10 border border-moss-green/20'
-                }`}
-                aria-label="Visualização em lista"
-                aria-pressed={viewMode === 'list'}
-              >
-                <List className="w-5 h-5" aria-hidden="true" />
-              </button>
+                  <Grid3x3 className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`h-10 w-10 shrink-0 flex items-center justify-center rounded-lg transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-brand text-brand-text'
+                      : 'bg-paper text-ink-secondary hover:bg-surface border border-ink-muted/30'
+                  }`}
+                  aria-label="Visualização em lista"
+                  aria-pressed={viewMode === 'list'}
+                >
+                  <List className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
