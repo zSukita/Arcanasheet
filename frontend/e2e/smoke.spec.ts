@@ -15,7 +15,7 @@ const onPhone = (page: Page) => page.evaluate((query) => window.matchMedia(query
 async function signIn(page: Page): Promise<void> {
   await page.goto('/auth/login');
   await page.getByLabel('E-mail').fill(ADMIN.email);
-  await page.getByLabel('Senha').fill(ADMIN.password);
+  await page.getByLabel('Senha', { exact: true }).fill(ADMIN.password);
   await page.getByRole('button', { name: 'Entrar na Mesa' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
