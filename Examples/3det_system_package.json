@@ -1,0 +1,100 @@
+{
+  "cozyVttPackage": 1,
+  "id": "3det",
+  "name": "3D&T",
+  "version": "1.0.0",
+  "authors": ["Arcanasheet (comunidade BR)"],
+  "licence": {
+    "name": "AGPL-3.0 (Ficha comunitária)",
+    "notice": "Modelo de ficha comunitária em português para 3D&T. Projeto independente feito por fãs, sem afiliação oficial com a Jambô Editora."
+  },
+  "description": "Ficha clássica em português para 3D&T: Força, Habilidade, Resistência, Armadura, Poder de Fogo, PV, PM, vantagens, desvantagens, perícias e magias.",
+  "tint": "red",
+  "dice": { "check": "d20-high", "advantage": false },
+  "sheet": {
+    "nameField": "nome",
+    "sections": [
+      {
+        "id": "identidade",
+        "type": "group",
+        "title": "Identidade",
+        "columns": 3,
+        "fields": [
+          { "id": "nome", "label": "Nome do Personagem", "type": "text" },
+          { "id": "arquetipo", "label": "Arquétipo / Kit", "type": "text" },
+          { "id": "conceito", "label": "Conceito", "type": "text" },
+          { "id": "pontos", "label": "Pontos", "type": "number", "min": 0, "max": 100, "default": 5 },
+          { "id": "xp", "label": "Experiência (PE)", "type": "number", "min": 0, "max": 9999, "default": 0 }
+        ]
+      },
+      {
+        "id": "caracteristicas",
+        "type": "group",
+        "title": "Características",
+        "columns": 3,
+        "fields": [
+          { "id": "forca", "label": "F (Força)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {forca}", "label": "Força" } },
+          { "id": "habilidade", "label": "H (Habilidade)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {habilidade}", "label": "Habilidade" } },
+          { "id": "resistencia", "label": "R (Resistência)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {resistencia}", "label": "Resistência" } },
+          { "id": "armadura", "label": "A (Armadura)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {armadura}", "label": "Armadura" } },
+          { "id": "poder_de_fogo", "label": "PdF (Poder de Fogo)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {poder_de_fogo}", "label": "Poder de Fogo" } }
+        ]
+      },
+      { "id": "pv", "type": "resource", "title": "Pontos de Vida (PV)", "max": 5, "temporary": true },
+      { "id": "pm", "type": "resource", "title": "Pontos de Magia (PM)", "max": 5, "temporary": true },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques e Golpes",
+        "rows": "free",
+        "columns": [
+          { "id": "golpe", "label": "Ataque / Golpe", "type": "text" },
+          { "id": "fa_bonus", "label": "Bônus FA", "type": "number", "min": -5, "max": 30 },
+          { "id": "tipo", "label": "Tipo / Alcance", "type": "text" }
+        ],
+        "rowRoll": { "dice": "1d6 + {fa_bonus}", "label": "Força de Ataque" }
+      },
+      { "id": "vantagens", "type": "list", "title": "Vantagens", "checkable": true },
+      { "id": "desvantagens", "type": "list", "title": "Desvantagens", "checkable": true },
+      { "id": "pericias", "type": "list", "title": "Perícias", "checkable": true },
+      { "id": "magias", "type": "list", "title": "Magias e Técnicas", "checkable": true },
+      { "id": "equipamento", "type": "list", "title": "Equipamento", "checkable": true },
+      { "id": "historia", "type": "longtext", "title": "História e Aparência" },
+      { "id": "notas_mestre", "type": "longtext", "title": "Anotações do Mestre", "gmOnly": true }
+    ]
+  },
+  "table": {
+    "hitPoints": "pv",
+    "initiative": { "kind": "roll", "expression": "1d6 + {habilidade}" },
+    "conditions": [
+      { "name": "Atordoado", "abbreviation": "AT" },
+      { "name": "Caído", "abbreviation": "CA" },
+      { "name": "Cego", "abbreviation": "CE" },
+      { "name": "Envenenado", "abbreviation": "EN" },
+      { "name": "Inconsciente", "abbreviation": "IN" },
+      { "name": "Paralisado", "abbreviation": "PA" },
+      { "name": "Surpreso", "abbreviation": "SU" }
+    ]
+  },
+  "presets": [
+    { "name": "vazia", "label": "Ficha em branco", "data": {} },
+    {
+      "name": "guerreiro",
+      "label": "Guerreiro (5 pts)",
+      "description": "Lutador focado em Força, Armadura e combate corpo a corpo.",
+      "data": { "arquetipo": "Guerreiro", "pontos": 5, "forca": 2, "habilidade": 1, "resistencia": 1, "armadura": 1, "poder_de_fogo": 0 }
+    },
+    {
+      "name": "mago",
+      "label": "Mago (5 pts)",
+      "description": "Conjurador versátil com foco em Habilidade, Resistência e magias elementais.",
+      "data": { "arquetipo": "Mago", "pontos": 5, "forca": 0, "habilidade": 2, "resistencia": 2, "armadura": 0, "poder_de_fogo": 1 }
+    },
+    {
+      "name": "aventureiro",
+      "label": "Aventureiro (5 pts)",
+      "description": "Herói equilibrado pronto para qualquer desafio em 3D&T.",
+      "data": { "arquetipo": "Aventureiro", "pontos": 5, "forca": 1, "habilidade": 1, "resistencia": 1, "armadura": 1, "poder_de_fogo": 1 }
+    }
+  ]
+}

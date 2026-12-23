@@ -1,0 +1,165 @@
+{
+  "cozyVttPackage": 1,
+  "id": "ordem-paranormal",
+  "name": "Ordem Paranormal",
+  "version": "1.0.0",
+  "authors": ["Arcanasheet (comunidade BR)"],
+  "licence": {
+    "name": "AGPL-3.0 (Ficha comunitária)",
+    "notice": "Modelo de ficha comunitária em português para Ordem Paranormal RPG. Projeto independente feito por fãs, sem afiliação oficial com a Jambô Editora."
+  },
+  "description": "Ficha de agente em português para Ordem Paranormal RPG: atributos (AGI, FOR, INT, PRE, VIG), PV, PE, Sanidade, Defesa, perícias com treino, ataques, rituais, poderes e inventário.",
+  "tint": "purple",
+  "dice": { "check": "d20-high", "advantage": true },
+  "sheet": {
+    "nameField": "nome",
+    "sections": [
+      {
+        "id": "identidade",
+        "type": "group",
+        "title": "Identidade do Agente",
+        "columns": 3,
+        "fields": [
+          { "id": "nome", "label": "Nome do Personagem", "type": "text" },
+          { "id": "origem", "label": "Origem", "type": "text" },
+          { "id": "classe", "label": "Classe", "type": "text" },
+          { "id": "trilha", "label": "Trilha", "type": "text" },
+          { "id": "patente", "label": "Patente", "type": "text" },
+          { "id": "nex", "label": "NEX (%)", "type": "number", "min": 0, "max": 99, "default": 5 }
+        ]
+      },
+      {
+        "id": "atributos",
+        "type": "group",
+        "title": "Atributos",
+        "columns": 3,
+        "fields": [
+          { "id": "agi", "label": "AGI (Agilidade)", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {agi}", "label": "Agilidade" } },
+          { "id": "for", "label": "FOR (Força)", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {for}", "label": "Força" } },
+          { "id": "int", "label": "INT (Intelecto)", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {int}", "label": "Intelecto" } },
+          { "id": "pre", "label": "PRE (Presença)", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {pre}", "label": "Presença" } },
+          { "id": "vig", "label": "VIG (Vigor)", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {vig}", "label": "Vigor" } }
+        ]
+      },
+      { "id": "pv", "type": "resource", "title": "Pontos de Vida (PV)", "max": 20, "temporary": true },
+      { "id": "pe", "type": "resource", "title": "Pontos de Esforço (PE)", "max": 5, "temporary": true },
+      { "id": "san", "type": "resource", "title": "Sanidade (SAN)", "max": 20, "temporary": false },
+      {
+        "id": "combate",
+        "type": "group",
+        "title": "Combate e Defesa",
+        "columns": 4,
+        "fields": [
+          { "id": "defesa", "label": "Defesa", "type": "number", "min": 0, "max": 60, "default": 10 },
+          { "id": "bloqueio", "label": "Bloqueio", "type": "number", "min": 0, "max": 40, "default": 0 },
+          { "id": "esquiva", "label": "Esquiva", "type": "number", "min": 0, "max": 60, "default": 10 },
+          { "id": "deslocamento", "label": "Deslocamento (m)", "type": "number", "min": 0, "max": 60, "default": 9 }
+        ]
+      },
+      {
+        "id": "pericias",
+        "type": "table",
+        "title": "Perícias",
+        "rows": "fixed",
+        "columns": [
+          { "id": "pericia", "label": "Perícia", "type": "label" },
+          { "id": "treino", "label": "Treino (+)", "type": "number", "min": 0, "max": 15 },
+          { "id": "outros", "label": "Outros", "type": "number", "min": -20, "max": 30 },
+          { "id": "total", "label": "Total", "type": "computed", "formula": "treino + outros" }
+        ],
+        "fixedRows": [
+          { "id": "acrobacia", "labels": { "pericia": "Acrobacia (AGI)" } },
+          { "id": "adestramento", "labels": { "pericia": "Adestramento (PRE)" } },
+          { "id": "artes", "labels": { "pericia": "Artes (PRE)" } },
+          { "id": "atletismo", "labels": { "pericia": "Atletismo (FOR)" } },
+          { "id": "atualidades", "labels": { "pericia": "Atualidades (INT)" } },
+          { "id": "ciencias", "labels": { "pericia": "Ciências (INT)" } },
+          { "id": "crime", "labels": { "pericia": "Crime (AGI)" } },
+          { "id": "diplomacia", "labels": { "pericia": "Diplomacia (PRE)" } },
+          { "id": "enganacao", "labels": { "pericia": "Enganação (PRE)" } },
+          { "id": "fortitude", "labels": { "pericia": "Fortitude (VIG)" } },
+          { "id": "furtividade", "labels": { "pericia": "Furtividade (AGI)" } },
+          { "id": "iniciativa", "labels": { "pericia": "Iniciativa (AGI)" } },
+          { "id": "intimidacao", "labels": { "pericia": "Intimidação (PRE)" } },
+          { "id": "intuicao", "labels": { "pericia": "Intuição (PRE)" } },
+          { "id": "investigacao", "labels": { "pericia": "Investigação (INT)" } },
+          { "id": "luta", "labels": { "pericia": "Luta (FOR)" } },
+          { "id": "medicina", "labels": { "pericia": "Medicina (INT)" } },
+          { "id": "ocultismo", "labels": { "pericia": "Ocultismo (INT)" } },
+          { "id": "percepcao", "labels": { "pericia": "Percepção (PRE)" } },
+          { "id": "pilotagem", "labels": { "pericia": "Pilotagem (AGI)" } },
+          { "id": "pontaria", "labels": { "pericia": "Pontaria (AGI)" } },
+          { "id": "profissao", "labels": { "pericia": "Profissão (INT)" } },
+          { "id": "reflexos", "labels": { "pericia": "Reflexos (AGI)" } },
+          { "id": "religiao", "labels": { "pericia": "Religião (PRE)" } },
+          { "id": "sobrevivencia", "labels": { "pericia": "Sobrevivência (INT)" } },
+          { "id": "tatica", "labels": { "pericia": "Tática (INT)" } },
+          { "id": "tecnologia", "labels": { "pericia": "Tecnologia (INT)" } },
+          { "id": "vontade", "labels": { "pericia": "Vontade (PRE)" } }
+        ],
+        "rowRoll": { "dice": "1d20 + {total}", "label": "Teste" }
+      },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques",
+        "rows": "free",
+        "columns": [
+          { "id": "arma", "label": "Arma / Golpe", "type": "text" },
+          { "id": "bonus_ataque", "label": "Ataque (+)", "type": "number", "min": -10, "max": 40 },
+          { "id": "dados_dano", "label": "Dados", "type": "number", "min": 1, "max": 12 },
+          { "id": "tipo_dado", "label": "Dado (d)", "type": "number", "min": 4, "max": 20 },
+          { "id": "bonus_dano", "label": "Dano (+)", "type": "number", "min": -5, "max": 30 },
+          { "id": "critico", "label": "Crítico", "type": "text" }
+        ],
+        "rowRolls": [
+          { "dice": "1d20 + {bonus_ataque}", "label": "Ataque" },
+          { "dice": "{dados_dano}d{tipo_dado} + {bonus_dano}", "label": "Dano" }
+        ]
+      },
+      { "id": "rituais", "type": "list", "title": "Rituais", "checkable": true },
+      { "id": "habilidades", "type": "list", "title": "Habilidades e Poderes", "checkable": true },
+      { "id": "inventario", "type": "list", "title": "Inventário e Equipamento", "checkable": true },
+      { "id": "historia", "type": "longtext", "title": "História e Aparência" },
+      { "id": "notas_mestre", "type": "longtext", "title": "Anotações do Mestre", "gmOnly": true }
+    ]
+  },
+  "table": {
+    "hitPoints": "pv",
+    "initiative": { "kind": "roll", "expression": "1d20 + {agi}" },
+    "conditions": [
+      { "name": "Abalado", "abbreviation": "AB" },
+      { "name": "Apavorado", "abbreviation": "AP" },
+      { "name": "Atordoado", "abbreviation": "AT" },
+      { "name": "Caído", "abbreviation": "CA" },
+      { "name": "Enlouquecendo", "abbreviation": "EL" },
+      { "name": "Exausto", "abbreviation": "EX" },
+      { "name": "Inconsciente", "abbreviation": "IN" },
+      { "name": "Machucado", "abbreviation": "MC" },
+      { "name": "Morrendo", "abbreviation": "MO" },
+      { "name": "Perturbado", "abbreviation": "PB" },
+      { "name": "Sangrando", "abbreviation": "SG" }
+    ]
+  },
+  "presets": [
+    { "name": "vazia", "label": "Ficha em branco", "data": {} },
+    {
+      "name": "combatente",
+      "label": "Combatente (NEX 5%)",
+      "description": "Agente focado em combate direto, resistência física e proteção do grupo.",
+      "data": { "classe": "Combatente", "origem": "Policial", "patente": "Recruta", "nex": 5, "agi": 2, "for": 3, "int": 1, "pre": 1, "vig": 2, "defesa": 12, "esquiva": 17 }
+    },
+    {
+      "name": "especialista",
+      "label": "Especialista (NEX 5%)",
+      "description": "Investigador versátil com foco em perícias, pistas e suporte tático.",
+      "data": { "classe": "Especialista", "origem": "Investigador", "patente": "Recruta", "nex": 5, "agi": 2, "for": 1, "int": 3, "pre": 2, "vig": 1, "defesa": 12, "esquiva": 17 }
+    },
+    {
+      "name": "ocultista",
+      "label": "Ocultista (NEX 5%)",
+      "description": "Estudioso do Outro Lado focado em rituais, ocultismo e altos pontos de esforço.",
+      "data": { "classe": "Ocultista", "origem": "Acadêmico", "patente": "Recruta", "nex": 5, "agi": 1, "for": 0, "int": 3, "pre": 3, "vig": 1, "defesa": 11, "esquiva": 11 }
+    }
+  ]
+}
