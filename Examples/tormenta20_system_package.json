@@ -2,7 +2,7 @@
   "cozyVttPackage": 1,
   "id": "tormenta20",
   "name": "Tormenta20",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": ["Arcanasheet (comunidade BR)"],
   "licence": {
     "name": "AGPL-3.0 (Ficha comunitária)",
@@ -174,5 +174,53 @@
       "description": "Especialista em furtividade, perícias e ataques furtivos.",
       "data": { "classe": "Ladino", "raca": "Goblin", "nivel": 1, "forca": 0, "destreza": 4, "constituicao": 1, "inteligencia": 2, "sabedoria": 0, "carisma": 1, "armadura": 2, "escudo": 0 }
     }
-  ]
+  ],
+  "creatures": {
+    "sections": [
+      {
+        "id": "atributos",
+        "type": "group",
+        "title": "Atributos e Defesas",
+        "columns": 3,
+        "fields": [
+          { "id": "nd", "label": "ND", "type": "text" },
+          { "id": "defesa", "label": "Defesa", "type": "number", "min": 0, "max": 60, "default": 12 },
+          { "id": "deslocamento", "label": "Deslocamento (m)", "type": "number", "min": 0, "max": 60, "default": 9 },
+          { "id": "forca", "label": "FOR", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {forca}", "label": "Força" } },
+          { "id": "destreza", "label": "DES", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {destreza}", "label": "Destreza" } },
+          { "id": "constituicao", "label": "CON", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {constituicao}", "label": "Constituição" } },
+          { "id": "inteligencia", "label": "INT", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {inteligencia}", "label": "Inteligência" } },
+          { "id": "sabedoria", "label": "SAB", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {sabedoria}", "label": "Sabedoria" } },
+          { "id": "carisma", "label": "CAR", "type": "number", "min": -5, "max": 20, "default": 0, "roll": { "dice": "1d20 + {carisma}", "label": "Carisma" } },
+          { "id": "fortitude", "label": "Fortitude (+)", "type": "number", "min": -10, "max": 40, "default": 0, "roll": { "dice": "1d20 + {fortitude}", "label": "Fortitude" } },
+          { "id": "reflexos", "label": "Reflexos (+)", "type": "number", "min": -10, "max": 40, "default": 0, "roll": { "dice": "1d20 + {reflexos}", "label": "Reflexos" } },
+          { "id": "vontade", "label": "Vontade (+)", "type": "number", "min": -10, "max": 40, "default": 0, "roll": { "dice": "1d20 + {vontade}", "label": "Vontade" } }
+        ]
+      },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques",
+        "rows": "free",
+        "columns": [
+          { "id": "arma", "label": "Arma / Golpe", "type": "text" },
+          { "id": "bonus_ataque", "label": "Ataque (+)", "type": "number", "min": -10, "max": 40 },
+          { "id": "dados_dano", "label": "Dados", "type": "number", "min": 1, "max": 12 },
+          { "id": "tipo_dado", "label": "Dado (d)", "type": "number", "min": 4, "max": 20 },
+          { "id": "bonus_dano", "label": "Dano (+)", "type": "number", "min": -5, "max": 30 }
+        ],
+        "rowRolls": [
+          { "dice": "1d20 + {bonus_ataque}", "label": "Ataque" },
+          { "dice": "{dados_dano}d{tipo_dado} + {bonus_dano}", "label": "Dano" }
+        ]
+      }
+    ],
+    "hitPoints": { "label": "PV" },
+    "initiative": { "kind": "roll", "expression": "1d20 + {destreza}" },
+    "texts": [
+      { "list": "traits", "title": "Habilidades" },
+      { "list": "actions", "title": "Ações e Ataques" },
+      { "list": "reactions", "title": "Reações" }
+    ]
+  }
 }

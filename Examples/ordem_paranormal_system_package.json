@@ -2,7 +2,7 @@
   "cozyVttPackage": 1,
   "id": "ordem-paranormal",
   "name": "Ordem Paranormal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": ["Arcanasheet (comunidade BR)"],
   "licence": {
     "name": "AGPL-3.0 (Ficha comunitária)",
@@ -161,5 +161,53 @@
       "description": "Estudioso do Outro Lado focado em rituais, ocultismo e altos pontos de esforço.",
       "data": { "classe": "Ocultista", "origem": "Acadêmico", "patente": "Recruta", "nex": 5, "agi": 1, "for": 0, "int": 3, "pre": 3, "vig": 1, "defesa": 11, "esquiva": 11 }
     }
-  ]
+  ],
+  "creatures": {
+    "sections": [
+      {
+        "id": "atributos",
+        "type": "group",
+        "title": "Atributos e Defesas",
+        "columns": 3,
+        "fields": [
+          { "id": "vd", "label": "VD", "type": "number", "min": 0, "max": 400, "default": 20 },
+          { "id": "defesa", "label": "Defesa", "type": "number", "min": 0, "max": 60, "default": 12 },
+          { "id": "deslocamento", "label": "Deslocamento (m)", "type": "number", "min": 0, "max": 60, "default": 9 },
+          { "id": "agi", "label": "AGI", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {agi}", "label": "Agilidade" } },
+          { "id": "for", "label": "FOR", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {for}", "label": "Força" } },
+          { "id": "int", "label": "INT", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {int}", "label": "Intelecto" } },
+          { "id": "pre", "label": "PRE", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {pre}", "label": "Presença" } },
+          { "id": "vig", "label": "VIG", "type": "number", "min": 0, "max": 10, "default": 1, "roll": { "dice": "1d20 + {vig}", "label": "Vigor" } },
+          { "id": "dt_presenca", "label": "DT Presença", "type": "number", "min": 0, "max": 40, "default": 12 },
+          { "id": "fortitude", "label": "Fortitude (+)", "type": "number", "min": -5, "max": 40, "default": 0, "roll": { "dice": "1d20 + {fortitude}", "label": "Fortitude" } },
+          { "id": "reflexos", "label": "Reflexos (+)", "type": "number", "min": -5, "max": 40, "default": 0, "roll": { "dice": "1d20 + {reflexos}", "label": "Reflexos" } },
+          { "id": "vontade", "label": "Vontade (+)", "type": "number", "min": -5, "max": 40, "default": 0, "roll": { "dice": "1d20 + {vontade}", "label": "Vontade" } }
+        ]
+      },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques",
+        "rows": "free",
+        "columns": [
+          { "id": "arma", "label": "Arma / Golpe", "type": "text" },
+          { "id": "bonus_ataque", "label": "Ataque (+)", "type": "number", "min": -10, "max": 40 },
+          { "id": "dados_dano", "label": "Dados", "type": "number", "min": 1, "max": 12 },
+          { "id": "tipo_dado", "label": "Dado (d)", "type": "number", "min": 4, "max": 20 },
+          { "id": "bonus_dano", "label": "Dano (+)", "type": "number", "min": -5, "max": 30 }
+        ],
+        "rowRolls": [
+          { "dice": "1d20 + {bonus_ataque}", "label": "Ataque" },
+          { "dice": "{dados_dano}d{tipo_dado} + {bonus_dano}", "label": "Dano" }
+        ]
+      }
+    ],
+    "hitPoints": { "label": "PV" },
+    "initiative": { "kind": "roll", "expression": "1d20 + {agi}" },
+    "texts": [
+      { "list": "traits", "title": "Presença Perturbadora e Habilidades" },
+      { "list": "actions", "title": "Ações e Ataques" },
+      { "list": "reactions", "title": "Reações" }
+    ]
+  }
 }

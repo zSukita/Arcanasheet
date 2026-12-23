@@ -2,7 +2,7 @@
   "cozyVttPackage": 1,
   "id": "3det",
   "name": "3D&T",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": ["Arcanasheet (comunidade BR)"],
   "licence": {
     "name": "AGPL-3.0 (Ficha comunitária)",
@@ -96,5 +96,42 @@
       "description": "Herói equilibrado pronto para qualquer desafio em 3D&T.",
       "data": { "arquetipo": "Aventureiro", "pontos": 5, "forca": 1, "habilidade": 1, "resistencia": 1, "armadura": 1, "poder_de_fogo": 1 }
     }
-  ]
+  ],
+  "creatures": {
+    "sections": [
+      {
+        "id": "caracteristicas",
+        "type": "group",
+        "title": "Características",
+        "columns": 3,
+        "fields": [
+          { "id": "pontos", "label": "Pontos", "type": "number", "min": 0, "max": 100, "default": 5 },
+          { "id": "pm", "label": "PM", "type": "number", "min": 0, "max": 100, "default": 5 },
+          { "id": "forca", "label": "F (Força)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {forca}", "label": "Força" } },
+          { "id": "habilidade", "label": "H (Habilidade)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {habilidade}", "label": "Habilidade" } },
+          { "id": "resistencia", "label": "R (Resistência)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {resistencia}", "label": "Resistência" } },
+          { "id": "armadura", "label": "A (Armadura)", "type": "number", "min": 0, "max": 20, "default": 1, "roll": { "dice": "1d6 + {armadura}", "label": "Armadura" } },
+          { "id": "poder_de_fogo", "label": "PdF (Poder de Fogo)", "type": "number", "min": 0, "max": 20, "default": 0, "roll": { "dice": "1d6 + {poder_de_fogo}", "label": "Poder de Fogo" } }
+        ]
+      },
+      {
+        "id": "ataques",
+        "type": "table",
+        "title": "Ataques e Golpes",
+        "rows": "free",
+        "columns": [
+          { "id": "golpe", "label": "Ataque / Golpe", "type": "text" },
+          { "id": "fa_bonus", "label": "Bônus FA", "type": "number", "min": -5, "max": 30 },
+          { "id": "tipo", "label": "Tipo / Alcance", "type": "text" }
+        ],
+        "rowRoll": { "dice": "1d6 + {fa_bonus}", "label": "Força de Ataque" }
+      }
+    ],
+    "hitPoints": { "label": "PV" },
+    "initiative": { "kind": "roll", "expression": "1d6 + {habilidade}" },
+    "texts": [
+      { "list": "traits", "title": "Vantagens e Desvantagens" },
+      { "list": "actions", "title": "Ataques e Técnicas" }
+    ]
+  }
 }
