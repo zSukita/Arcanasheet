@@ -55,8 +55,8 @@ const SCENES: PreviewScene[] = [
         name: 'Aldric',
         role: 'Guerreiro',
         src: '/preview/tok-guerreiro.jpg',
-        x: '33%',
-        y: '61%',
+        x: '32%',
+        y: '55%',
         hpPct: 100,
         ring: 'border-[#4ade80] shadow-[0_0_16px_rgba(74,222,128,0.45)]',
         hpBar: 'bg-[#4ade80]',
@@ -177,12 +177,12 @@ export default function TabletopPreviewSection() {
     <section
       id="preview-mesa"
       aria-labelledby="preview-mesa-title"
-      className="mt-14 sm:mt-16 w-full max-w-[88rem] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-8"
+      className="mt-14 sm:mt-16 w-full scroll-mt-8"
     >
-      {/* Section Heading aligned with main content width */}
-      <div className="max-w-6xl mx-auto mb-5">
-        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#e8c67a]">
-          <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+      {/* Section Heading aligned with the single 1200px container */}
+      <div className="mb-5">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#e8c67a]">
+          <Flame className="w-4 h-4" aria-hidden="true" />
           <span>Por dentro da mesa</span>
         </span>
         <h2
@@ -194,11 +194,11 @@ export default function TabletopPreviewSection() {
         </h2>
       </div>
 
-      {/* Horizontal Tabs right above the wider tabletop preview */}
+      {/* Horizontal Tabs right above the tabletop preview */}
       <div
         role="tablist"
         aria-label="Escolher cena de exemplo"
-        className="flex flex-wrap sm:flex-nowrap items-center gap-1 sm:gap-2 border-b border-[#d4a853]/25 mb-0"
+        className="flex flex-nowrap items-center gap-0.5 sm:gap-2 border-b border-[#d4a853]/25 mb-0"
       >
         {SCENES.map((s) => {
           const isActive = s.id === scene.id;
@@ -209,7 +209,7 @@ export default function TabletopPreviewSection() {
               type="button"
               aria-selected={isActive}
               onClick={() => setActiveId(s.id)}
-              className={`relative whitespace-nowrap px-3 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3be71] ${
+              className={`relative min-w-0 truncate whitespace-nowrap px-2.5 sm:px-5 py-2.5 sm:py-3 text-[13px] sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3be71] ${
                 isActive
                   ? 'text-[#faf3e4] border-b-2 border-[#e3be71] bg-[#14221d]/70 rounded-t-lg'
                   : 'text-[#c8d5ce] border-b-2 border-transparent hover:text-[#faf3e4] hover:bg-[#121e1a]/50 rounded-t-lg'
@@ -222,10 +222,10 @@ export default function TabletopPreviewSection() {
         })}
       </div>
 
-      {/* Simulated Tabletop Frame (wider than surrounding sections) */}
+      {/* Simulated Tabletop Frame */}
       <div className="rounded-b-2xl rounded-tr-2xl overflow-hidden border border-t-0 border-[#d4a853]/30 bg-[#0d1613] shadow-[0_24px_70px_rgba(0,0,0,0.62)]">
         {/* Tabletop Top Bar */}
-        <div className="px-4 sm:px-5 py-3 bg-[#121e1a] border-b border-[#d4a853]/20 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
+        <div className="px-4 sm:px-5 py-3 bg-[#121e1a] border-b border-[#d4a853]/20 flex flex-wrap items-center justify-between gap-2 text-[13px]">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="flex items-center gap-2 text-[#faf3e4] font-semibold truncate">
               <span className="w-2 h-2 rounded-full bg-[#e3be71] shrink-0" aria-hidden="true" />
@@ -305,7 +305,7 @@ export default function TabletopPreviewSection() {
                     style={{ width: `${tok.hpPct}%` }}
                   />
                 </div>
-                <span className="mt-0.5 px-1.5 sm:px-2 py-px rounded text-[9px] sm:text-[11px] font-semibold tracking-wide text-[#faf3e4] bg-[#0b1311]/90 border border-[#d4a853]/30 whitespace-nowrap">
+                <span className="mt-0.5 px-1.5 sm:px-2 py-px rounded text-[13px] font-semibold tracking-wide text-[#faf3e4] bg-[#0b1311]/90 border border-[#d4a853]/30 whitespace-nowrap leading-tight">
                   {tok.name}
                 </span>
               </div>
@@ -331,37 +331,37 @@ export default function TabletopPreviewSection() {
                     >
                       Aldric, o Guerreiro
                     </h3>
-                    <p className="text-xs text-[#d6e2db]">Humano · Nível 2</p>
+                    <p className="text-[13px] text-[#d6e2db]">Humano · Nível 2</p>
                   </div>
                 </div>
 
                 {/* Stats Row */}
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
-                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
-                      <Shield className="w-3 h-3 text-[#e3be71]" aria-hidden="true" />
+                    <div className="flex items-center justify-center gap-1 text-[13px] font-medium uppercase tracking-wider text-[#d4e0d9]">
+                      <Shield className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
                       CA
                     </div>
-                    <div className="text-sm font-bold text-[#faf3e4]">18</div>
+                    <div className="text-base font-bold text-[#faf3e4]">18</div>
                   </div>
                   <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
-                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
-                      <Heart className="w-3 h-3 text-[#4ade80]" aria-hidden="true" />
+                    <div className="flex items-center justify-center gap-1 text-[13px] font-medium uppercase tracking-wider text-[#d4e0d9]">
+                      <Heart className="w-3.5 h-3.5 text-[#4ade80]" aria-hidden="true" />
                       PV
                     </div>
-                    <div className="text-sm font-bold text-[#faf3e4]">22/22</div>
+                    <div className="text-base font-bold text-[#faf3e4]">22/22</div>
                   </div>
                   <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
-                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
-                      <Zap className="w-3 h-3 text-[#60a5fa]" aria-hidden="true" />
+                    <div className="flex items-center justify-center gap-1 text-[13px] font-medium uppercase tracking-wider text-[#d4e0d9]">
+                      <Zap className="w-3.5 h-3.5 text-[#60a5fa]" aria-hidden="true" />
                       INI
                     </div>
-                    <div className="text-sm font-bold text-[#faf3e4]">+1</div>
+                    <div className="text-base font-bold text-[#faf3e4]">+1</div>
                   </div>
                 </div>
 
                 {/* Action Button Preview */}
-                <div className="mt-2.5 flex items-center justify-between px-3 py-2 rounded-lg bg-[#1b2d27] border border-[#d4a853]/28 text-xs sm:text-[13px]">
+                <div className="mt-2.5 flex items-center justify-between px-3 py-2 rounded-lg bg-[#1b2d27] border border-[#d4a853]/28 text-[13px]">
                   <span className="flex items-center gap-1.5 font-medium text-[#faf3e4]">
                     <Swords className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
                     Espada Longa
@@ -372,7 +372,7 @@ export default function TabletopPreviewSection() {
 
               {/* Dice / Activity Log */}
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#f0dca8] mb-2">
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-[#f0dca8] mb-2">
                   <Dices className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
                   <span>Registro da Sessão</span>
                 </div>
@@ -380,7 +380,7 @@ export default function TabletopPreviewSection() {
                   {scene.logs.map((entry, idx) => (
                     <li
                       key={`${scene.id}-${idx}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#14201c] border border-[#d4a853]/18 text-xs sm:text-[13px]"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#14201c] border border-[#d4a853]/18 text-[13px]"
                     >
                       <span className="text-[#dce6e0] truncate">
                         <strong className="text-[#faf3e4] font-semibold">{entry.who}:</strong>{' '}
@@ -406,7 +406,7 @@ export default function TabletopPreviewSection() {
             </div>
 
             {/* Active Soundtrack Bar */}
-            <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#15231f] border border-[#d4a853]/28 text-xs sm:text-[13px]">
+            <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#15231f] border border-[#d4a853]/28 text-[13px]">
               <div className="flex items-center gap-2 min-w-0">
                 <Music2 className="w-4 h-4 text-[#e3be71] shrink-0" aria-hidden="true" />
                 <span className="text-[#dce6e0] truncate">

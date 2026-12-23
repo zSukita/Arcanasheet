@@ -292,7 +292,7 @@ export function WelcomePage() {
       }}
     >
       {/* Top minimal bar */}
-      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-4 pb-2 flex items-center justify-between">
+      <header className="w-full max-w-[1200px] mx-auto px-6 pt-4 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <MascotImage className="w-9 h-9" />
           <span
@@ -305,25 +305,25 @@ export function WelcomePage() {
         <button
           type="button"
           onClick={() => navigate('/auth/login')}
-          className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium text-[#f0dca8] border border-[#d4a853]/35 bg-[#14201c]/85 hover:bg-[#1c2d27] hover:border-[#d4a853]/65 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+          className="min-h-[44px] px-4 py-2 rounded-lg text-[15px] font-medium text-[#f0dca8] border border-[#d4a853]/35 bg-[#14201c]/85 hover:bg-[#1c2d27] hover:border-[#d4a853]/65 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
         >
           Entrar
         </button>
       </header>
 
-      {/* Main content */}
-      <main id="main-content" className="w-full pt-3 pb-10 sm:pt-5 sm:pb-14">
-        {/* Hero (wider title column so headline fits cleanly in 2 lines on desktop) */}
-        <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      {/* Main content — single 1200px container */}
+      <main id="main-content" className="w-full max-w-[1200px] mx-auto px-6 pt-3 pb-10 sm:pt-5 sm:pb-14">
+        {/* Hero — balanced 55/45 split with equal height */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] gap-8 items-stretch">
           {/* Left column — Brand & CTA */}
-          <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-medium tracking-wide text-[#f0dca8] bg-[#16241f]/90 border border-[#d4a853]/35 mb-4">
-              <Dices className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
+          <div className="flex flex-col justify-center items-center lg:items-start text-center lg:text-left">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[13px] font-medium tracking-wide text-[#f0dca8] bg-[#16241f]/90 border border-[#d4a853]/35 mb-4">
+              <Dices className="w-4 h-4 text-[#e3be71]" aria-hidden="true" />
               <span>Mesa Virtual de RPG · 3D &amp; Tempo Real</span>
             </span>
 
             <h1
-              className="text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-[3.1rem] font-bold leading-[1.12] tracking-tight text-[#faf3e4]"
+              className="text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-[3.05rem] font-bold leading-[1.12] tracking-tight text-[#faf3e4]"
               style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
             >
               Sua mesa de RPG,
@@ -338,7 +338,7 @@ export function WelcomePage() {
 
             {/* Supported game systems */}
             <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
-              <span className="text-xs sm:text-[13px] font-semibold tracking-wide text-[#d6e2db] mr-1">
+              <span className="text-[13px] font-semibold tracking-wide text-[#d6e2db] mr-1">
                 Sistemas:
               </span>
               <ul
@@ -348,7 +348,7 @@ export function WelcomePage() {
                 {SYSTEMS.map((sys) => (
                   <li
                     key={sys}
-                    className="px-2.5 py-0.5 rounded-full text-xs sm:text-[13px] font-medium tracking-wide text-[#f0dca8] bg-[#16241f]/90 border border-[#d4a853]/30 whitespace-nowrap"
+                    className="px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-wide text-[#f0dca8] bg-[#16241f]/90 border border-[#d4a853]/30 whitespace-nowrap"
                   >
                     {sys}
                   </li>
@@ -375,9 +375,9 @@ export function WelcomePage() {
             </div>
           </div>
 
-          {/* Right column — Interactive 3D D20 Viewport */}
-          <div className="lg:col-span-5 w-full">
-            <div className="relative w-full h-[320px] sm:h-[360px] lg:h-[400px] rounded-2xl border border-[#d4a853]/25 bg-[#0f1a17]/55 backdrop-blur-xs overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.48)]">
+          {/* Right column — Interactive 3D D20 card matching text block height */}
+          <div className="w-full flex">
+            <div className="relative w-full h-[340px] lg:h-full lg:min-h-[360px] rounded-2xl border border-[#d4a853]/25 bg-[#0e1916] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.48)]">
               {/* Top golden hairline accent */}
               <div
                 aria-hidden="true"
@@ -403,15 +403,15 @@ export function WelcomePage() {
               </Suspense>
 
               {/* Bottom overlay bar with live result & roll button */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-3.5 flex items-center justify-between gap-2.5 bg-linear-to-t from-[#0c1412]/90 via-[#0c1412]/50 to-transparent z-30">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-3.5 flex items-center justify-between gap-2.5 bg-linear-to-t from-[#0c1412]/90 via-[#0c1412]/45 to-transparent z-30">
                 <span
                   aria-live="polite"
-                  className={`px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium border backdrop-blur-sm ${
+                  className={`px-3 py-1.5 rounded-lg text-[13px] font-medium border ${
                     !isRolling && lastRoll === 20
-                      ? 'text-[#ffe8a3] bg-[#36280a]/85 border-[#e3be71]/70 shadow-[0_0_16px_rgba(212,168,83,0.35)]'
+                      ? 'text-[#ffe8a3] bg-[#36280a]/90 border-[#e3be71]/70 shadow-[0_0_16px_rgba(212,168,83,0.35)]'
                       : !isRolling && lastRoll === 1
-                        ? 'text-red-100 bg-red-950/85 border-red-400/60'
-                        : 'text-[#e2ece6] bg-[#121e1a]/85 border-[#d4a853]/25'
+                        ? 'text-red-100 bg-red-950/90 border-red-400/60'
+                        : 'text-[#e2ece6] bg-[#121e1a]/90 border-[#d4a853]/25'
                   }`}
                 >
                   {isRolling
@@ -428,7 +428,7 @@ export function WelcomePage() {
                 <button
                   type="button"
                   onClick={() => setRollTrigger((n) => n + 1)}
-                  className="pointer-events-auto shrink-0 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-[13px] font-semibold text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_4px_14px_rgba(212,168,83,0.28)] transition-all flex items-center gap-1.5 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8]"
+                  className="pointer-events-auto shrink-0 min-h-[40px] px-4 py-2 rounded-lg text-[13px] font-semibold text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_4px_14px_rgba(212,168,83,0.28)] transition-all flex items-center gap-1.5 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8]"
                 >
                   <Dices className="w-4 h-4" aria-hidden="true" />
                   <span>Rolar d20</span>
@@ -438,18 +438,18 @@ export function WelcomePage() {
           </div>
         </div>
 
-        {/* Wider Interactive Tabletop Product Preview */}
+        {/* Interactive Tabletop Product Preview */}
         <TabletopPreviewSection />
 
         {/* Capabilities Grid */}
         <section
           aria-label="Recursos principais"
-          className="mt-12 sm:mt-16 w-full max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="mt-12 sm:mt-16 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {FEATURES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="rounded-xl p-5 bg-[#121e1a]/88 border border-[#d4a853]/25 hover:border-[#d4a853]/50 transition-colors backdrop-blur-sm"
+              className="rounded-xl p-5 bg-[#121e1a]/88 border border-[#d4a853]/25 hover:border-[#d4a853]/50 transition-colors"
             >
               <div className="w-10 h-10 rounded-lg bg-[#d4a853]/14 border border-[#d4a853]/30 flex items-center justify-center text-[#e8c67a] mb-3.5">
                 <Icon className="w-5 h-5" aria-hidden="true" />
@@ -457,7 +457,7 @@ export function WelcomePage() {
               <h2 className="text-base sm:text-lg font-semibold text-[#faf3e4] tracking-wide">
                 {title}
               </h2>
-              <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[#d4e0d9]">
+              <p className="mt-2 text-base leading-relaxed text-[#d4e0d9]">
                 {desc}
               </p>
             </div>
@@ -466,9 +466,9 @@ export function WelcomePage() {
       </main>
 
       {/* Footer with AGPLv3 & Game Content Notices */}
-      <footer className="mt-auto w-full max-w-6xl mx-auto px-5 sm:px-8 pb-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm sm:text-[15px] text-[#e2ece6] border-t border-[#d4a853]/25">
+      <footer className="mt-auto w-full max-w-[1200px] mx-auto px-6 pb-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-base text-[#e2ece6] border-t border-[#d4a853]/25">
         <span>Arcanasheet · Mesa Virtual de RPG auto-hospedada</span>
-        <AboutButton className="text-sm sm:text-[15px] font-medium text-[#f0d898]! hover:text-[#ffe9b3]! underline-offset-4 hover:underline" />
+        <AboutButton className="text-base font-medium text-[#f0d898]! hover:text-[#ffe9b3]! underline-offset-4 hover:underline" />
       </footer>
     </div>
   );

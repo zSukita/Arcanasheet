@@ -11,7 +11,7 @@ export interface ArcaneTabletopScene3DProps {
   className?: string;
 }
 
-const REST_Y = 0.25;
+const REST_Y = 0.3;
 const ROLL_DURATION_S = 1.5;
 const BEVEL_INSET = 0.11;
 const SHAKE_DURATION_S = 0.45;
@@ -133,11 +133,11 @@ function seededRandom(seed: number): () => number {
 }
 
 /**
- * Generates a 256x256 procedural dark-green stone/resin face texture with the
- * numeral engraved in metallic gold centered on the triangle's centroid (128, 150).
+ * Generates a 512x512 procedural dark-green stone/resin face texture with the
+ * numeral engraved in metallic gold centered on the triangle's centroid (256, 300).
  */
-function createFaceTexture(num: number): THREE.CanvasTexture {
-  const size = 256;
+function createFaceTexture(num: number, maxAnisotropy = 4): THREE.CanvasTexture {
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -149,19 +149,19 @@ function createFaceTexture(num: number): THREE.CanvasTexture {
     // Base dark green stone/resin gradient
     const bg = ctx.createLinearGradient(0, 0, size, size);
     bg.addColorStop(0, '#102b22');
-    bg.addColorStop(0.5, '#163a2e');
-    bg.addColorStop(1, '#0e251d');
+    bg.addColorStop(0.5, '#173e31');
+    bg.addColorStop(1, '#0d241c');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
     // Subtle stone grain speckles
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 650; i++) {
       const x = rand() * size;
       const y = rand() * size;
-      const r = 0.6 + rand() * 1.9;
+      const r = 1.0 + rand() * 3.0;
       ctx.fillStyle =
         rand() > 0.48
-          ? `rgba(48, 118, 92, ${0.06 + rand() * 0.08})`
+          ? `rgba(52, 124, 96, ${0.06 + rand() * 0.08})`
           : `rgba(5, 16, 12, ${0.12 + rand() * 0.14})`;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -169,16 +169,16 @@ function createFaceTexture(num: number): THREE.CanvasTexture {
     }
 
     // Subtle resin veins
-    ctx.strokeStyle = 'rgba(212, 168, 83, 0.08)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.09)';
+    ctx.lineWidth = 2;
     for (let v = 0; v < 4; v++) {
       ctx.beginPath();
       let vx = rand() * size;
       let vy = rand() * size;
       ctx.moveTo(vx, vy);
       for (let s = 0; s < 5; s++) {
-        vx += (rand() - 0.5) * 60;
-        vy += (rand() - 0.5) * 60;
+        vx += (rand() - 0.5) * 120;
+        vy += (rand() - 0.5) * 120;
         ctx.lineTo(vx, vy);
       }
       ctx.stroke();
@@ -192,8 +192,8 @@ function createFaceTexture(num: number): THREE.CanvasTexture {
     const p2x = size * 0.92;
     const p2y = size * (1 - 0.17);
 
-    const vignette = ctx.createRadialGradient(128, 150, 10, 128, 150, 115);
-    vignette.addColorStop(0, 'rgba(38, 104, 80, 0.25)');
+    const vignette = ctx.createRadialGradient(256, 300, 20, 256, 300, 230);
+    vignette.addColorStop(0, 'rgba(42, 112, 86, 0.28)');
     vignette.addColorStop(0.75, 'rgba(12, 34, 26, 0.1)');
     vignette.addColorStop(1, 'rgba(5, 14, 10, 0.55)');
     ctx.fillStyle = vignette;
@@ -201,53 +201,53 @@ function createFaceTexture(num: number): THREE.CanvasTexture {
 
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(p0x, p0y + 6);
-    ctx.lineTo(p1x + 12, p1y - 6);
-    ctx.lineTo(p2x - 12, p2y - 6);
+    ctx.moveTo(p0x, p0y + 12);
+    ctx.lineTo(p1x + 24, p1y - 12);
+    ctx.lineTo(p2x - 24, p2y - 12);
     ctx.closePath();
-    ctx.strokeStyle = 'rgba(227, 190, 113, 0.32)';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(232, 196, 116, 0.42)';
+    ctx.lineWidth = 4.5;
     ctx.stroke();
     ctx.restore();
 
-    // Engraved metallic gold numeral at triangle centroid (128, 150)
+    // Engraved metallic gold numeral at triangle centroid (256, 300)
     const label = String(num);
-    const fontSize = label.length === 2 ? 70 : 80;
+    const fontSize = label.length === 2 ? 142 : 162;
     ctx.font = `700 ${fontSize}px 'Cinzel', 'Playfair Display', Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     // Dark recessed engraving shadow
-    ctx.fillStyle = 'rgba(4, 10, 8, 0.92)';
-    ctx.fillText(label, 128, 153);
+    ctx.fillStyle = 'rgba(4, 10, 8, 0.94)';
+    ctx.fillText(label, 256, 306);
 
     // Subtle upper gold bevel glow
-    ctx.shadowColor = 'rgba(255, 224, 140, 0.45)';
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(255, 224, 140, 0.4)';
+    ctx.shadowBlur = 12;
 
-    const goldGrad = ctx.createLinearGradient(0, 110, 0, 190);
-    goldGrad.addColorStop(0, '#fff2bd');
-    goldGrad.addColorStop(0.45, '#e8c474');
-    goldGrad.addColorStop(1, '#b6832d');
+    const goldGrad = ctx.createLinearGradient(0, 220, 0, 380);
+    goldGrad.addColorStop(0, '#fff4c4');
+    goldGrad.addColorStop(0.45, '#ecc878');
+    goldGrad.addColorStop(1, '#ba862f');
     ctx.fillStyle = goldGrad;
-    ctx.fillText(label, 128, 150);
+    ctx.fillText(label, 256, 300);
 
-    // Fine rim stroke so numbers pop clearly at every angle
+    // Fine rim stroke so numbers pop sharply at every angle
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(255, 240, 184, 0.65)';
-    ctx.strokeText(label, 128, 150);
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(255, 242, 192, 0.7)';
+    ctx.strokeText(label, 256, 300);
 
-    // Underline/dot to distinguish 6 and 9
+    // Underline to distinguish 6 and 9
     if (num === 6 || num === 9) {
-      ctx.fillStyle = '#e8c474';
-      ctx.fillRect(112, 189, 32, 4.5);
+      ctx.fillStyle = '#ecc878';
+      ctx.fillRect(224, 378, 64, 9);
     }
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = maxAnisotropy;
   texture.needsUpdate = true;
   return texture;
 }
@@ -587,63 +587,68 @@ export default function ArcaneTabletopScene3D({
 
     const width = container.clientWidth || 400;
     const height = container.clientHeight || 360;
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
     const restPos = new THREE.Vector3(0, REST_Y, 0);
-    camera.position.set(0, 0.72, 5.75);
-    camera.lookAt(0, -0.05, 0);
+    camera.position.set(0, 0.55, 5.15);
+    camera.lookAt(0, 0.12, 0);
 
-    // ── Lighting: warm key + emerald rim + soft ambient + underglow ──
-    const ambientLight = new THREE.AmbientLight(0x88b3a2, 0.75);
+    // ── Lighting: strong warm key + golden edge rim lights ────
+    const ambientLight = new THREE.AmbientLight(0x94bcaa, 0.72);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.PointLight(0xffc978, 36, 20);
-    keyLight.position.set(3.4, 3.6, 4.4);
+    const keyLight = new THREE.PointLight(0xffd48a, 58, 22);
+    keyLight.position.set(3.2, 3.8, 4.6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x34d399, 22, 18);
-    rimLight.position.set(-3.8, 1.1, -2.6);
+    const rimLight = new THREE.PointLight(0xf5c76b, 44, 18);
+    rimLight.position.set(-3.6, 2.2, -3.2);
     scene.add(rimLight);
 
-    const fillLight = new THREE.PointLight(0xe6c273, 12, 14);
-    fillLight.position.set(-2.6, -1.8, 3.6);
+    const rimLightRight = new THREE.PointLight(0xe8b85a, 28, 16);
+    rimLightRight.position.set(3.4, -1.2, -3.0);
+    scene.add(rimLightRight);
+
+    const fillLight = new THREE.PointLight(0xd4a853, 14, 14);
+    fillLight.position.set(-2.6, -1.4, 3.6);
     scene.add(fillLight);
 
-    const underGlow = new THREE.PointLight(0xd4a853, 3.8, 9);
-    underGlow.position.set(0, -2.2, -0.4);
+    const underGlow = new THREE.PointLight(0xd4a853, 4.0, 9);
+    underGlow.position.set(0, -1.9, -0.4);
     scene.add(underGlow);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
     // ── Solid Beveled D20 with Engraved Golden Numbers 1–20 ──
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const { geometry: d20Geo, faces } = createBeveledIcosahedron(1.38, BEVEL_INSET);
     const faceTextures: THREE.CanvasTexture[] = [];
     const faceMaterials: THREE.MeshPhysicalMaterial[] = [];
 
     for (let i = 0; i < 20; i++) {
-      const tex = createFaceTexture(i + 1);
+      const tex = createFaceTexture(i + 1, maxAnisotropy);
       faceTextures.push(tex);
       faceMaterials.push(
         new THREE.MeshPhysicalMaterial({
           map: tex,
           metalness: 0.28,
-          roughness: 0.42,
+          roughness: 0.4,
           clearcoat: 0.34,
-          clearcoatRoughness: 0.32,
+          clearcoatRoughness: 0.3,
           emissive: new THREE.Color(0x0b221a),
-          emissiveIntensity: 0.16,
+          emissiveIntensity: 0.14,
         }),
       );
     }
 
     const bevelMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0d261e,
-      metalness: 0.42,
-      roughness: 0.34,
-      clearcoat: 0.42,
-      clearcoatRoughness: 0.28,
-      emissive: new THREE.Color(0x1f1909),
-      emissiveIntensity: 0.16,
+      color: 0x16382b,
+      metalness: 0.62,
+      roughness: 0.22,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.16,
+      emissive: new THREE.Color(0x2e230a),
+      emissiveIntensity: 0.18,
     });
     faceMaterials.push(bevelMat);
 
@@ -684,7 +689,7 @@ export default function ArcaneTabletopScene3D({
     });
     const pedestalMesh = new THREE.Mesh(pedestalGeo, pedestalMat);
     pedestalMesh.rotation.x = -Math.PI / 2;
-    pedestalMesh.position.y = -1.65;
+    pedestalMesh.position.y = -1.32;
     rootGroup.add(pedestalMesh);
 
     const shadowTexture = createContactShadowTexture();
@@ -693,15 +698,15 @@ export default function ArcaneTabletopScene3D({
       map: shadowTexture,
       transparent: true,
       depthWrite: false,
-      opacity: 0.75,
+      opacity: 0.78,
     });
     const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
     shadowMesh.rotation.x = -Math.PI / 2;
-    shadowMesh.position.y = -1.63;
+    shadowMesh.position.y = -1.3;
     rootGroup.add(shadowMesh);
 
-    // ── Ambient Floating Arcane Dust ──────────────────────────
-    const particleCount = isMobile ? 50 : 120;
+    // ── Ambient Floating Arcane Dust (strictly behind the d20) ─
+    const particleCount = isMobile ? 36 : 80;
     const dustPos = new Float32Array(particleCount * 3);
     const dustCol = new Float32Array(particleCount * 3);
     const dustSpeed = new Float32Array(particleCount);
@@ -709,13 +714,13 @@ export default function ArcaneTabletopScene3D({
     const emeraldColor = new THREE.Color(0x52b788);
 
     for (let i = 0; i < particleCount; i++) {
-      const r = 1.65 + Math.random() * 2.4;
+      const r = 1.8 + Math.random() * 2.2;
       const theta = Math.random() * Math.PI * 2;
       dustPos[i * 3] = Math.cos(theta) * r;
-      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 4.4;
-      dustPos[i * 3 + 2] = Math.sin(theta) * r - 0.4;
-      dustSpeed[i] = 0.22 + Math.random() * 0.48;
-      const c = Math.random() > 0.36 ? goldColor : emeraldColor;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 4.0;
+      dustPos[i * 3 + 2] = -0.35 - Math.abs(Math.sin(theta)) * 2.1;
+      dustSpeed[i] = 0.2 + Math.random() * 0.4;
+      const c = Math.random() > 0.35 ? goldColor : emeraldColor;
       dustCol[i * 3] = c.r;
       dustCol[i * 3 + 1] = c.g;
       dustCol[i * 3 + 2] = c.b;
@@ -725,10 +730,10 @@ export default function ArcaneTabletopScene3D({
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
     const dustMat = new THREE.PointsMaterial({
-      size: 0.048,
+      size: 0.036,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -900,6 +905,7 @@ export default function ArcaneTabletopScene3D({
     const resize = () => {
       const w = container.clientWidth || 1;
       const h = container.clientHeight || 1;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -987,9 +993,9 @@ export default function ArcaneTabletopScene3D({
         rollState.critGlow = Math.max(0, rollState.critGlow - dt);
         const k = Math.min(1, rollState.critGlow / 0.8);
         keyLight.color.setHex(0xffe194);
-        keyLight.intensity = 36 + k * 30;
+        keyLight.intensity = 58 + k * 34;
         underGlow.color.setHex(0xffd97d);
-        underGlow.intensity = 3.8 + k * 14;
+        underGlow.intensity = 4.0 + k * 14;
         bevelMat.emissive.setHex(0x6e4f12);
         bevelMat.emissiveIntensity = 0.2 + k * 0.55;
         ringMat.color.setHex(0xffe399);
@@ -998,20 +1004,20 @@ export default function ArcaneTabletopScene3D({
         rollState.failGlow = Math.max(0, rollState.failGlow - dt);
         const k = Math.min(1, rollState.failGlow / 0.8);
         keyLight.color.setHex(0xef4444);
-        keyLight.intensity = 36 + k * 22;
+        keyLight.intensity = 58 + k * 24;
         underGlow.color.setHex(0xdc2626);
-        underGlow.intensity = 3.8 + k * 14;
+        underGlow.intensity = 4.0 + k * 14;
         bevelMat.emissive.setHex(0x5c1111);
         bevelMat.emissiveIntensity = 0.2 + k * 0.5;
         ringMat.color.setHex(0xef4444);
         ringMat.opacity = 0.48 + k * 0.32;
       } else {
-        keyLight.color.setHex(0xffc978);
-        keyLight.intensity = 36;
+        keyLight.color.setHex(0xffd48a);
+        keyLight.intensity = 58;
         underGlow.color.setHex(0xd4a853);
-        underGlow.intensity = 3.8;
-        bevelMat.emissive.setHex(0x1f1909);
-        bevelMat.emissiveIntensity = 0.16;
+        underGlow.intensity = 4.0;
+        bevelMat.emissive.setHex(0x2e230a);
+        bevelMat.emissiveIntensity = 0.18;
         ringMat.color.setHex(0xd4a853);
         ringMat.opacity = 0.48;
       }
@@ -1159,14 +1165,14 @@ export default function ArcaneTabletopScene3D({
       {/* Discreet top banner for Nat 20 / Nat 1 without covering the 3D face */}
       {criticalBanner === 'nat20' && (
         <div className="pointer-events-none absolute inset-x-0 top-3.5 flex justify-center z-20">
-          <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-[0.14em] text-[#1a1406] bg-linear-to-r from-[#f8d775] via-[#ffe8a3] to-[#f8d775] shadow-[0_0_22px_rgba(255,217,125,0.65)]">
+          <span className="px-3.5 py-1 rounded-full text-[13px] font-bold tracking-[0.12em] text-[#1a1406] bg-linear-to-r from-[#f8d775] via-[#ffe8a3] to-[#f8d775] shadow-[0_0_22px_rgba(255,217,125,0.65)]">
             CRÍTICO NATURAL!
           </span>
         </div>
       )}
       {criticalBanner === 'nat1' && (
         <div className="pointer-events-none absolute inset-x-0 top-3.5 flex justify-center z-20">
-          <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-[0.14em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_22px_rgba(239,68,68,0.55)]">
+          <span className="px-3.5 py-1 rounded-full text-[13px] font-bold tracking-[0.12em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_22px_rgba(239,68,68,0.55)]">
             FALHA CRÍTICA!
           </span>
         </div>
