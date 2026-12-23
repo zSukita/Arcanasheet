@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Map as MapIcon, ScrollText, Music, Dices, ArrowRight } from 'lucide-react';
 import { api } from '@/services/api';
 import { hasSignedOut } from '@/services/signedOut';
 import { queryClient } from '@/lib/queryClient';
@@ -14,9 +14,9 @@ import { InstalledSystemsBridge } from '@/contexts/InstalledSystemsBridge';
 import { PlatformRole } from '@/types/user.types';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
+import { AboutButton } from '@/components/common/AboutDialog';
 import ToastContainer from '@/components/common/ToastContainer';
 import RollResetNotices from '@/components/character-sheets/package/RollResetNotices';
-import Button from '@/components/ui/Button';
 
 // Lazy-loaded pages — each becomes its own JS chunk so the browser only downloads
 // code for the page the user actually visits.
@@ -249,31 +249,146 @@ export function WelcomePage() {
     return <Navigate to="/auth/login" replace />;
   }
 
+  const SYSTEMS = ['D&D 5ª Edição', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Sistema Livre'];
+  const FEATURES = [
+    {
+      icon: MapIcon,
+      title: 'Mapas e Iluminação Dinâmica',
+      desc: 'Névoa de guerra, paredes, portas interativas, tochas e visão por token direto no navegador.',
+    },
+    {
+      icon: ScrollText,
+      title: 'Fichas Integradas',
+      desc: 'Rolagens direto da ficha, inventário, magias e suporte a pacotes de sistemas customizados.',
+    },
+    {
+      icon: Music,
+      title: 'Atmosfera Sincronizada',
+      desc: 'Trilhas sonoras, períodos do dia e partículas de clima tocando em sincronia para o grupo.',
+    },
+    {
+      icon: Dices,
+      title: 'Mesa em Tempo Real',
+      desc: 'Rastreador de iniciativa, chat com sussurros, macros de dados e handouts compartilhados.',
+    },
+  ];
+
   return (
-    <div className="min-h-page flex items-center justify-center p-4">
-      <div className="glass-panel max-w-sm w-full p-8 text-center space-y-6">
-        <div className="flex justify-center">
-          <MascotImage className="w-16 h-16 animate-pulse-soft" />
-        </div>
-        <div>
-          <h1 className="text-4xl font-bold text-brand-ink font-heading text-shadow-soft">
+    <div
+      className="min-h-page relative overflow-x-hidden flex flex-col justify-between text-[#f3ead8]"
+      style={{
+        backgroundColor: '#0c1412',
+        backgroundImage:
+          'radial-gradient(ellipse 70% 50% at 50% 15%, rgba(212, 168, 83, 0.14), transparent 65%), ' +
+          'radial-gradient(ellipse 60% 45% at 85% 80%, rgba(45, 106, 79, 0.18), transparent 65%), ' +
+          'linear-gradient(rgba(212, 168, 83, 0.04) 1px, transparent 1px), ' +
+          'linear-gradient(90deg, rgba(212, 168, 83, 0.04) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px',
+      }}
+    >
+      {/* Top minimal bar */}
+      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <MascotImage className="w-9 h-9" />
+          <span
+            className="text-lg font-semibold tracking-wide text-[#f3ead8]"
+            style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
+          >
             Arcanasheet
-          </h1>
-          <p className="mt-2 text-warm-gray">
-            A self-hosted Virtual Tabletop for cozy, narrative-driven campaigns
-          </p>
+          </span>
         </div>
-        <div className="flex flex-col gap-3">
-          <Button className="w-full" onClick={() => navigate('/auth/login')}>
-            Sign In
-          </Button>
+        <button
+          type="button"
+          onClick={() => navigate('/auth/login')}
+          className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-medium text-[#e7d4a6] border border-[#d4a853]/30 bg-[#14201c]/80 hover:bg-[#1c2d27] hover:border-[#d4a853]/60 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+        >
+          Entrar
+        </button>
+      </header>
+
+      {/* Hero + Capabilities */}
+      <main id="main-content" className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-14 flex flex-col items-center">
+        {/* Emblem with subtle golden halo */}
+        <div className="relative mb-6">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-4 rounded-full blur-2xl opacity-40 pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(212,168,83,0.65) 0%, rgba(45,106,79,0.25) 60%, transparent 100%)' }}
+          />
+          <MascotImage className="relative w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_8px_24px_rgba(0,0,0,0.65)]" />
+        </div>
+
+        <h1
+          className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-center text-[#f7efe0]"
+          style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
+        >
+          Arcanasheet
+        </h1>
+
+        <p className="mt-4 max-w-2xl text-center text-base sm:text-lg leading-relaxed text-[#b9c7bf]">
+          Mesa virtual de RPG no navegador para suas campanhas — com mapas de iluminação dinâmica,
+          fichas integradas, trilha sonora sincronizada e rolagem de dados em tempo real.
+        </p>
+
+        {/* Supported game systems */}
+        <ul aria-label="Sistemas de RPG suportados" className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          {SYSTEMS.map((sys) => (
+            <li
+              key={sys}
+              className="px-3 py-1 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/25"
+            >
+              {sys}
+            </li>
+          ))}
+        </ul>
+
+        {/* Primary CTA */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => navigate('/auth/login')}
+            className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl font-semibold text-base text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_6px_24px_rgba(212,168,83,0.28)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1412]"
+          >
+            <span>Entrar na Mesa</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
           {registrationAllowed && (
-            <Button variant="secondary" className="w-full" onClick={() => navigate('/auth/register')}>
-              Create Account
-            </Button>
+            <button
+              type="button"
+              onClick={() => navigate('/auth/register')}
+              className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-medium text-base text-[#f3ead8] bg-[#16241f]/80 border border-[#d4a853]/30 hover:bg-[#1e312a] hover:border-[#d4a853]/55 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+            >
+              Criar conta
+            </button>
           )}
         </div>
-      </div>
+
+        {/* Capabilities Grid */}
+        <section aria-label="Recursos principais" className="mt-12 sm:mt-16 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {FEATURES.map(({ icon: Icon, title, desc }) => (
+            <div
+              key={title}
+              className="rounded-xl p-5 bg-[#121e1a]/85 border border-[#d4a853]/18 hover:border-[#d4a853]/40 transition-colors backdrop-blur-sm"
+            >
+              <div className="w-10 h-10 rounded-lg bg-[#d4a853]/12 border border-[#d4a853]/25 flex items-center justify-center text-[#e3be71] mb-3.5">
+                <Icon className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-sm font-semibold text-[#f3ead8] tracking-wide">
+                {title}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#a8b8af]">
+                {desc}
+              </p>
+            </div>
+          ))}
+        </section>
+      </main>
+
+      {/* Footer with AGPLv3 & Game Content Notices */}
+      <footer className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8ea096] border-t border-[#d4a853]/10">
+        <span>Arcanasheet · Mesa Virtual de RPG auto-hospedada</span>
+        <AboutButton className="text-[#b9c7bf] hover:text-[#e3be71]" />
+      </footer>
     </div>
   );
 }
