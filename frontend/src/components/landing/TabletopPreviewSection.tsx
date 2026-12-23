@@ -21,12 +21,12 @@ interface PreviewToken {
   hpPct: number;
   ring: string;
   hpBar: string;
-  hostile?: boolean;
 }
 
 interface PreviewScene {
   id: 'necromante' | 'taverna';
   label: string;
+  labelSuffix?: string;
   mapTitle: string;
   vibe: 'Noite' | 'Dia';
   image: string;
@@ -39,7 +39,8 @@ interface PreviewScene {
 const SCENES: PreviewScene[] = [
   {
     id: 'necromante',
-    label: 'Câmara do Necromante (Iluminação Dinâmica)',
+    label: 'Câmara do Necromante',
+    labelSuffix: ' (Iluminação Dinâmica)',
     mapTitle: 'Câmara do Necromante',
     vibe: 'Noite',
     image: '/preview/map-necromante.jpg',
@@ -99,7 +100,6 @@ const SCENES: PreviewScene[] = [
         hpPct: 58,
         ring: 'border-red-500 shadow-[0_0_18px_rgba(239,68,68,0.6)]',
         hpBar: 'bg-red-500',
-        hostile: true,
       },
     ],
     logs: [
@@ -163,7 +163,7 @@ const SCENES: PreviewScene[] = [
     ],
     logs: [
       { who: 'Vex', text: 'Teste de Percepção', result: '16 + 4 = 20', accent: 'gold' },
-      { who: 'Mestre', text: 'Nova pista adicionada às Notas', result: 'Handout', accent: 'emerald' },
+      { who: 'Mestre', text: 'Nova pista nas Notas', result: 'Handout', accent: 'emerald' },
       { who: 'Thorin', text: 'Persuasão com o taverneiro', result: '14 + 2 = 16' },
     ],
   },
@@ -177,75 +177,74 @@ export default function TabletopPreviewSection() {
     <section
       id="preview-mesa"
       aria-labelledby="preview-mesa-title"
-      className="mt-16 sm:mt-20 w-full scroll-mt-8"
+      className="mt-14 sm:mt-16 w-full max-w-[88rem] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-8"
     >
-      {/* Section Heading */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#e3be71]">
-            <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Por dentro da mesa</span>
-          </span>
-          <h2
-            id="preview-mesa-title"
-            className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#f7efe0]"
-            style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
-          >
-            Tudo o que seu grupo precisa em uma só tela
-          </h2>
-        </div>
-
-        {/* Scene Switcher Pills */}
-        <div
-          role="tablist"
-          aria-label="Escolher cena de exemplo"
-          className="inline-flex flex-wrap items-center gap-2 p-1 rounded-xl bg-[#121e1a]/90 border border-[#d4a853]/25"
+      {/* Section Heading aligned with main content width */}
+      <div className="max-w-6xl mx-auto mb-5">
+        <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#e8c67a]">
+          <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Por dentro da mesa</span>
+        </span>
+        <h2
+          id="preview-mesa-title"
+          className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#faf3e4]"
+          style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
         >
-          {SCENES.map((s) => {
-            const isActive = s.id === scene.id;
-            return (
-              <button
-                key={s.id}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                onClick={() => setActiveId(s.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#e3be71] ${
-                  isActive
-                    ? 'text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] shadow-[0_2px_10px_rgba(212,168,83,0.3)]'
-                    : 'text-[#c8d5ce] hover:text-[#f7efe0] hover:bg-[#1a2b25]'
-                }`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
+          Tudo o que seu grupo precisa em uma só tela
+        </h2>
       </div>
 
-      {/* Simulated Tabletop Frame */}
-      <div className="rounded-2xl overflow-hidden border border-[#d4a853]/30 bg-[#0d1613] shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
+      {/* Horizontal Tabs right above the wider tabletop preview */}
+      <div
+        role="tablist"
+        aria-label="Escolher cena de exemplo"
+        className="flex flex-wrap sm:flex-nowrap items-center gap-1 sm:gap-2 border-b border-[#d4a853]/25 mb-0"
+      >
+        {SCENES.map((s) => {
+          const isActive = s.id === scene.id;
+          return (
+            <button
+              key={s.id}
+              role="tab"
+              type="button"
+              aria-selected={isActive}
+              onClick={() => setActiveId(s.id)}
+              className={`relative whitespace-nowrap px-3 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3be71] ${
+                isActive
+                  ? 'text-[#faf3e4] border-b-2 border-[#e3be71] bg-[#14221d]/70 rounded-t-lg'
+                  : 'text-[#c8d5ce] border-b-2 border-transparent hover:text-[#faf3e4] hover:bg-[#121e1a]/50 rounded-t-lg'
+              }`}
+            >
+              {s.label}
+              {s.labelSuffix && <span className="hidden sm:inline">{s.labelSuffix}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Simulated Tabletop Frame (wider than surrounding sections) */}
+      <div className="rounded-b-2xl rounded-tr-2xl overflow-hidden border border-t-0 border-[#d4a853]/30 bg-[#0d1613] shadow-[0_24px_70px_rgba(0,0,0,0.62)]">
         {/* Tabletop Top Bar */}
-        <div className="px-4 py-2.5 bg-[#121e1a] border-b border-[#d4a853]/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 sm:px-5 py-3 bg-[#121e1a] border-b border-[#d4a853]/20 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex items-center gap-1.5 text-[#f3ead8] font-semibold truncate">
+            <span className="flex items-center gap-2 text-[#faf3e4] font-semibold truncate">
               <span className="w-2 h-2 rounded-full bg-[#e3be71] shrink-0" aria-hidden="true" />
               As Catacumbas do Javali Dourado
             </span>
-            <span className="hidden sm:inline text-[#6f8278]">·</span>
-            <span className="hidden sm:inline text-[#c5d3cb] truncate">{scene.mapTitle}</span>
+            <span className="hidden sm:inline text-[#8fa399]">·</span>
+            <span className="hidden sm:inline text-[#dce6e0] truncate">{scene.mapTitle}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#163126] border border-[#4ade80]/30 text-[#86efac] font-medium">
-              <Wifi className="w-3 h-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#163126] border border-[#4ade80]/35 text-[#9af5ba] font-medium">
+              <Wifi className="w-3.5 h-3.5" aria-hidden="true" />
               Conectado
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1a2622] border border-[#d4a853]/30 text-[#e5cfa0] font-medium">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1a2622] border border-[#d4a853]/35 text-[#f0dca8] font-medium">
               {scene.vibe === 'Noite' ? (
-                <Moon className="w-3 h-3 text-[#c4b5fd]" aria-hidden="true" />
+                <Moon className="w-3.5 h-3.5 text-[#c4b5fd]" aria-hidden="true" />
               ) : (
-                <Sun className="w-3 h-3 text-[#fcd34d]" aria-hidden="true" />
+                <Sun className="w-3.5 h-3.5 text-[#fcd34d]" aria-hidden="true" />
               )}
               {scene.vibe}
             </span>
@@ -255,7 +254,7 @@ export default function TabletopPreviewSection() {
         {/* Main Tabletop Split Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Battlemap Viewport */}
-          <div className="lg:col-span-8 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-[#0a110f]">
+          <div className="lg:col-span-8 xl:col-span-9 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[460px] overflow-hidden bg-[#0a110f]">
             <img
               src={scene.image}
               alt={`Prévia do mapa ${scene.mapTitle} no Arcanasheet`}
@@ -290,7 +289,7 @@ export default function TabletopPreviewSection() {
                 className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group"
               >
                 <div
-                  className={`relative w-11 h-11 sm:w-13 sm:h-13 rounded-full overflow-hidden border-2 ${tok.ring} bg-[#0c1412] transition-transform duration-200 group-hover:scale-110`}
+                  className={`relative w-8 h-8 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 ${tok.ring} bg-[#0c1412] transition-transform duration-200 group-hover:scale-110`}
                 >
                   <img
                     src={tok.src}
@@ -300,13 +299,13 @@ export default function TabletopPreviewSection() {
                   />
                 </div>
                 {/* Miniature HP Bar */}
-                <div className="mt-1 w-11 sm:w-12 h-1.5 rounded-full bg-[#090f0d]/90 border border-black/70 overflow-hidden">
+                <div className="mt-0.5 sm:mt-1 w-8 sm:w-13 h-1 sm:h-1.5 rounded-full bg-[#090f0d]/90 border border-black/70 overflow-hidden">
                   <div
                     className={`h-full ${tok.hpBar} rounded-full`}
                     style={{ width: `${tok.hpPct}%` }}
                   />
                 </div>
-                <span className="mt-0.5 px-1.5 py-px rounded text-[10px] font-semibold tracking-wide text-[#f7efe0] bg-[#0b1311]/85 border border-[#d4a853]/25 whitespace-nowrap">
+                <span className="mt-0.5 px-1.5 sm:px-2 py-px rounded text-[9px] sm:text-[11px] font-semibold tracking-wide text-[#faf3e4] bg-[#0b1311]/90 border border-[#d4a853]/30 whitespace-nowrap">
                   {tok.name}
                 </span>
               </div>
@@ -314,10 +313,10 @@ export default function TabletopPreviewSection() {
           </div>
 
           {/* Right Compact Sidebar — Character Sheet, Dice Log & Audio */}
-          <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#d4a853]/20 bg-[#101a17] p-4 flex flex-col justify-between gap-4">
+          <aside className="lg:col-span-4 xl:col-span-3 border-t lg:border-t-0 lg:border-l border-[#d4a853]/20 bg-[#101a17] p-4 flex flex-col justify-between gap-4">
             <div className="space-y-4">
               {/* Compact Sheet Card */}
-              <div className="rounded-xl p-3.5 bg-[#15231f] border border-[#d4a853]/25">
+              <div className="rounded-xl p-3.5 bg-[#15231f] border border-[#d4a853]/28">
                 <div className="flex items-center gap-3">
                   <img
                     src="/preview/tok-guerreiro.jpg"
@@ -327,53 +326,53 @@ export default function TabletopPreviewSection() {
                   />
                   <div className="min-w-0">
                     <h3
-                      className="text-sm font-bold text-[#f7efe0] truncate"
+                      className="text-sm font-bold text-[#faf3e4] truncate"
                       style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
                     >
                       Aldric, o Guerreiro
                     </h3>
-                    <p className="text-xs text-[#c5d3cb]">Humano · Nível 2</p>
+                    <p className="text-xs text-[#d6e2db]">Humano · Nível 2</p>
                   </div>
                 </div>
 
                 {/* Stats Row */}
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/18">
-                    <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-[#b6c6bd]">
+                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
+                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
                       <Shield className="w-3 h-3 text-[#e3be71]" aria-hidden="true" />
                       CA
                     </div>
-                    <div className="text-sm font-bold text-[#f7efe0]">18</div>
+                    <div className="text-sm font-bold text-[#faf3e4]">18</div>
                   </div>
-                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/18">
-                    <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-[#b6c6bd]">
+                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
+                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
                       <Heart className="w-3 h-3 text-[#4ade80]" aria-hidden="true" />
                       PV
                     </div>
-                    <div className="text-sm font-bold text-[#f7efe0]">22/22</div>
+                    <div className="text-sm font-bold text-[#faf3e4]">22/22</div>
                   </div>
-                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/18">
-                    <div className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-[#b6c6bd]">
+                  <div className="rounded-lg py-1.5 bg-[#0e1815] border border-[#d4a853]/22">
+                    <div className="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#d4e0d9]">
                       <Zap className="w-3 h-3 text-[#60a5fa]" aria-hidden="true" />
                       INI
                     </div>
-                    <div className="text-sm font-bold text-[#f7efe0]">+1</div>
+                    <div className="text-sm font-bold text-[#faf3e4]">+1</div>
                   </div>
                 </div>
 
                 {/* Action Button Preview */}
-                <div className="mt-2.5 flex items-center justify-between px-3 py-2 rounded-lg bg-[#1b2d27] border border-[#d4a853]/25 text-xs">
-                  <span className="flex items-center gap-1.5 font-medium text-[#f3ead8]">
+                <div className="mt-2.5 flex items-center justify-between px-3 py-2 rounded-lg bg-[#1b2d27] border border-[#d4a853]/28 text-xs sm:text-[13px]">
+                  <span className="flex items-center gap-1.5 font-medium text-[#faf3e4]">
                     <Swords className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
                     Espada Longa
                   </span>
-                  <span className="font-semibold text-[#e5cfa0] tabular-nums">+5 / 1d8+3</span>
+                  <span className="font-semibold text-[#f0dca8] tabular-nums">+5 / 1d8+3</span>
                 </div>
               </div>
 
               {/* Dice / Activity Log */}
               <div>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#e5cfa0] mb-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#f0dca8] mb-2">
                   <Dices className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
                   <span>Registro da Sessão</span>
                 </div>
@@ -381,21 +380,21 @@ export default function TabletopPreviewSection() {
                   {scene.logs.map((entry, idx) => (
                     <li
                       key={`${scene.id}-${idx}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#14201c] border border-[#d4a853]/15 text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#14201c] border border-[#d4a853]/18 text-xs sm:text-[13px]"
                     >
-                      <span className="text-[#c8d5ce] truncate">
-                        <strong className="text-[#f3ead8] font-semibold">{entry.who}:</strong>{' '}
+                      <span className="text-[#dce6e0] truncate">
+                        <strong className="text-[#faf3e4] font-semibold">{entry.who}:</strong>{' '}
                         {entry.text}
                       </span>
                       <span
                         className={`shrink-0 px-2 py-0.5 rounded font-semibold tabular-nums ${
                           entry.accent === 'gold'
-                            ? 'bg-[#d4a853]/20 text-[#f8e1a6]'
+                            ? 'bg-[#d4a853]/22 text-[#ffe8a3]'
                             : entry.accent === 'red'
-                              ? 'bg-red-950/70 text-red-200'
+                              ? 'bg-red-950/80 text-red-200'
                               : entry.accent === 'emerald'
-                                ? 'bg-[#16382b] text-[#86efac]'
-                                : 'bg-[#1d2e28] text-[#e5cfa0]'
+                                ? 'bg-[#16382b] text-[#9af5ba]'
+                                : 'bg-[#1d2e28] text-[#f0dca8]'
                         }`}
                       >
                         {entry.result}
@@ -407,11 +406,11 @@ export default function TabletopPreviewSection() {
             </div>
 
             {/* Active Soundtrack Bar */}
-            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#15231f] border border-[#d4a853]/25 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#15231f] border border-[#d4a853]/28 text-xs sm:text-[13px]">
               <div className="flex items-center gap-2 min-w-0">
                 <Music2 className="w-4 h-4 text-[#e3be71] shrink-0" aria-hidden="true" />
-                <span className="text-[#c5d3cb] truncate">
-                  Tocando: <strong className="text-[#f3ead8] font-semibold">{scene.track}</strong>
+                <span className="text-[#dce6e0] truncate">
+                  Tocando: <strong className="text-[#faf3e4] font-semibold">{scene.track}</strong>
                 </span>
               </div>
               <span className="flex items-end gap-0.5 h-3.5 shrink-0" aria-hidden="true">

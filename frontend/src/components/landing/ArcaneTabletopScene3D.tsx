@@ -2,12 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 export interface ArcaneTabletopScene3DProps {
-  /** Called whenever the visitor rolls the 3D d20 (1–20). */
+  /** Called when the 3D d20 roll completes and lands on a face (1–20). */
   onRoll?: (value: number) => void;
+  /** Called immediately when a roll starts (optional). */
+  onRollStart?: () => void;
   /** Incrementing this prop triggers a 3D roll animation from outside. */
   rollTrigger?: number;
   className?: string;
 }
+
+const REST_Y = 0.25;
+const ROLL_DURATION_S = 1.5;
+const BEVEL_INSET = 0.11;
+const SHAKE_DURATION_S = 0.45;
+const CRIT_GLOW_DURATION_S = 1.8;
 
 /**
  * Generates a crisp procedural golden/emerald runic compass texture on an
@@ -24,11 +32,10 @@ function createRunicCircleTexture(): THREE.CanvasTexture {
     const cx = size / 2;
     const cy = size / 2;
 
-    // Soft emerald/gold radial aura
     const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, size * 0.48);
-    glow.addColorStop(0, 'rgba(212, 168, 83, 0.34)');
-    glow.addColorStop(0.35, 'rgba(45, 138, 102, 0.22)');
-    glow.addColorStop(0.7, 'rgba(212, 168, 83, 0.08)');
+    glow.addColorStop(0, 'rgba(212, 168, 83, 0.28)');
+    glow.addColorStop(0.35, 'rgba(45, 138, 102, 0.20)');
+    glow.addColorStop(0.7, 'rgba(212, 168, 83, 0.07)');
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, size, size);
@@ -36,16 +43,14 @@ function createRunicCircleTexture(): THREE.CanvasTexture {
     ctx.strokeStyle = 'rgba(230, 194, 115, 0.9)';
     ctx.lineWidth = 2.5;
 
-    // Concentric rings
     for (const r of [228, 212, 164, 148, 88]) {
       ctx.beginPath();
-      ctx.globalAlpha = r === 228 || r === 164 ? 0.9 : 0.45;
+      ctx.globalAlpha = r === 228 || r === 164 ? 0.88 : 0.42;
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // 12 radial compass / rune ticks
-    ctx.globalAlpha = 0.8;
+    ctx.globalAlpha = 0.78;
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
       const inner = i % 3 === 0 ? 148 : 164;
@@ -55,7 +60,6 @@ function createRunicCircleTexture(): THREE.CanvasTexture {
       ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
       ctx.stroke();
 
-      // Tiny arcane glyph diamond between rings
       const mid = 188;
       const gx = cx + Math.cos(a + Math.PI / 12) * mid;
       const gy = cy + Math.sin(a + Math.PI / 12) * mid;
@@ -67,10 +71,9 @@ function createRunicCircleTexture(): THREE.CanvasTexture {
       ctx.restore();
     }
 
-    // Interlocking sacred-geometry squares (octagon star)
     ctx.strokeStyle = 'rgba(212, 168, 83, 0.65)';
     ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.65;
     for (const rot of [0, Math.PI / 4]) {
       ctx.beginPath();
       for (let i = 0; i <= 4; i++) {
@@ -92,43 +95,454 @@ function createRunicCircleTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+/**
+ * Generates a soft dark contact shadow texture that sits on the magic circle.
+ */
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const cx = size / 2;
+    const cy = size / 2;
+    const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, size * 0.48);
+    grad.addColorStop(0, 'rgba(3, 8, 6, 0.82)');
+    grad.addColorStop(0.42, 'rgba(4, 10, 8, 0.45)');
+    grad.addColorStop(0.75, 'rgba(4, 10, 8, 0.12)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Deterministic pseudo-random helper so each face texture has unique stone veins.
+ */
+function seededRandom(seed: number): () => number {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/**
+ * Generates a 256x256 procedural dark-green stone/resin face texture with the
+ * numeral engraved in metallic gold centered on the triangle's centroid (128, 150).
+ */
+function createFaceTexture(num: number): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const rand = seededRandom(num * 7919 + 41);
+
+    // Base dark green stone/resin gradient
+    const bg = ctx.createLinearGradient(0, 0, size, size);
+    bg.addColorStop(0, '#102b22');
+    bg.addColorStop(0.5, '#163a2e');
+    bg.addColorStop(1, '#0e251d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle stone grain speckles
+    for (let i = 0; i < 420; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = 0.6 + rand() * 1.9;
+      ctx.fillStyle =
+        rand() > 0.48
+          ? `rgba(48, 118, 92, ${0.06 + rand() * 0.08})`
+          : `rgba(5, 16, 12, ${0.12 + rand() * 0.14})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle resin veins
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.08)';
+    ctx.lineWidth = 1.1;
+    for (let v = 0; v < 4; v++) {
+      ctx.beginPath();
+      let vx = rand() * size;
+      let vy = rand() * size;
+      ctx.moveTo(vx, vy);
+      for (let s = 0; s < 5; s++) {
+        vx += (rand() - 0.5) * 60;
+        vy += (rand() - 0.5) * 60;
+        ctx.lineTo(vx, vy);
+      }
+      ctx.stroke();
+    }
+
+    // Subtle inner bevel highlight triangle matching the UV layout
+    const p0x = size * 0.5;
+    const p0y = size * (1 - 0.9);
+    const p1x = size * 0.08;
+    const p1y = size * (1 - 0.17);
+    const p2x = size * 0.92;
+    const p2y = size * (1 - 0.17);
+
+    const vignette = ctx.createRadialGradient(128, 150, 10, 128, 150, 115);
+    vignette.addColorStop(0, 'rgba(38, 104, 80, 0.25)');
+    vignette.addColorStop(0.75, 'rgba(12, 34, 26, 0.1)');
+    vignette.addColorStop(1, 'rgba(5, 14, 10, 0.55)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p0x, p0y + 6);
+    ctx.lineTo(p1x + 12, p1y - 6);
+    ctx.lineTo(p2x - 12, p2y - 6);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(227, 190, 113, 0.32)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Engraved metallic gold numeral at triangle centroid (128, 150)
+    const label = String(num);
+    const fontSize = label.length === 2 ? 70 : 80;
+    ctx.font = `700 ${fontSize}px 'Cinzel', 'Playfair Display', Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Dark recessed engraving shadow
+    ctx.fillStyle = 'rgba(4, 10, 8, 0.92)';
+    ctx.fillText(label, 128, 153);
+
+    // Subtle upper gold bevel glow
+    ctx.shadowColor = 'rgba(255, 224, 140, 0.45)';
+    ctx.shadowBlur = 8;
+
+    const goldGrad = ctx.createLinearGradient(0, 110, 0, 190);
+    goldGrad.addColorStop(0, '#fff2bd');
+    goldGrad.addColorStop(0.45, '#e8c474');
+    goldGrad.addColorStop(1, '#b6832d');
+    ctx.fillStyle = goldGrad;
+    ctx.fillText(label, 128, 150);
+
+    // Fine rim stroke so numbers pop clearly at every angle
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 240, 184, 0.65)';
+    ctx.strokeText(label, 128, 150);
+
+    // Underline/dot to distinguish 6 and 9
+    if (num === 6 || num === 9) {
+      ctx.fillStyle = '#e8c474';
+      ctx.fillRect(112, 189, 32, 4.5);
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+interface FaceFrame {
+  number: number;
+  normal: THREE.Vector3;
+  up: THREE.Vector3;
+  right: THREE.Vector3;
+  centroid: THREE.Vector3;
+}
+
+interface BeveledD20Result {
+  geometry: THREE.BufferGeometry;
+  faces: FaceFrame[];
+}
+
+/**
+ * Builds a watertight beveled solid icosahedron with 20 individual face
+ * material groups (0..19) mapped to canonical triangle UVs, plus group 20 for
+ * all 30 beveled edge quads and 12 pentagonal vertex caps.
+ */
+function createBeveledIcosahedron(radius = 1.38, bevelInset = BEVEL_INSET): BeveledD20Result {
+  const baseGeo = new THREE.IcosahedronGeometry(radius, 0);
+  const posAttr = baseGeo.getAttribute('position') as THREE.BufferAttribute;
+
+  const uniqueVerts: THREE.Vector3[] = [];
+  const vertKeyMap = new Map<string, number>();
+
+  const getUniqueIndex = (v: THREE.Vector3): number => {
+    const key = `${Math.round(v.x * 10000)},${Math.round(v.y * 10000)},${Math.round(v.z * 10000)}`;
+    const existing = vertKeyMap.get(key);
+    if (existing !== undefined) return existing;
+    const idx = uniqueVerts.length;
+    uniqueVerts.push(v.clone());
+    vertKeyMap.set(key, idx);
+    return idx;
+  };
+
+  interface RawFace {
+    vIds: [number, number, number];
+    verts: [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+    inset: [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+    centroid: THREE.Vector3;
+    normal: THREE.Vector3;
+  }
+
+  const rawFaces: RawFace[] = [];
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+
+  for (let f = 0; f < 20; f++) {
+    const a = new THREE.Vector3().fromBufferAttribute(posAttr, f * 3);
+    const b = new THREE.Vector3().fromBufferAttribute(posAttr, f * 3 + 1);
+    const c = new THREE.Vector3().fromBufferAttribute(posAttr, f * 3 + 2);
+    const centroid = new THREE.Vector3().add(a).add(b).add(c).multiplyScalar(1 / 3);
+
+    e1.subVectors(b, a);
+    e2.subVectors(c, a);
+    const normal = new THREE.Vector3().crossVectors(e1, e2).normalize();
+
+    let v0 = a;
+    let v1 = b;
+    let v2 = c;
+    if (normal.dot(centroid) < 0) {
+      v1 = c;
+      v2 = b;
+      normal.negate();
+    }
+
+    const i0 = new THREE.Vector3().lerpVectors(v0, centroid, bevelInset);
+    const i1 = new THREE.Vector3().lerpVectors(v1, centroid, bevelInset);
+    const i2 = new THREE.Vector3().lerpVectors(v2, centroid, bevelInset);
+
+    rawFaces.push({
+      vIds: [getUniqueIndex(v0), getUniqueIndex(v1), getUniqueIndex(v2)],
+      verts: [v0, v1, v2],
+      inset: [i0, i1, i2],
+      centroid,
+      normal,
+    });
+  }
+
+  baseGeo.dispose();
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const groups: { start: number; count: number; materialIndex: number }[] = [];
+
+  const pushTri = (
+    p0: THREE.Vector3,
+    p1: THREE.Vector3,
+    p2: THREE.Vector3,
+    uv0: [number, number],
+    uv1: [number, number],
+    uv2: [number, number],
+    expectedOutward: THREE.Vector3,
+  ) => {
+    let a = p0;
+    let b = p1;
+    let c = p2;
+    let ua = uv0;
+    let ub = uv1;
+    let uc = uv2;
+
+    const n = new THREE.Vector3()
+      .subVectors(b, a)
+      .cross(new THREE.Vector3().subVectors(c, a));
+    if (n.dot(expectedOutward) < 0) {
+      b = p2;
+      c = p1;
+      ub = uv2;
+      uc = uv1;
+      n.negate();
+    }
+    n.normalize();
+
+    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    normals.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
+    uvs.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]);
+  };
+
+  // Canonical triangle UVs matching createFaceTexture()
+  const UV0: [number, number] = [0.5, 0.9];
+  const UV1: [number, number] = [0.08, 0.17];
+  const UV2: [number, number] = [0.92, 0.17];
+
+  const faces: FaceFrame[] = [];
+
+  // 20 numbered inset faces (groups 0..19)
+  for (let f = 0; f < 20; f++) {
+    const face = rawFaces[f];
+    const start = positions.length / 3;
+    const [i0, i1, i2] = face.inset;
+    pushTri(i0, i1, i2, UV0, UV1, UV2, face.normal);
+    groups.push({ start, count: 3, materialIndex: f });
+
+    // Local orthonormal frame: up points from centroid to i0 (top UV)
+    const up = new THREE.Vector3().subVectors(i0, face.centroid).normalize();
+    const right = new THREE.Vector3().crossVectors(up, face.normal).normalize();
+    // Re-orthogonalize up
+    up.crossVectors(face.normal, right).normalize();
+
+    faces.push({
+      number: f + 1,
+      normal: face.normal.clone(),
+      up,
+      right,
+      centroid: face.centroid.clone(),
+    });
+  }
+
+  // Group 20: 30 beveled edge quads + 12 pentagonal vertex caps
+  const bevelStart = positions.length / 3;
+  const edgeMap = new Map<string, { u: number; v: number; sides: { pU: THREE.Vector3; pV: THREE.Vector3 }[] }>();
+  const vertCorners: THREE.Vector3[][] = Array.from({ length: uniqueVerts.length }, () => []);
+
+  for (let f = 0; f < 20; f++) {
+    const face = rawFaces[f];
+    for (let k = 0; k < 3; k++) {
+      const u = face.vIds[k];
+      const v = face.vIds[(k + 1) % 3];
+      const pU = face.inset[k];
+      const pV = face.inset[(k + 1) % 3];
+
+      vertCorners[u].push(pU);
+
+      const minId = Math.min(u, v);
+      const maxId = Math.max(u, v);
+      const key = `${minId}_${maxId}`;
+      let entry = edgeMap.get(key);
+      if (!entry) {
+        entry = { u: minId, v: maxId, sides: [] };
+        edgeMap.set(key, entry);
+      }
+      if (u === minId) {
+        entry.sides.push({ pU, pV });
+      } else {
+        entry.sides.push({ pU: pV, pV: pU });
+      }
+    }
+  }
+
+  // 30 edge quads
+  const bevelUV: [number, number] = [0.5, 0.5];
+  edgeMap.forEach((edge) => {
+    if (edge.sides.length !== 2) return;
+    const s0 = edge.sides[0];
+    const s1 = edge.sides[1];
+    const midOut = new THREE.Vector3()
+      .add(s0.pU)
+      .add(s0.pV)
+      .add(s1.pU)
+      .add(s1.pV)
+      .normalize();
+
+    pushTri(s0.pU, s0.pV, s1.pV, bevelUV, bevelUV, bevelUV, midOut);
+    pushTri(s0.pU, s1.pV, s1.pU, bevelUV, bevelUV, bevelUV, midOut);
+  });
+
+  // 12 pentagonal vertex caps
+  for (let vi = 0; vi < uniqueVerts.length; vi++) {
+    const corners = vertCorners[vi];
+    if (corners.length < 3) continue;
+    const vNorm = uniqueVerts[vi].clone().normalize();
+    const ref = Math.abs(vNorm.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const t1 = new THREE.Vector3().crossVectors(ref, vNorm).normalize();
+    const t2 = new THREE.Vector3().crossVectors(vNorm, t1).normalize();
+
+    const sorted = corners
+      .map((p) => {
+        const d = new THREE.Vector3().subVectors(p, uniqueVerts[vi]);
+        const angle = Math.atan2(d.dot(t2), d.dot(t1));
+        return { p, angle };
+      })
+      .sort((a, b) => a.angle - b.angle)
+      .map((x) => x.p);
+
+    for (let i = 1; i < sorted.length - 1; i++) {
+      pushTri(sorted[0], sorted[i], sorted[i + 1], bevelUV, bevelUV, bevelUV, vNorm);
+    }
+  }
+
+  const bevelCount = positions.length / 3 - bevelStart;
+  groups.push({ start: bevelStart, count: bevelCount, materialIndex: 20 });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  for (const g of groups) {
+    geometry.addGroup(g.start, g.count, g.materialIndex);
+  }
+
+  return { geometry, faces };
+}
+
+/**
+ * Computes the quaternion that rotates a given face's local frame (right, up, normal)
+ * directly toward the camera frame so the chosen numeral faces the viewer upright.
+ */
+function computeFaceTargetQuaternion(
+  face: FaceFrame,
+  cameraPos: THREE.Vector3,
+  restPos: THREE.Vector3,
+): THREE.Quaternion {
+  const dCam = new THREE.Vector3().subVectors(cameraPos, restPos).normalize();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const rCam = new THREE.Vector3().crossVectors(worldUp, dCam).normalize();
+  const uCam = new THREE.Vector3().crossVectors(dCam, rCam).normalize();
+
+  const mWorld = new THREE.Matrix4().makeBasis(rCam, uCam, dCam);
+  const mLocal = new THREE.Matrix4().makeBasis(face.right, face.up, face.normal);
+  const mLocalT = mLocal.clone().transpose();
+  const mTarget = new THREE.Matrix4().multiplyMatrices(mWorld, mLocalT);
+
+  return new THREE.Quaternion().setFromRotationMatrix(mTarget);
+}
+
+interface RollState {
+  active: boolean;
+  elapsed: number;
+  targetValue: number;
+  qStart: THREE.Quaternion;
+  qTarget: THREE.Quaternion;
+  spinAxis: THREE.Vector3;
+  spinAngle: number;
+  critBurst: number;
+  critGlow: number;
+  failGlow: number;
+  shakeTime: number;
+}
+
 export default function ArcaneTabletopScene3D({
   onRoll,
+  onRollStart,
   rollTrigger = 0,
   className = '',
 }: ArcaneTabletopScene3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onRollRef = useRef(onRoll);
   onRollRef.current = onRoll;
-
-  const spinRef = useRef<{ vx: number; vy: number; vz: number; flash: number; tint: number }>({
-    vx: 0,
-    vy: 0,
-    vz: 0,
-    flash: 0,
-    tint: 0xd4a853,
-  });
+  const onRollStartRef = useRef(onRollStart);
+  onRollStartRef.current = onRollStart;
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
-  const [displayRoll, setDisplayRoll] = useState<number | null>(null);
-  const [rollSeq, setRollSeq] = useState(0);
+  const [criticalBanner, setCriticalBanner] = useState<'nat20' | 'nat1' | null>(null);
 
-  const triggerRoll = useCallback(() => {
-    const value = Math.floor(Math.random() * 20) + 1;
-    const tint = value === 20 ? 0xffd97d : value === 1 ? 0xef4444 : 0xd4a853;
-    spinRef.current = {
-      vx: (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 6),
-      vy: 14 + Math.random() * 8,
-      vz: (Math.random() - 0.5) * 8,
-      flash: 1,
-      tint,
-    };
-    setDisplayRoll(value);
-    setRollSeq((s) => s + 1);
-    onRollRef.current?.(value);
+  const rollApiRef = useRef<((value?: number) => void) | null>(null);
+
+  const triggerRoll = useCallback((forcedValue?: number) => {
+    rollApiRef.current?.(forcedValue);
   }, []);
 
-  // Respond to external roll button triggers (skip initial 0)
   const prevTriggerRef = useRef(rollTrigger);
   useEffect(() => {
     if (rollTrigger !== prevTriggerRef.current) {
@@ -161,7 +575,7 @@ export default function ArcaneTabletopScene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
 
     const canvas = renderer.domElement;
     canvas.style.display = 'block';
@@ -173,188 +587,316 @@ export default function ArcaneTabletopScene3D({
 
     const width = container.clientWidth || 400;
     const height = container.clientHeight || 360;
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.9, 6.2);
-    camera.lookAt(0, -0.1, 0);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const restPos = new THREE.Vector3(0, REST_Y, 0);
+    camera.position.set(0, 0.72, 5.75);
+    camera.lookAt(0, -0.05, 0);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0x88b3a2, 0.7);
+    // ── Lighting: warm key + emerald rim + soft ambient + underglow ──
+    const ambientLight = new THREE.AmbientLight(0x88b3a2, 0.75);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.PointLight(0xffbe5c, 28, 18);
-    keyLight.position.set(3.2, 3.4, 3.8);
+    const keyLight = new THREE.PointLight(0xffc978, 36, 20);
+    keyLight.position.set(3.4, 3.6, 4.4);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x2dd4bf, 18, 16);
-    rimLight.position.set(-3.5, -1.5, 2.5);
+    const rimLight = new THREE.PointLight(0x34d399, 22, 18);
+    rimLight.position.set(-3.8, 1.1, -2.6);
     scene.add(rimLight);
 
-    const underGlow = new THREE.PointLight(0xd4a853, 14, 10);
-    underGlow.position.set(0, -2.2, 1.2);
+    const fillLight = new THREE.PointLight(0xe6c273, 12, 14);
+    fillLight.position.set(-2.6, -1.8, 3.6);
+    scene.add(fillLight);
+
+    const underGlow = new THREE.PointLight(0xd4a853, 3.8, 9);
+    underGlow.position.set(0, -2.2, -0.4);
     scene.add(underGlow);
 
-    // Root tilt group for gentle pointer parallax
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // ── Hero 3D D20 ───────────────────────────────────────────
-    const d20Group = new THREE.Group();
-    d20Group.position.set(0, 0.25, 0);
-    rootGroup.add(d20Group);
+    // ── Solid Beveled D20 with Engraved Golden Numbers 1–20 ──
+    const { geometry: d20Geo, faces } = createBeveledIcosahedron(1.38, BEVEL_INSET);
+    const faceTextures: THREE.CanvasTexture[] = [];
+    const faceMaterials: THREE.MeshPhysicalMaterial[] = [];
 
-    const d20Geo = new THREE.IcosahedronGeometry(1.38, 0);
-    const d20Mat = new THREE.MeshStandardMaterial({
-      color: 0x16382e,
-      metalness: 0.58,
-      roughness: 0.26,
-      flatShading: true,
-      emissive: 0x0b241c,
-      emissiveIntensity: 0.45,
-    });
-    const d20Mesh = new THREE.Mesh(d20Geo, d20Mat);
-    d20Group.add(d20Mesh);
-
-    const edgesGeo = new THREE.EdgesGeometry(d20Geo);
-    const edgesMat = new THREE.LineBasicMaterial({
-      color: 0xe6c273,
-      transparent: true,
-      opacity: 0.95,
-    });
-    const d20Edges = new THREE.LineSegments(edgesGeo, edgesMat);
-    d20Edges.scale.setScalar(1.004);
-    d20Group.add(d20Edges);
-
-    const coreGeo = new THREE.IcosahedronGeometry(0.88, 0);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0xd4a853,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.22,
-    });
-    const d20Core = new THREE.Mesh(coreGeo, coreMat);
-    d20Group.add(d20Core);
-
-    // Orbiting tiny golden star nodes around the d20
-    const orbitGroup = new THREE.Group();
-    orbitGroup.position.copy(d20Group.position);
-    rootGroup.add(orbitGroup);
-
-    const sparkGeo = new THREE.OctahedronGeometry(0.065, 0);
-    const sparkMat = new THREE.MeshBasicMaterial({
-      color: 0xf1d596,
-      transparent: true,
-      opacity: 0.9,
-    });
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const radius = 1.9 + (i % 2) * 0.28;
-      const node = new THREE.Mesh(sparkGeo, sparkMat);
-      node.position.set(
-        Math.cos(a) * radius,
-        Math.sin(a * 2) * 0.45,
-        Math.sin(a) * radius,
+    for (let i = 0; i < 20; i++) {
+      const tex = createFaceTexture(i + 1);
+      faceTextures.push(tex);
+      faceMaterials.push(
+        new THREE.MeshPhysicalMaterial({
+          map: tex,
+          metalness: 0.28,
+          roughness: 0.42,
+          clearcoat: 0.34,
+          clearcoatRoughness: 0.32,
+          emissive: new THREE.Color(0x0b221a),
+          emissiveIntensity: 0.16,
+        }),
       );
-      orbitGroup.add(node);
     }
 
-    // ── Procedural Arcane Runic Pedestal ──────────────────────
+    const bevelMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0d261e,
+      metalness: 0.42,
+      roughness: 0.34,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.28,
+      emissive: new THREE.Color(0x1f1909),
+      emissiveIntensity: 0.16,
+    });
+    faceMaterials.push(bevelMat);
+
+    const d20Mesh = new THREE.Mesh(d20Geo, faceMaterials);
+    const d20Group = new THREE.Group();
+    d20Group.position.set(0, REST_Y, 0);
+    d20Group.add(d20Mesh);
+    rootGroup.add(d20Group);
+
+    // Subtle crisp golden outer wireframe highlights on the beveled shell
+    const faceQuaternions: THREE.Quaternion[] = faces.map((f) =>
+      computeFaceTargetQuaternion(f, camera.position, restPos),
+    );
+
+    // Start with face 20 facing the camera cleanly
+    d20Group.quaternion.copy(faceQuaternions[19]);
+
+    // ── Thin Ring Behind the D20 (never crosses in front of numbers) ──
+    const ringGeo = new THREE.TorusGeometry(2.15, 0.009, 12, 128);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xd4a853,
+      transparent: true,
+      opacity: 0.48,
+    });
+    const backRing = new THREE.Mesh(ringGeo, ringMat);
+    backRing.position.set(0, REST_Y, -1.35);
+    rootGroup.add(backRing);
+
+    // ── Procedural Arcane Runic Pedestal + Contact Shadow ─────
     const runicTexture = createRunicCircleTexture();
-    const pedestalGeo = new THREE.PlaneGeometry(4.8, 4.8);
+    const pedestalGeo = new THREE.PlaneGeometry(4.5, 4.5);
     const pedestalMat = new THREE.MeshBasicMaterial({
       map: runicTexture,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      opacity: 0.75,
+      opacity: 0.72,
     });
     const pedestalMesh = new THREE.Mesh(pedestalGeo, pedestalMat);
     pedestalMesh.rotation.x = -Math.PI / 2;
     pedestalMesh.position.y = -1.65;
     rootGroup.add(pedestalMesh);
 
-    const ring1Geo = new THREE.TorusGeometry(2.05, 0.018, 12, 96);
-    const ring1Mat = new THREE.MeshBasicMaterial({
-      color: 0xd4a853,
+    const shadowTexture = createContactShadowTexture();
+    const shadowGeo = new THREE.PlaneGeometry(2.9, 2.9);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTexture,
       transparent: true,
-      opacity: 0.55,
+      depthWrite: false,
+      opacity: 0.75,
     });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.x = Math.PI * 0.42;
-    ring1.rotation.y = 0.25;
-    ring1.position.y = -0.15;
-    rootGroup.add(ring1);
+    const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+    shadowMesh.rotation.x = -Math.PI / 2;
+    shadowMesh.position.y = -1.63;
+    rootGroup.add(shadowMesh);
 
-    const ring2Geo = new THREE.TorusGeometry(2.35, 0.012, 12, 96);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: 0xd4a853,
-      transparent: true,
-      opacity: 0.3,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.x = Math.PI * 0.58;
-    ring2.rotation.z = -0.35;
-    ring2.position.y = -0.25;
-    rootGroup.add(ring2);
-
-    // ── 3D Floating Embers / Arcane Dust ──────────────────────
-    const particleCount = isMobile ? 70 : 180;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const speeds = new Float32Array(particleCount);
+    // ── Ambient Floating Arcane Dust ──────────────────────────
+    const particleCount = isMobile ? 50 : 120;
+    const dustPos = new Float32Array(particleCount * 3);
+    const dustCol = new Float32Array(particleCount * 3);
+    const dustSpeed = new Float32Array(particleCount);
     const goldColor = new THREE.Color(0xe8c474);
     const emeraldColor = new THREE.Color(0x52b788);
 
     for (let i = 0; i < particleCount; i++) {
-      const r = 1.2 + Math.random() * 2.8;
+      const r = 1.65 + Math.random() * 2.4;
       const theta = Math.random() * Math.PI * 2;
-      positions[i * 3] = Math.cos(theta) * r;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 4.8;
-      positions[i * 3 + 2] = Math.sin(theta) * r;
-      speeds[i] = 0.25 + Math.random() * 0.55;
-
-      const c = Math.random() > 0.38 ? goldColor : emeraldColor;
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
+      dustPos[i * 3] = Math.cos(theta) * r;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 4.4;
+      dustPos[i * 3 + 2] = Math.sin(theta) * r - 0.4;
+      dustSpeed[i] = 0.22 + Math.random() * 0.48;
+      const c = Math.random() > 0.36 ? goldColor : emeraldColor;
+      dustCol[i * 3] = c.r;
+      dustCol[i * 3 + 1] = c.g;
+      dustCol[i * 3 + 2] = c.b;
     }
 
-    const particlesGeo = new THREE.BufferGeometry();
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const particlesMat = new THREE.PointsMaterial({
-      size: 0.055,
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.048,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const particles = new THREE.Points(particlesGeo, particlesMat);
-    rootGroup.add(particles);
+    const dust = new THREE.Points(dustGeo, dustMat);
+    rootGroup.add(dust);
 
-    // Pointer parallax target
-    let targetRotX = 0;
-    let targetRotY = 0;
+    // ── Critical Nat 20 Burst Particles ───────────────────────
+    const burstCount = isMobile ? 36 : 72;
+    const burstPositions = new Float32Array(burstCount * 3);
+    const burstVelocities: THREE.Vector3[] = [];
+    for (let i = 0; i < burstCount; i++) {
+      burstPositions[i * 3] = 0;
+      burstPositions[i * 3 + 1] = REST_Y;
+      burstPositions[i * 3 + 2] = 0;
+      const dir = new THREE.Vector3(
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 0.6,
+        Math.random() * 2 - 1,
+      ).normalize();
+      burstVelocities.push(dir.multiplyScalar(1.8 + Math.random() * 2.2));
+    }
+    const burstGeo = new THREE.BufferGeometry();
+    burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPositions, 3));
+    const burstMat = new THREE.PointsMaterial({
+      color: 0xffe699,
+      size: 0.085,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const burstPoints = new THREE.Points(burstGeo, burstMat);
+    rootGroup.add(burstPoints);
+
+    // ── Roll & Interaction State ──────────────────────────────
+    const rollState: RollState = {
+      active: false,
+      elapsed: 0,
+      targetValue: 20,
+      qStart: new THREE.Quaternion(),
+      qTarget: faceQuaternions[19].clone(),
+      spinAxis: new THREE.Vector3(1, 0.7, 0.3).normalize(),
+      spinAngle: Math.PI * 6,
+      critBurst: 0,
+      critGlow: 0,
+      failGlow: 0,
+      shakeTime: 0,
+    };
+
+    const launchCritBurst = () => {
+      const attr = burstGeo.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < burstCount; i++) {
+        attr.setXYZ(i, 0, REST_Y, 0.2);
+      }
+      attr.needsUpdate = true;
+      rollState.critBurst = 1;
+      rollState.critGlow = CRIT_GLOW_DURATION_S;
+      burstMat.opacity = 1;
+    };
+
+    const startRoll = (forcedValue?: number) => {
+      const value =
+        forcedValue && forcedValue >= 1 && forcedValue <= 20
+          ? Math.floor(forcedValue)
+          : Math.floor(Math.random() * 20) + 1;
+
+      setCriticalBanner(null);
+      rollState.critGlow = 0;
+      rollState.failGlow = 0;
+      rollState.shakeTime = 0;
+      rollState.targetValue = value;
+      rollState.qTarget.copy(faceQuaternions[value - 1]);
+
+      if (prefersReducedMotion) {
+        rollState.active = false;
+        d20Group.quaternion.copy(rollState.qTarget);
+        d20Group.position.set(0, REST_Y, 0);
+        if (value === 20) {
+          setCriticalBanner('nat20');
+          rollState.critGlow = CRIT_GLOW_DURATION_S;
+        } else if (value === 1) {
+          setCriticalBanner('nat1');
+          rollState.failGlow = CRIT_GLOW_DURATION_S;
+        }
+        onRollRef.current?.(value);
+        return;
+      }
+
+      onRollStartRef.current?.();
+      rollState.active = true;
+      rollState.elapsed = 0;
+      rollState.qStart.copy(d20Group.quaternion);
+      rollState.spinAxis
+        .set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1)
+        .normalize();
+      if (rollState.spinAxis.lengthSq() < 0.01) {
+        rollState.spinAxis.set(1, 0.6, 0.2).normalize();
+      }
+      rollState.spinAngle = Math.PI * (6 + Math.floor(Math.random() * 2) * 2);
+    };
+
+    rollApiRef.current = startRoll;
+
+    // ── Drag to Rotate & Click to Roll ────────────────────────
+    let pointerDown = false;
+    let pointerMoved = false;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let userDragging = false;
+    const worldYAxis = new THREE.Vector3(0, 1, 0);
+    const worldXAxis = new THREE.Vector3(1, 0, 0);
+    const dragQuatY = new THREE.Quaternion();
+    const dragQuatX = new THREE.Quaternion();
+
+    const handlePointerDown = (e: PointerEvent) => {
+      pointerDown = true;
+      pointerMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (prefersReducedMotion) return;
-      const rect = container.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      targetRotY = nx * 0.24;
-      targetRotX = ny * 0.14;
+      if (!pointerDown) return;
+      const totalDx = e.clientX - startX;
+      const totalDy = e.clientY - startY;
+      if (!pointerMoved && Math.hypot(totalDx, totalDy) > 6) {
+        pointerMoved = true;
+        userDragging = true;
+        // Stop an in-progress roll if the user starts manually inspecting
+        if (rollState.active) {
+          rollState.active = false;
+          d20Group.position.set(0, REST_Y, 0);
+        }
+      }
+      if (pointerMoved) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        dragQuatY.setFromAxisAngle(worldYAxis, dx * 0.011);
+        dragQuatX.setFromAxisAngle(worldXAxis, dy * 0.011);
+        d20Group.quaternion.premultiply(dragQuatY);
+        d20Group.quaternion.premultiply(dragQuatX);
+        d20Group.quaternion.normalize();
+      }
     };
 
-    const handlePointerLeave = () => {
-      targetRotX = 0;
-      targetRotY = 0;
+    const handlePointerUp = (e: PointerEvent) => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      userDragging = false;
+      canvas.releasePointerCapture?.(e.pointerId);
+      if (!pointerMoved) {
+        startRoll();
+      }
     };
 
-    container.addEventListener('pointermove', handlePointerMove);
-    container.addEventListener('pointerleave', handlePointerLeave);
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
 
-    // Responsive sizing
+    // ── Responsive Resize ─────────────────────────────────────
     const resize = () => {
       const w = container.clientWidth || 1;
       const h = container.clientHeight || 1;
@@ -367,92 +909,196 @@ export default function ArcaneTabletopScene3D({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
 
-    // Animation loop
+    // ── Pause animation when offscreen or tab hidden ──────────
+    let isVisible = true;
+    let isPageVisible = !document.hidden;
     let frameId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
 
+    const qInterp = new THREE.Quaternion();
+    const qSpin = new THREE.Quaternion();
+
     const renderFrame = (now: number) => {
+      if (!isVisible || !isPageVisible) {
+        frameId = 0;
+        return;
+      }
+
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       elapsed += dt;
 
-      const spin = spinRef.current;
+      let heightOffset = 0;
+      let shakeX = 0;
+      let shakeY = 0;
 
-      // D20 roll burst damping + gentle idle rotation
-      if (!prefersReducedMotion || spin.flash > 0.01) {
-        d20Group.rotation.y += (prefersReducedMotion ? 0 : 0.36 * dt) + spin.vy * dt;
-        d20Group.rotation.x += (prefersReducedMotion ? 0 : 0.18 * dt) + spin.vx * dt;
-        d20Group.rotation.z += spin.vz * dt;
-        d20Core.rotation.y -= 0.48 * dt;
-        d20Core.rotation.x += 0.22 * dt;
+      if (rollState.active) {
+        rollState.elapsed += dt;
+        const t = Math.min(rollState.elapsed / ROLL_DURATION_S, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+
+        // Bounce height decaying smoothly to 0 at t = 1
+        heightOffset = Math.abs(Math.sin(t * Math.PI * 2.5)) * Math.pow(1 - t, 1.45) * 0.92;
+
+        // Slerp toward exact target face quaternion + extra spin decaying to 0 at t = 1
+        qInterp.slerpQuaternions(rollState.qStart, rollState.qTarget, eased);
+        const remainingSpin = rollState.spinAngle * (1 - eased);
+        qSpin.setFromAxisAngle(rollState.spinAxis, remainingSpin);
+        d20Group.quaternion.multiplyQuaternions(qSpin, qInterp).normalize();
+
+        if (t >= 1) {
+          rollState.active = false;
+          d20Group.quaternion.copy(rollState.qTarget);
+          heightOffset = 0;
+          if (rollState.targetValue === 20) {
+            setCriticalBanner('nat20');
+            launchCritBurst();
+          } else if (rollState.targetValue === 1) {
+            setCriticalBanner('nat1');
+            rollState.failGlow = CRIT_GLOW_DURATION_S;
+            rollState.shakeTime = SHAKE_DURATION_S;
+          }
+          onRollRef.current?.(rollState.targetValue);
+        }
+      } else if (!prefersReducedMotion && !userDragging) {
+        // Gentle idle bob so the dice rests cleanly facing the camera
+        heightOffset = Math.sin(elapsed * 1.45) * 0.07;
       }
 
-      const damping = Math.exp(-3.1 * dt);
-      spin.vx *= damping;
-      spin.vy *= damping;
-      spin.vz *= damping;
-      spin.flash = Math.max(0, spin.flash - dt * 1.8);
+      // Nat 1 gentle damped shake
+      if (rollState.shakeTime > 0) {
+        rollState.shakeTime = Math.max(0, rollState.shakeTime - dt);
+        const ratio = rollState.shakeTime / SHAKE_DURATION_S;
+        const amp = ratio * 0.11;
+        shakeX = Math.sin(elapsed * 62) * amp;
+        shakeY = Math.cos(elapsed * 54) * amp * 0.5;
+      }
 
-      // Subtle light flash & critical tint when rolled
-      keyLight.intensity = 28 + spin.flash * 26;
-      underGlow.color.setHex(spin.flash > 0.05 ? spin.tint : 0xd4a853);
-      underGlow.intensity = 14 + spin.flash * (spin.tint === 0xd4a853 ? 20 : 34);
-      d20Mat.emissiveIntensity = 0.45 + spin.flash * 0.5;
+      d20Group.position.set(shakeX, REST_Y + heightOffset + shakeY, 0);
 
-      // Gentle float
+      // Update contact shadow based on die height above the circle
+      const shadowScale = Math.max(0.55, 1 - heightOffset * 0.32);
+      shadowMesh.scale.set(shadowScale, shadowScale, 1);
+      shadowMat.opacity = Math.max(0.28, 0.78 - heightOffset * 0.42);
+
+      // Critical 20 golden glow vs Nat 1 crimson tint
+      if (rollState.critGlow > 0) {
+        rollState.critGlow = Math.max(0, rollState.critGlow - dt);
+        const k = Math.min(1, rollState.critGlow / 0.8);
+        keyLight.color.setHex(0xffe194);
+        keyLight.intensity = 36 + k * 30;
+        underGlow.color.setHex(0xffd97d);
+        underGlow.intensity = 3.8 + k * 14;
+        bevelMat.emissive.setHex(0x6e4f12);
+        bevelMat.emissiveIntensity = 0.2 + k * 0.55;
+        ringMat.color.setHex(0xffe399);
+        ringMat.opacity = 0.48 + k * 0.45;
+      } else if (rollState.failGlow > 0) {
+        rollState.failGlow = Math.max(0, rollState.failGlow - dt);
+        const k = Math.min(1, rollState.failGlow / 0.8);
+        keyLight.color.setHex(0xef4444);
+        keyLight.intensity = 36 + k * 22;
+        underGlow.color.setHex(0xdc2626);
+        underGlow.intensity = 3.8 + k * 14;
+        bevelMat.emissive.setHex(0x5c1111);
+        bevelMat.emissiveIntensity = 0.2 + k * 0.5;
+        ringMat.color.setHex(0xef4444);
+        ringMat.opacity = 0.48 + k * 0.32;
+      } else {
+        keyLight.color.setHex(0xffc978);
+        keyLight.intensity = 36;
+        underGlow.color.setHex(0xd4a853);
+        underGlow.intensity = 3.8;
+        bevelMat.emissive.setHex(0x1f1909);
+        bevelMat.emissiveIntensity = 0.16;
+        ringMat.color.setHex(0xd4a853);
+        ringMat.opacity = 0.48;
+      }
+
+      // Nat 20 particle burst update
+      if (rollState.critBurst > 0) {
+        rollState.critBurst = Math.max(0, rollState.critBurst - dt * 0.72);
+        const posAttr = burstGeo.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < burstCount; i++) {
+          const v = burstVelocities[i];
+          posAttr.setXYZ(
+            i,
+            posAttr.getX(i) + v.x * dt * (0.4 + rollState.critBurst * 0.8),
+            posAttr.getY(i) + v.y * dt * (0.4 + rollState.critBurst * 0.8),
+            posAttr.getZ(i) + v.z * dt * (0.4 + rollState.critBurst * 0.8),
+          );
+        }
+        posAttr.needsUpdate = true;
+        burstMat.opacity = rollState.critBurst;
+      }
+
+      // Subtle pedestal & ambient dust motion
       if (!prefersReducedMotion) {
-        d20Group.position.y = 0.25 + Math.sin(elapsed * 1.4) * 0.12;
-        orbitGroup.position.y = d20Group.position.y;
-        orbitGroup.rotation.y += 0.28 * dt;
-        orbitGroup.rotation.z = Math.sin(elapsed * 0.6) * 0.12;
-        pedestalMesh.rotation.z += 0.12 * dt;
-        ring1.rotation.z += 0.24 * dt;
-        ring2.rotation.z -= 0.18 * dt;
-
-        // Drift particles upward and wrap
-        const posAttr = particlesGeo.getAttribute('position') as THREE.BufferAttribute;
+        pedestalMesh.rotation.z += 0.09 * dt;
+        const posAttr = dustGeo.getAttribute('position') as THREE.BufferAttribute;
         for (let i = 0; i < particleCount; i++) {
-          let y = posAttr.getY(i) + speeds[i] * dt;
-          if (y > 2.4) y = -2.4;
+          let y = posAttr.getY(i) + dustSpeed[i] * dt;
+          if (y > 2.2) y = -2.2;
           posAttr.setY(i, y);
         }
         posAttr.needsUpdate = true;
       }
 
-      // Smooth pointer parallax easing
-      rootGroup.rotation.x += (targetRotX - rootGroup.rotation.x) * Math.min(1, dt * 5);
-      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * Math.min(1, dt * 5);
-
       renderer.render(scene, camera);
       frameId = requestAnimationFrame(renderFrame);
     };
 
-    frameId = requestAnimationFrame(renderFrame);
+    const ensureRunning = () => {
+      if (isVisible && isPageVisible && !frameId) {
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) ensureRunning();
+      },
+      { threshold: 0.05 },
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) ensureRunning();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    ensureRunning();
 
     return () => {
-      cancelAnimationFrame(frameId);
+      rollApiRef.current = null;
+      if (frameId) cancelAnimationFrame(frameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver.disconnect();
-      container.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
 
       d20Geo.dispose();
-      d20Mat.dispose();
-      edgesGeo.dispose();
-      edgesMat.dispose();
-      coreGeo.dispose();
-      coreMat.dispose();
-      sparkGeo.dispose();
-      sparkMat.dispose();
+      faceTextures.forEach((t) => t.dispose());
+      faceMaterials.forEach((m) => m.dispose());
+      ringGeo.dispose();
+      ringMat.dispose();
       runicTexture.dispose();
       pedestalGeo.dispose();
       pedestalMat.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
-      particlesGeo.dispose();
-      particlesMat.dispose();
+      shadowTexture.dispose();
+      shadowGeo.dispose();
+      shadowMat.dispose();
+      dustGeo.dispose();
+      dustMat.dispose();
+      burstGeo.dispose();
+      burstMat.dispose();
       renderer.dispose();
 
       if (canvas.parentNode === container) {
@@ -461,83 +1107,13 @@ export default function ArcaneTabletopScene3D({
     };
   }, []);
 
-  const rollOverlay =
-    displayRoll !== null ? (
-      <div
-        key={rollSeq}
-        aria-live="polite"
-        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-20"
-      >
-        <div
-          className={`relative flex flex-col items-center justify-center transition-all duration-300 motion-reduce:animate-none ${
-            displayRoll === 20
-              ? 'animate-[bounce_0.6s_ease-out_1]'
-              : displayRoll === 1
-                ? 'animate-[pulse_0.45s_ease-in-out_2]'
-                : 'animate-[fade-in_0.25s_ease-out_1]'
-          }`}
-        >
-          {/* Halo ring for Nat 20 / Nat 1 */}
-          {displayRoll === 20 && (
-            <span
-              aria-hidden="true"
-              className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-[#ffd97d]/80 shadow-[0_0_40px_rgba(255,217,125,0.65),inset_0_0_24px_rgba(255,217,125,0.3)] animate-ping motion-reduce:animate-none"
-              style={{ animationDuration: '1.4s', animationIterationCount: 1 }}
-            />
-          )}
-          {displayRoll === 1 && (
-            <span
-              aria-hidden="true"
-              className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-red-400/80 shadow-[0_0_40px_rgba(239,68,68,0.65),inset_0_0_24px_rgba(239,68,68,0.3)] animate-ping motion-reduce:animate-none"
-              style={{ animationDuration: '1.1s', animationIterationCount: 1 }}
-            />
-          )}
-
-          {/* Crisp number badge centered over the d20 */}
-          <div
-            className={`flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full backdrop-blur-xs border ${
-              displayRoll === 20
-                ? 'bg-[#2a210c]/75 border-[#ffd97d]/85 shadow-[0_0_32px_rgba(255,217,125,0.55)]'
-                : displayRoll === 1
-                  ? 'bg-[#2d0c0c]/75 border-red-400/80 shadow-[0_0_32px_rgba(239,68,68,0.5)]'
-                  : 'bg-[#0c1412]/65 border-[#d4a853]/45 shadow-[0_6px_24px_rgba(0,0,0,0.55)]'
-            }`}
-          >
-            <span
-              className={`text-5xl sm:text-6xl font-bold leading-none tabular-nums ${
-                displayRoll === 20
-                  ? 'text-[#ffe699] drop-shadow-[0_0_16px_rgba(255,217,125,0.9)]'
-                  : displayRoll === 1
-                    ? 'text-red-300 drop-shadow-[0_0_14px_rgba(239,68,68,0.85)]'
-                    : 'text-[#f7efe0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]'
-              }`}
-              style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
-            >
-              {displayRoll}
-            </span>
-          </div>
-
-          {displayRoll === 20 && (
-            <span className="mt-2.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] text-[#1a1406] bg-linear-to-r from-[#f8d775] via-[#ffe8a3] to-[#f8d775] shadow-[0_0_20px_rgba(255,217,125,0.6)]">
-              CRÍTICO NATURAL!
-            </span>
-          )}
-          {displayRoll === 1 && (
-            <span className="mt-2.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_20px_rgba(239,68,68,0.55)]">
-              FALHA CRÍTICA!
-            </span>
-          )}
-        </div>
-      </div>
-    ) : null;
-
   if (webglUnavailable) {
     return (
       <div
         role="button"
         tabIndex={0}
-        aria-label="Rolar dado d20 em 3D"
-        onClick={triggerRoll}
+        aria-label="Rolar dado d20"
+        onClick={() => triggerRoll()}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -559,30 +1135,42 @@ export default function ArcaneTabletopScene3D({
           alt="Arcanasheet"
           className="relative w-32 h-32 object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
         />
-        {rollOverlay}
       </div>
     );
   }
 
   return (
-    <div
-      className={`relative w-full h-full ${className}`}
-    >
+    <div className={`relative w-full h-full ${className}`}>
       <div
         ref={containerRef}
         role="button"
         tabIndex={0}
-        aria-label="Rolar dado d20 em 3D"
-        onClick={triggerRoll}
+        aria-label="Dado d20 em 3D: clique para rolar ou arraste para girar"
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             triggerRoll();
           }
         }}
-        className="w-full h-full cursor-pointer select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+        style={{ touchAction: 'pan-y' }}
+        className="w-full h-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
       />
-      {rollOverlay}
+
+      {/* Discreet top banner for Nat 20 / Nat 1 without covering the 3D face */}
+      {criticalBanner === 'nat20' && (
+        <div className="pointer-events-none absolute inset-x-0 top-3.5 flex justify-center z-20">
+          <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-[0.14em] text-[#1a1406] bg-linear-to-r from-[#f8d775] via-[#ffe8a3] to-[#f8d775] shadow-[0_0_22px_rgba(255,217,125,0.65)]">
+            CRÍTICO NATURAL!
+          </span>
+        </div>
+      )}
+      {criticalBanner === 'nat1' && (
+        <div className="pointer-events-none absolute inset-x-0 top-3.5 flex justify-center z-20">
+          <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-[0.14em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_22px_rgba(239,68,68,0.55)]">
+            FALHA CRÍTICA!
+          </span>
+        </div>
+      )}
     </div>
   );
 }
