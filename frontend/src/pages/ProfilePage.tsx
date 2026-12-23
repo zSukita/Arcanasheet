@@ -975,18 +975,18 @@ export default function ProfilePage() {
         </section>
 
         {/* ── Appearance + Preferences ── */}
-        <section className="glass-panel p-6 space-y-6">
+        <section className="bg-canvas border border-ink-muted/20 rounded-cozy p-6 space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold text-brand-ink">Aparência</h2>
-              <p className="text-xs text-warm-gray mt-0.5">
+              <p className="text-[13px] text-ink-secondary mt-0.5">
                 Escolha seu tema e fonte — salvos automaticamente na sua conta.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {prefsSaving && <Loader2 className="w-3.5 h-3.5 animate-spin text-warm-gray" />}
+              {prefsSaving && <Loader2 className="w-3.5 h-3.5 animate-spin text-ink-secondary" />}
               {prefsSaved && !prefsSaving && (
-                <p className="text-xs text-brand-ink flex items-center gap-1">
+                <p className="text-[13px] text-brand-ink flex items-center gap-1">
                   <CheckCircle className="w-3.5 h-3.5" /> Salvo
                 </p>
               )}

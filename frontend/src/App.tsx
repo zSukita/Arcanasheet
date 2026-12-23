@@ -410,7 +410,7 @@ export function WelcomePage() {
                     !isRolling && lastRoll === 20
                       ? 'text-[#ffe8a3] bg-[#36280a]/90 border-[#e3be71]/70 shadow-[0_0_16px_rgba(212,168,83,0.35)]'
                       : !isRolling && lastRoll === 1
-                        ? 'text-red-100 bg-red-950/90 border-red-400/60'
+                        ? 'text-[#fee2e2] bg-[#450a0a]/90 border-[#f87171]/60'
                         : 'text-[#e2ece6] bg-[#121e1a]/90 border-[#d4a853]/25'
                   }`}
                 >

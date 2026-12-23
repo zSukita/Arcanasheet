@@ -2361,10 +2361,10 @@ export default function AdminPage() {
 
         {/* ===== APPEARANCE TAB ===== */}
         {activeTab === 'appearance' && (
-          <div role="tabpanel" id="tabpanel-appearance" aria-labelledby="tab-appearance" className="max-w-3xl space-y-6">
+          <div role="tabpanel" id="tabpanel-appearance" aria-labelledby="tab-appearance" className="max-w-4xl bg-canvas rounded-cozy p-1 space-y-6">
             <div>
               <h2 className="text-xl font-semibold text-brand-ink">Tema Padrão e Identidade Visual</h2>
-              <p className="text-sm text-warm-gray mt-1">
+              <p className="text-sm text-ink-secondary mt-1">
                 O tema padrão é exibido na página de login e aplicado a novos usuários.
                 Cada usuário pode escolher seu próprio tema em seu <span className="font-medium">Perfil</span>.
                 Logo, favicon e mascote continuam válidos para toda a instância.

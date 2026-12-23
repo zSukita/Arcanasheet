@@ -210,8 +210,8 @@
 }
 
 @utility glass-panel {
-  /* Glassmorphism Panel */
-  @apply bg-white/10 backdrop-blur-cozy border border-white/20 rounded-cozy shadow-lg;
+  /* Theme-aware panel surface (no fixed white/gray tint) */
+  @apply bg-surface/90 backdrop-blur-cozy border border-ink-muted/25 rounded-cozy shadow-lg;
 }
 
 @utility btn-primary {

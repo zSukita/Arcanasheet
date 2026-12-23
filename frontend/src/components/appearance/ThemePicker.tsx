@@ -17,6 +17,7 @@ import {
   buildCustomThemeColors,
   hexToRgbChannels,
   type FontOption,
+  type ThemeDefinition,
 } from '../../themes';
 import { contrastRatioChannels, AA_TEXT } from '../../utils/color';
 
@@ -49,6 +50,11 @@ export const DEFAULT_CUSTOM_COLORS: ThemePickerColors = {
   text: '#3A2E26',
 };
 
+function rgbChannels(channels: string): string {
+  const [r, g, b] = channels.split(' ');
+  return `rgb(${r},${g},${b})`;
+}
+
 export default function ThemePicker({
   themeId,
   fontId,
@@ -56,6 +62,9 @@ export default function ThemePicker({
   onChange,
   livePreview = true,
 }: ThemePickerProps) {
+  const lightThemes = PRESET_THEMES.filter((t) => t.category !== 'dark');
+  const darkThemes = PRESET_THEMES.filter((t) => t.category === 'dark');
+
   const previewCustom = (next: ThemePickerColors) => {
     if (!livePreview) return;
     applyThemeColors(
@@ -69,7 +78,7 @@ export default function ThemePicker({
   };
 
   const handlePreset = (id: string) => {
-    const theme = PRESET_THEMES.find(t => t.id === id);
+    const theme = PRESET_THEMES.find((t) => t.id === id);
     if (theme && livePreview) applyThemeColors(theme.colors);
     onChange({ themeId: id, fontId, customColors });
   };
@@ -90,168 +99,189 @@ export default function ThemePicker({
     onChange({ themeId, fontId: font.id, customColors });
   };
 
-  return (
-    <>
-      {/* Theme Picker */}
-      <section className="glass-panel p-6 space-y-4">
-        <div className="flex items-center gap-2 pb-2 border-b border-warm-gray/20">
-          <Palette className="w-4 h-4 text-accent-ink" />
-          <h3 className="font-semibold text-brand-ink text-sm">Tema de cores</h3>
+  const renderPresetCard = (theme: ThemeDefinition) => {
+    const isSelected = themeId === theme.id;
+    const brandColor = rgbChannels(theme.colors.brand);
+    const accentColor = rgbChannels(theme.colors.accent);
+    const bgColor = rgbChannels(theme.colors.bgBase);
+    const inkColor = rgbChannels(theme.colors.ink);
+    const secondaryColor = rgbChannels(theme.colors.inkSecondary);
+    const [inkR, inkG, inkB] = theme.colors.ink.split(' ');
+
+    return (
+      <button
+        key={theme.id}
+        type="button"
+        onClick={() => handlePreset(theme.id)}
+        className={`relative p-3.5 rounded-cozy border-2 text-left transition-all ${
+          isSelected
+            ? 'border-brand shadow-md ring-2 ring-brand/30'
+            : 'border-ink-muted/25 hover:border-ink-muted/50'
+        }`}
+        style={{ backgroundColor: bgColor }}
+        aria-pressed={isSelected}
+      >
+        <div className="flex gap-1.5 mb-2.5">
+          <span
+            className="w-5 h-5 rounded-full border"
+            style={{ backgroundColor: brandColor, borderColor: `rgba(${inkR},${inkG},${inkB},0.25)` }}
+          />
+          <span
+            className="w-5 h-5 rounded-full border"
+            style={{ backgroundColor: accentColor, borderColor: `rgba(${inkR},${inkG},${inkB},0.25)` }}
+          />
+          <span
+            className="w-5 h-5 rounded-full border"
+            style={{ backgroundColor: inkColor, borderColor: `rgba(${inkR},${inkG},${inkB},0.25)` }}
+          />
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {PRESET_THEMES.map(theme => {
-            const isSelected = themeId === theme.id;
-            const [brandR, brandG, brandB] = theme.colors.brand.split(' ');
-            const [accentR, accentG, accentB] = theme.colors.accent.split(' ');
-            const [bgR, bgG, bgB] = theme.colors.bgBase.split(' ');
-            const [inkR, inkG, inkB] = theme.colors.ink.split(' ');
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                onClick={() => handlePreset(theme.id)}
-                className={`relative p-3 rounded-cozy border-2 text-left transition-all ${
-                  isSelected
-                    ? 'border-moss-green shadow-md ring-2 ring-moss-green/30'
-                    : 'border-warm-gray/20 hover:border-warm-gray/40'
-                }`}
-                style={{ backgroundColor: `rgb(${bgR},${bgG},${bgB})` }}
-                aria-pressed={isSelected}
-              >
-                <div className="flex gap-1.5 mb-2">
-                  <span
-                    className="w-5 h-5 rounded-full border border-black/10"
-                    style={{ backgroundColor: `rgb(${brandR},${brandG},${brandB})` }}
-                  />
-                  <span
-                    className="w-5 h-5 rounded-full border border-black/10"
-                    style={{ backgroundColor: `rgb(${accentR},${accentG},${accentB})` }}
-                  />
-                  <span
-                    className="w-5 h-5 rounded-full border border-black/10"
-                    style={{ backgroundColor: `rgb(${inkR},${inkG},${inkB})` }}
-                  />
-                </div>
-                <p
-                  className="text-xs font-medium"
-                  style={{ color: `rgb(${inkR},${inkG},${inkB})` }}
-                >
-                  {theme.name}
-                </p>
-                <p
-                  className="text-[10px] mt-0.5 leading-tight"
-                  style={{ color: `rgb(${inkR},${inkG},${inkB}, 0.6)` }}
-                >
-                  {theme.description}
-                </p>
-                {isSelected && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-moss-green text-brand-text flex items-center justify-center text-[10px]">
-                    ✓
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          {/* Custom theme option */}
-          <button
-            type="button"
-            onClick={handleCustom}
-            className={`relative p-3 rounded-cozy border-2 border-dashed text-left transition-all ${
-              themeId === 'custom'
-                ? 'border-moss-green shadow-md ring-2 ring-moss-green/30'
-                : 'border-warm-gray/30 hover:border-warm-gray/50'
-            }`}
-            aria-pressed={themeId === 'custom'}
-          >
-            <div className="flex gap-1.5 mb-2">
-              <span
-                className="w-5 h-5 rounded-full border border-black/10"
-                style={{ backgroundColor: customColors.primary }}
-              />
-              <span
-                className="w-5 h-5 rounded-full border border-black/10"
-                style={{ backgroundColor: customColors.accent }}
-              />
-              <span
-                className="w-5 h-5 rounded-full border border-black/10"
-                style={{ backgroundColor: customColors.text }}
-              />
-            </div>
-            <p className="text-xs font-medium text-charcoal">Personalizado</p>
-            <p className="text-[10px] mt-0.5 text-warm-gray leading-tight">
-              Escolha suas próprias cores
-            </p>
-            {themeId === 'custom' && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-moss-green text-brand-text flex items-center justify-center text-[10px]">
-                ✓
-              </span>
-            )}
-          </button>
-        </div>
-
-        {/* Custom color pickers */}
-        {themeId === 'custom' && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-warm-gray/20">
-            {([
-              ['primary', 'Primária'],
-              ['accent', 'Destaque'],
-              ['background', 'Fundo'],
-              ['text', 'Texto'],
-            ] as const).map(([key, label]) => (
-              <div key={key}>
-                <label className="block text-xs text-warm-gray mb-1">{label}</label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={customColors[key]}
-                    onChange={e => handleCustomColor(key, e.target.value)}
-                    className="w-8 h-8 rounded-sm cursor-pointer border border-warm-gray/30"
-                    aria-label={`Cor de ${label.toLowerCase()}`}
-                  />
-                  <span className="text-xs text-warm-gray font-mono">
-                    {customColors[key]}
-                  </span>
-                </div>
-              </div>
-            ))}
-            <ContrastReport colors={customColors} />
-          </div>
+        <p
+          className="text-sm font-semibold leading-snug"
+          style={{ color: inkColor }}
+        >
+          {theme.name}
+        </p>
+        <p
+          className="text-[13px] mt-1 leading-snug"
+          style={{ color: secondaryColor }}
+        >
+          {theme.description}
+        </p>
+        {isSelected && (
+          <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-brand text-brand-text flex items-center justify-center text-[13px] font-bold">
+            ✓
+          </span>
         )}
+      </button>
+    );
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Theme Picker — rendered directly on the theme canvas (no nested gray boxes) */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-2 pb-2 border-b border-ink-muted/25">
+          <Palette className="w-4 h-4 text-accent-ink" />
+          <h3 className="font-semibold text-brand-ink text-base">Tema de cores</h3>
+        </div>
+
+        {/* Group 1: Claros */}
+        <div className="space-y-3" data-theme-group="light">
+          <h4 className="text-sm font-semibold text-ink">Claros</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {lightThemes.map(renderPresetCard)}
+          </div>
+        </div>
+
+        {/* Group 2: Escuros */}
+        <div className="space-y-3" data-theme-group="dark">
+          <h4 className="text-sm font-semibold text-ink">Escuros</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {darkThemes.map(renderPresetCard)}
+          </div>
+        </div>
+
+        {/* Group 3: Personalizado */}
+        <div className="space-y-3" data-theme-group="custom">
+          <h4 className="text-sm font-semibold text-ink">Personalizado</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={handleCustom}
+              className={`relative p-3.5 rounded-cozy border-2 border-dashed text-left transition-all bg-surface/60 ${
+                themeId === 'custom'
+                  ? 'border-brand shadow-md ring-2 ring-brand/30'
+                  : 'border-ink-muted/35 hover:border-ink-muted/60'
+              }`}
+              aria-pressed={themeId === 'custom'}
+            >
+              <div className="flex gap-1.5 mb-2.5">
+                <span
+                  className="w-5 h-5 rounded-full border border-ink-muted/35"
+                  style={{ backgroundColor: customColors.primary }}
+                />
+                <span
+                  className="w-5 h-5 rounded-full border border-ink-muted/35"
+                  style={{ backgroundColor: customColors.accent }}
+                />
+                <span
+                  className="w-5 h-5 rounded-full border border-ink-muted/35"
+                  style={{ backgroundColor: customColors.text }}
+                />
+              </div>
+              <p className="text-sm font-semibold text-ink leading-snug">Personalizado</p>
+              <p className="text-[13px] mt-1 text-ink-secondary leading-snug">
+                Escolha suas próprias cores
+              </p>
+              {themeId === 'custom' && (
+                <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-brand text-brand-text flex items-center justify-center text-[13px] font-bold">
+                  ✓
+                </span>
+              )}
+            </button>
+          </div>
+
+          {themeId === 'custom' && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-ink-muted/20">
+              {([
+                ['primary', 'Primária'],
+                ['accent', 'Destaque'],
+                ['background', 'Fundo'],
+                ['text', 'Texto'],
+              ] as const).map(([key, label]) => (
+                <div key={key}>
+                  <label className="block text-[13px] font-medium text-ink-secondary mb-1">{label}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={customColors[key]}
+                      onChange={(e) => handleCustomColor(key, e.target.value)}
+                      className="w-9 h-9 rounded-sm cursor-pointer border border-ink-muted/35 bg-paper"
+                      aria-label={`Cor de ${label.toLowerCase()}`}
+                    />
+                    <span className="text-[13px] text-ink-secondary font-mono">
+                      {customColors[key]}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              <ContrastReport colors={customColors} />
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* Font Picker */}
-      <section className="glass-panel p-6 space-y-4">
-        <div className="flex items-center gap-2 pb-2 border-b border-warm-gray/20">
+      {/* Font Picker — rendered directly on the theme canvas (no nested gray boxes) */}
+      <section className="space-y-4 pt-6 border-t border-ink-muted/25">
+        <div className="flex items-center gap-2 pb-2 border-b border-ink-muted/25">
           <Settings className="w-4 h-4 text-accent-ink" />
-          <h3 className="font-semibold text-brand-ink text-sm">Família de fonte</h3>
+          <h3 className="font-semibold text-brand-ink text-base">Família de fonte</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {FONT_OPTIONS.map(font => {
+          {FONT_OPTIONS.map((font) => {
             const isSelected = fontId === font.id;
             return (
               <button
                 key={font.id}
                 type="button"
                 onClick={() => handleFont(font)}
-                className={`p-3 rounded-cozy border-2 text-left transition-all ${
+                className={`p-3.5 rounded-cozy border-2 text-left transition-all bg-surface/50 ${
                   isSelected
-                    ? 'border-moss-green shadow-md ring-2 ring-moss-green/30'
-                    : 'border-warm-gray/20 hover:border-warm-gray/40'
+                    ? 'border-brand shadow-md ring-2 ring-brand/30'
+                    : 'border-ink-muted/25 hover:border-ink-muted/50'
                 }`}
                 aria-pressed={isSelected}
               >
-                <p className="text-sm font-medium text-charcoal">{font.name}</p>
+                <p className="text-sm font-semibold text-ink">{font.name}</p>
                 <p
-                  className="text-xs text-warm-gray mt-1"
+                  className="text-[13px] text-ink-secondary mt-1"
                   style={{ fontFamily: font.heading }}
                 >
                   A rápida raposa marrom - Título
                 </p>
                 <p
-                  className="text-xs text-warm-gray"
+                  className="text-[13px] text-ink-secondary"
                   style={{ fontFamily: font.body }}
                 >
                   A rápida raposa marrom - Corpo
@@ -261,17 +291,12 @@ export default function ThemePicker({
           })}
         </div>
       </section>
-    </>
+    </div>
   );
 }
 
 /**
  * Live readability check for custom colors.
- *
- * Preset themes are verified by themes.contrast.test.ts, but custom colors are
- * whatever the user picks — this gives them the same feedback before they save
- * a combination nobody can read. Uses the same contrast helper as the test, so
- * the two can never disagree.
  */
 function ContrastReport({ colors }: { colors: ThemePickerColors }) {
   const derived = buildCustomThemeColors({
@@ -291,25 +316,25 @@ function ContrastReport({ colors }: { colors: ThemePickerColors }) {
   const failing = checks.filter((c) => c.ratio < AA_TEXT);
 
   return (
-    <div className="col-span-2 sm:col-span-4 pt-3 border-t border-warm-gray/20">
-      <p className="text-xs font-medium text-charcoal mb-2">Legibilidade</p>
-      <ul className="space-y-1">
+    <div className="col-span-2 sm:col-span-4 pt-3 border-t border-ink-muted/20">
+      <p className="text-[13px] font-semibold text-ink mb-2">Legibilidade</p>
+      <ul className="space-y-1.5">
         {checks.map((check) => (
-          <li key={check.label} className="flex items-center gap-2 text-[11px]">
+          <li key={check.label} className="flex items-center gap-2 text-[13px]">
             {check.ratio >= AA_TEXT ? (
-              <Check className="w-3 h-3 text-success-ink shrink-0" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-success-ink shrink-0" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="w-3 h-3 text-warning-ink shrink-0" aria-hidden="true" />
+              <AlertTriangle className="w-3.5 h-3.5 text-warning-ink shrink-0" aria-hidden="true" />
             )}
-            <span className="text-warm-gray">{check.label}</span>
-            <span className={`font-mono ml-auto ${check.ratio >= AA_TEXT ? 'text-warm-gray' : 'text-warning-ink'}`}>
+            <span className="text-ink-secondary">{check.label}</span>
+            <span className={`font-mono ml-auto ${check.ratio >= AA_TEXT ? 'text-ink-secondary' : 'text-warning-ink'}`}>
               {check.ratio.toFixed(1)}:1
             </span>
           </li>
         ))}
       </ul>
       {failing.length > 0 && (
-        <p className="text-[11px] text-warning-ink mt-2">
+        <p className="text-[13px] text-warning-ink mt-2">
           {failing.length === 1 ? 'Uma combinação está' : `${failing.length} combinações estão`} abaixo do
           mínimo de 4.5:1 para texto legível. O Arcanasheet ajusta isso automaticamente quando possível, mas escolher
           uma cor de texto mais escura ou um fundo mais claro dá um resultado melhor.

@@ -98,8 +98,8 @@ const SCENES: PreviewScene[] = [
         x: '70%',
         y: '34%',
         hpPct: 58,
-        ring: 'border-red-500 shadow-[0_0_18px_rgba(239,68,68,0.6)]',
-        hpBar: 'bg-red-500',
+        ring: 'border-[#ef4444] shadow-[0_0_18px_rgba(239,68,68,0.6)]',
+        hpBar: 'bg-[#ef4444]',
       },
     ],
     logs: [
@@ -391,7 +391,7 @@ export default function TabletopPreviewSection() {
                           entry.accent === 'gold'
                             ? 'bg-[#d4a853]/22 text-[#ffe8a3]'
                             : entry.accent === 'red'
-                              ? 'bg-red-950/80 text-red-200'
+                              ? 'bg-[#450a0a]/80 text-[#fecaca]'
                               : entry.accent === 'emerald'
                                 ? 'bg-[#16382b] text-[#9af5ba]'
                                 : 'bg-[#1d2e28] text-[#f0dca8]'

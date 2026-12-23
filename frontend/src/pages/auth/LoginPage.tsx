@@ -145,75 +145,54 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      className="min-h-page relative overflow-x-hidden flex flex-col justify-center px-4 py-8 sm:px-8 text-[#f3ead8]"
-      style={{
-        backgroundColor: '#0c1412',
-        backgroundImage:
-          'radial-gradient(ellipse 65% 55% at 25% 30%, rgba(212, 168, 83, 0.13), transparent 65%), ' +
-          'radial-gradient(ellipse 60% 50% at 80% 75%, rgba(45, 106, 79, 0.18), transparent 65%), ' +
-          'linear-gradient(rgba(212, 168, 83, 0.035) 1px, transparent 1px), ' +
-          'linear-gradient(90deg, rgba(212, 168, 83, 0.035) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px',
-      }}
-    >
+    <div className="min-h-page relative overflow-x-hidden flex flex-col justify-center px-4 py-8 sm:px-8 bg-linear-to-br/srgb from-soft-cream via-parchment to-warm-amber/20 text-ink">
       <div className="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* Left column — Brand showcase (desktop) */}
         <aside className="hidden lg:flex lg:col-span-6 flex-col items-start pr-4 space-y-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm text-[#a8b8af] hover:text-[#e3be71] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 text-sm text-ink-secondary hover:text-brand-ink transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Voltar ao início</span>
           </Link>
 
           <div className="flex items-center gap-4">
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-3 rounded-full blur-xl opacity-45 pointer-events-none"
-                style={{ background: 'radial-gradient(circle, rgba(212,168,83,0.6) 0%, transparent 70%)' }}
-              />
-              <img
-                src={mascotUrl}
-                alt="Arcanasheet"
-                width={72}
-                height={72}
-                className="relative w-18 h-18 object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
-              />
-            </div>
+            <img
+              src={mascotUrl}
+              alt="Arcanasheet"
+              width={72}
+              height={72}
+              className="w-18 h-18 object-contain"
+            />
             <div>
-              <p
-                className="text-3xl font-bold tracking-wide text-[#f7efe0]"
-                style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
-              >
+              <p className="text-3xl font-bold tracking-wide text-brand-ink font-heading">
                 Arcanasheet
               </p>
-              <p className="text-sm text-[#d4a853]/90">Mesa Virtual de RPG</p>
+              <p className="text-sm text-accent-ink font-medium">Mesa Virtual de RPG</p>
             </div>
           </div>
 
-          <p className="text-base leading-relaxed text-[#b9c7bf] max-w-md">
+          <p className="text-base leading-relaxed text-ink-secondary max-w-md">
             Reúna seu grupo em campanhas imersivas com mapas interativos, fichas de personagem,
             trilhas sonoras sincronizadas e rolagens de dados em tempo real.
           </p>
 
-          <ul className="space-y-3 text-sm text-[#c8d4cd]">
+          <ul className="space-y-3 text-sm text-ink-secondary">
             <li className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg bg-[#d4a853]/12 border border-[#d4a853]/25 flex items-center justify-center text-[#e3be71] shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-ink shrink-0">
                 <MapIcon className="w-4 h-4" aria-hidden="true" />
               </span>
               <span>Iluminação dinâmica, névoa de guerra e mapas prontos</span>
             </li>
             <li className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg bg-[#d4a853]/12 border border-[#d4a853]/25 flex items-center justify-center text-[#e3be71] shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-ink shrink-0">
                 <Dices className="w-4 h-4" aria-hidden="true" />
               </span>
               <span>D&amp;D 5E, Tormenta20, Fantasia d20, Horror d100 e Livre</span>
             </li>
             <li className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg bg-[#d4a853]/12 border border-[#d4a853]/25 flex items-center justify-center text-[#e3be71] shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-ink shrink-0">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <span>Servidor próprio com dados salvos e backups automáticos</span>
@@ -221,25 +200,18 @@ export default function LoginPage() {
           </ul>
         </aside>
 
-        {/* Right column — Grimoire Login Card */}
+        {/* Right column — Theme-aware Login Card */}
         <main
           id="main-content"
-          className="lg:col-span-6 w-full max-w-md mx-auto rounded-2xl p-7 sm:p-9 space-y-6 bg-[#131f1b]/92 border border-[#d4a853]/25 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md relative overflow-hidden"
+          className="lg:col-span-6 w-full max-w-md mx-auto rounded-2xl p-7 sm:p-9 space-y-6 bg-paper/95 border border-ink-muted/25 shadow-xl relative overflow-hidden"
         >
-          {/* Top golden hairline accent */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-px"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(212,168,83,0.7), transparent)' }}
-          />
-
           {/* Mobile back link */}
           <div className="flex items-center justify-between lg:hidden">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs text-[#a8b8af] hover:text-[#e3be71] min-h-[44px]"
+              className="inline-flex items-center gap-1.5 text-[13px] text-ink-secondary hover:text-brand-ink min-h-[44px]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>Início</span>
             </Link>
           </div>
@@ -252,31 +224,28 @@ export default function LoginPage() {
                 alt="Arcanasheet"
                 width={64}
                 height={64}
-                className="w-16 h-16 object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+                className="w-16 h-16 object-contain"
               />
             </div>
-            <h1
-              className="text-2xl sm:text-3xl font-bold text-[#f7efe0]"
-              style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
-            >
+            <h1 className="text-2xl sm:text-3xl font-bold text-brand-ink font-heading">
               Bem-vindo de volta
             </h1>
-            <p className="text-sm text-[#a8b8af]">
+            <p className="text-sm text-ink-secondary">
               Entre na sua conta do Arcanasheet
             </p>
           </div>
 
           {/* Why the sign-in page was opened */}
           {notice && !error && (
-            <div role="status" className="bg-[#d4a853]/12 border border-[#d4a853]/35 rounded-xl p-3.5">
-              <p className="text-sm text-[#f3ead8]">{notice}</p>
+            <div role="status" className="bg-info/10 border border-info/30 rounded-xl p-3.5">
+              <p className="text-sm text-info-ink">{notice}</p>
             </div>
           )}
 
           {/* Error Alert */}
           {error && (
-            <div role="alert" className="bg-red-950/60 border border-red-400/40 rounded-xl p-3.5">
-              <p className="text-sm text-red-200 font-medium">{error}</p>
+            <div role="alert" className="alert-danger rounded-xl p-3.5">
+              <p className="text-sm font-medium">{error}</p>
             </div>
           )}
 
@@ -287,7 +256,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-medium text-[#e4d9c3] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                 >
                   E-mail
                 </label>
@@ -300,10 +269,10 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm bg-[#0b1311] text-[#f3ead8] placeholder-[#73857c] border transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#d4a853]/70 ${
+                  className={`input-cozy min-h-[46px] rounded-xl text-base sm:text-sm ${
                     fieldErrors.email
-                      ? 'border-red-400/70 focus:ring-red-400/70'
-                      : 'border-[#d4a853]/25 hover:border-[#d4a853]/45'
+                      ? 'border-danger focus:ring-danger'
+                      : ''
                   }`}
                   placeholder="seu@email.com"
                   disabled={loading}
@@ -312,7 +281,7 @@ export default function LoginPage() {
                   aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                 />
                 {fieldErrors.email && (
-                  <p id="email-error" role="alert" className="mt-1.5 text-xs text-red-300">
+                  <p id="email-error" role="alert" className="mt-1.5 text-[13px] text-danger-ink">
                     {fieldErrors.email}
                   </p>
                 )}
@@ -322,7 +291,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-[#e4d9c3] mb-1.5"
+                  className="block text-sm font-medium text-ink mb-1.5"
                 >
                   Senha
                 </label>
@@ -336,10 +305,10 @@ export default function LoginPage() {
                       setPassword(e.target.value);
                       setFieldErrors((prev) => ({ ...prev, password: undefined }));
                     }}
-                    className={`w-full min-h-[46px] pl-3.5 pr-12 py-2.5 rounded-xl text-base sm:text-sm bg-[#0b1311] text-[#f3ead8] placeholder-[#73857c] border transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#d4a853]/70 ${
+                    className={`input-cozy min-h-[46px] pr-12 rounded-xl text-base sm:text-sm ${
                       fieldErrors.password
-                        ? 'border-red-400/70 focus:ring-red-400/70'
-                        : 'border-[#d4a853]/25 hover:border-[#d4a853]/45'
+                        ? 'border-danger focus:ring-danger'
+                        : ''
                     }`}
                     placeholder="Digite sua senha"
                     disabled={loading}
@@ -351,7 +320,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-[#9ab0a4] hover:text-[#e3be71] transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-ink-secondary hover:text-brand-ink transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -361,7 +330,7 @@ export default function LoginPage() {
                   </button>
                 </div>
                 {fieldErrors.password && (
-                  <p id="password-error" role="alert" className="mt-1.5 text-xs text-red-300">
+                  <p id="password-error" role="alert" className="mt-1.5 text-[13px] text-danger-ink">
                     {fieldErrors.password}
                   </p>
                 )}
@@ -371,14 +340,14 @@ export default function LoginPage() {
               <div className="flex items-center justify-between pt-1">
                 <label
                   htmlFor="remember-me"
-                  className="inline-flex items-center gap-2 text-sm text-[#b9c7bf] cursor-pointer select-none min-h-[44px]"
+                  className="inline-flex items-center gap-2 text-sm text-ink-secondary cursor-pointer select-none min-h-[44px]"
                 >
                   <input
                     id="remember-me"
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded-sm border-[#d4a853]/40 bg-[#0b1311] accent-[#d4a853] focus:ring-[#d4a853]"
+                    className="h-4 w-4 rounded-sm border-ink-muted/40 accent-brand focus:ring-brand"
                     disabled={loading}
                   />
                   <span>Lembrar de mim</span>
@@ -386,7 +355,7 @@ export default function LoginPage() {
 
                 <Link
                   to="/auth/forgot-password"
-                  className="text-sm text-[#e3be71] hover:text-[#f1d596] transition-colors min-h-[44px] inline-flex items-center"
+                  className="text-sm text-brand-ink hover:underline transition-colors min-h-[44px] inline-flex items-center"
                 >
                   Esqueceu a senha?
                 </Link>
@@ -396,7 +365,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[48px] px-5 py-3 rounded-xl font-semibold text-base text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] disabled:opacity-60 disabled:cursor-not-allowed shadow-[0_6px_22px_rgba(212,168,83,0.24)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131f1b]"
+                className="btn-primary w-full min-h-[48px] px-5 py-3 rounded-xl font-semibold text-base disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -413,7 +382,7 @@ export default function LoginPage() {
           {options.openid && (
             <a
               href={providerUrl}
-              className="w-full min-h-[46px] flex items-center justify-center px-4 py-2.5 font-medium border rounded-xl transition-colors border-[#d4a853]/30 text-[#f3ead8] bg-[#192822] hover:bg-[#21352d]"
+              className="btn-secondary w-full min-h-[46px] flex items-center justify-center px-4 py-2.5 font-medium rounded-xl"
             >
               {options.openid.buttonText || 'Entrar com seu provedor'}
             </a>
@@ -422,11 +391,11 @@ export default function LoginPage() {
           {/* Register Link — only shown when public registration is enabled */}
           {registrationAllowed && (
             <div className="text-center pt-1">
-              <p className="text-sm text-[#a8b8af]">
+              <p className="text-sm text-ink-secondary">
                 Não tem uma conta?{' '}
                 <Link
                   to="/auth/register"
-                  className="text-[#e3be71] hover:text-[#f1d596] font-medium transition-colors"
+                  className="text-brand-ink hover:underline font-medium transition-colors"
                 >
                   Criar conta
                 </Link>
@@ -434,8 +403,8 @@ export default function LoginPage() {
             </div>
           )}
 
-          <div className="flex justify-center pt-2 border-t border-[#d4a853]/12">
-            <AboutButton className="text-[#a8b8af] hover:text-[#e3be71]" />
+          <div className="flex justify-center pt-2 border-t border-ink-muted/20">
+            <AboutButton />
           </div>
         </main>
       </div>

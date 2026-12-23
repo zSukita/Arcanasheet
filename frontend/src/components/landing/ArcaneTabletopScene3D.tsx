@@ -1172,7 +1172,7 @@ export default function ArcaneTabletopScene3D({
       )}
       {criticalBanner === 'nat1' && (
         <div className="pointer-events-none absolute inset-x-0 top-3.5 flex justify-center z-20">
-          <span className="px-3.5 py-1 rounded-full text-[13px] font-bold tracking-[0.12em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_22px_rgba(239,68,68,0.55)]">
+          <span className="px-3.5 py-1 rounded-full text-[13px] font-bold tracking-[0.12em] text-[#fef2f2] bg-linear-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] border border-[#fca5a5]/60 shadow-[0_0_22px_rgba(239,68,68,0.55)]">
             FALHA CRÍTICA!
           </span>
         </div>

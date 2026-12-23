@@ -175,14 +175,14 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
                 {asset.tags.slice(0, 3).map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 px-2 py-1 bg-warm-amber/15 text-accent-ink text-xs rounded-md"
+                    className="inline-flex items-center gap-1 px-2 py-1 bg-warm-amber/15 text-accent-ink text-[13px] rounded-md"
                   >
                     <Tag className="w-3 h-3" />
                     {tag}
                   </span>
                 ))}
                 {asset.tags.length > 3 && (
-                  <span className="text-xs text-stone-gray/50">
+                  <span className="text-[13px] text-ink-secondary">
                     +{asset.tags.length - 3} mais
                   </span>
                 )}
@@ -258,7 +258,7 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
         )}
 
         {/* Scope Badge */}
-        <div className="absolute top-2 right-2 px-2 py-1 bg-paper-white backdrop-blur-xs rounded-md text-xs font-medium text-stone-gray flex items-center gap-1">
+        <div className="absolute top-2 right-2 px-2 py-1 bg-paper-white backdrop-blur-xs rounded-md text-[13px] font-medium text-ink-secondary flex items-center gap-1">
           {asset.scope === AssetScope.GLOBAL ? (
             <Globe className="w-3 h-3" />
           ) : asset.scope === AssetScope.USER ? (
@@ -279,7 +279,7 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
           <button
             type="button"
             onClick={onView}
-            className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-white transition-colors"
+            className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-surface transition-colors"
             title="Ver detalhes"
             aria-label={`Ver ${asset.name}`}
           >
@@ -288,7 +288,7 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-white transition-colors"
+            className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-surface transition-colors"
             title="Baixar"
             aria-label={`Baixar ${asset.name}`}
           >
@@ -326,14 +326,14 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
             {asset.tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 px-2 py-1 bg-warm-amber/15 text-accent-ink text-xs rounded-md"
+                className="inline-flex items-center gap-1 px-2 py-1 bg-warm-amber/15 text-accent-ink text-[13px] rounded-md"
               >
                 <Tag className="w-3 h-3" />
                 {tag}
               </span>
             ))}
             {asset.tags.length > 2 && (
-              <span className="text-xs text-stone-gray/50">
+              <span className="text-[13px] text-ink-secondary">
                 +{asset.tags.length - 2}
               </span>
             )}

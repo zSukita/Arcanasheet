@@ -183,7 +183,7 @@ export default function AssetLibraryPage() {
                 <span className="max-sm:sr-only">Enviar Recurso</span>
               </Button>
             ) : (
-              <div className="px-4 py-2 text-sm text-stone-gray/60 italic hidden sm:block">
+              <div className="px-4 py-2 text-sm text-ink-secondary italic hidden sm:block">
                 Gerenciado por administradores
               </div>
             )}
@@ -197,19 +197,19 @@ export default function AssetLibraryPage() {
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-gray/40" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-secondary" />
               <input
                 type="search"
                 aria-label="Buscar recursos"
                 placeholder="Buscar por nome ou tag..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-stone-gray placeholder-stone-gray/50"
+                className="w-full pl-10 pr-9 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink placeholder:text-ink-secondary"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-gray/40 hover:text-stone-gray transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink transition-colors"
                   aria-label="Limpar busca"
                 >
                   <X className="w-4 h-4" />
@@ -236,7 +236,7 @@ export default function AssetLibraryPage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as AssetType | 'all')}
-              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-stone-gray"
+              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink"
             >
               <option value="all">Todos os Tipos</option>
               <option value={AssetType.MAP}>Mapas</option>
@@ -249,7 +249,7 @@ export default function AssetLibraryPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'name' | 'date' | 'size')}
-              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-stone-gray"
+              className="px-4 py-2 bg-paper-white border border-moss-green/20 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-moss-green text-ink"
             >
               <option value="date">Ordenar por Data</option>
               <option value="name">Ordenar por Nome</option>
@@ -290,7 +290,7 @@ export default function AssetLibraryPage() {
         {!loading && (
           <div className="flex flex-col gap-2 mb-6">
             {/* Result count */}
-            <p className="text-sm text-stone-gray/60">
+            <p className="text-sm text-ink-secondary">
               {filteredAssets.length === 0
                 ? 'Nenhum recurso encontrado'
                 : filteredAssets.length === totalCount
@@ -301,16 +301,16 @@ export default function AssetLibraryPage() {
             {/* Tag chips */}
             {availableTags.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap">
-                <Tag className="w-4 h-4 text-stone-gray/40 shrink-0" aria-hidden="true" />
-                <span className="text-xs text-stone-gray/60">Tags nesta página:</span>
+                <Tag className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+                <span className="text-[13px] text-ink-secondary">Tags nesta página:</span>
                 {availableTags.map((tag) => (
                   <button
                     key={tag}
                     onClick={() => toggleTag(tag)}
-                    className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-colors ${
+                    className={`px-2.5 py-0.5 rounded-full text-[13px] font-medium border transition-colors ${
                       selectedTags.includes(tag)
                         ? 'bg-moss-green text-brand-text border-moss-green'
-                        : 'bg-parchment/50 text-stone-gray border-moss-green/20 hover:border-moss-green/50'
+                        : 'bg-surface/80 text-ink-secondary border-moss-green/25 hover:border-moss-green/50'
                     }`}
                   >
                     {tag}
@@ -319,7 +319,7 @@ export default function AssetLibraryPage() {
                 {selectedTags.length > 0 && (
                   <button
                     onClick={() => setSelectedTags([])}
-                    className="text-xs text-stone-gray/60 hover:text-stone-gray underline ml-1 transition-colors"
+                    className="text-[13px] text-ink-secondary hover:text-ink underline ml-1 transition-colors"
                   >
                     Limpar tags
                   </button>
