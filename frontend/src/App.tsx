@@ -38,6 +38,7 @@ const DocumentsPage    = lazy(() => import('@/pages/DocumentsPage'));
 const CharacterTemplatesPage = lazy(() => import('@/pages/CharacterTemplatesPage'));
 const ProfilePage      = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
+const ArcaneTabletopScene3D = lazy(() => import('@/components/landing/ArcaneTabletopScene3D'));
 
 function MascotImage({ className = '' }: { className?: string }) {
   const { mascotUrl } = useTheme();
@@ -197,6 +198,8 @@ export function WelcomePage() {
   const { authenticated } = useAuth();
   const navigate = useNavigate();
   const [registrationAllowed, setRegistrationAllowed] = useState(false);
+  const [lastRoll, setLastRoll] = useState<number | null>(null);
+  const [rollTrigger, setRollTrigger] = useState(0);
   // null = still checking. On a brand-new install (no admin account yet) the
   // root URL must send the visitor straight to the setup wizard instead of a
   // login prompt they can't use.
@@ -306,61 +309,120 @@ export function WelcomePage() {
         </button>
       </header>
 
-      {/* Hero + Capabilities */}
-      <main id="main-content" className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-14 flex flex-col items-center">
-        {/* Emblem with subtle golden halo */}
-        <div className="relative mb-6">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-4 rounded-full blur-2xl opacity-40 pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(212,168,83,0.65) 0%, rgba(45,106,79,0.25) 60%, transparent 100%)' }}
-          />
-          <MascotImage className="relative w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_8px_24px_rgba(0,0,0,0.65)]" />
-        </div>
+      {/* Hero (2-column with interactive 3D d20 stage) + Capabilities */}
+      <main id="main-content" className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left column — Brand & CTA */}
+          <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/30 mb-5">
+              <Dices className="w-3.5 h-3.5 text-[#e3be71]" aria-hidden="true" />
+              <span>Mesa Virtual de RPG · 3D &amp; Tempo Real</span>
+            </span>
 
-        <h1
-          className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-center text-[#f7efe0]"
-          style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
-        >
-          Arcanasheet
-        </h1>
-
-        <p className="mt-4 max-w-2xl text-center text-base sm:text-lg leading-relaxed text-[#b9c7bf]">
-          Mesa virtual de RPG no navegador para suas campanhas — com mapas de iluminação dinâmica,
-          fichas integradas, trilha sonora sincronizada e rolagem de dados em tempo real.
-        </p>
-
-        {/* Supported game systems */}
-        <ul aria-label="Sistemas de RPG suportados" className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {SYSTEMS.map((sys) => (
-            <li
-              key={sys}
-              className="px-3 py-1 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/25"
+            <h1
+              className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#f7efe0]"
+              style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
             >
-              {sys}
-            </li>
-          ))}
-        </ul>
+              Arcanasheet
+            </h1>
 
-        {/* Primary CTA */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => navigate('/auth/login')}
-            className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl font-semibold text-base text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_6px_24px_rgba(212,168,83,0.28)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1412]"
-          >
-            <span>Entrar na Mesa</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-          {registrationAllowed && (
-            <button
-              type="button"
-              onClick={() => navigate('/auth/register')}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-medium text-base text-[#f3ead8] bg-[#16241f]/80 border border-[#d4a853]/30 hover:bg-[#1e312a] hover:border-[#d4a853]/55 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-[#b9c7bf]">
+              Mesa virtual de RPG no navegador para suas campanhas — com mapas de iluminação dinâmica,
+              fichas integradas, trilha sonora sincronizada e rolagem de dados em tempo real.
+            </p>
+
+            {/* Supported game systems */}
+            <ul
+              aria-label="Sistemas de RPG suportados"
+              className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-2"
             >
-              Criar conta
-            </button>
-          )}
+              {SYSTEMS.map((sys) => (
+                <li
+                  key={sys}
+                  className="px-3 py-1 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/25"
+                >
+                  {sys}
+                </li>
+              ))}
+            </ul>
+
+            {/* Primary CTA */}
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => navigate('/auth/login')}
+                className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl font-semibold text-base text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_6px_24px_rgba(212,168,83,0.28)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1412]"
+              >
+                <span>Entrar na Mesa</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+              {registrationAllowed && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/auth/register')}
+                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-medium text-base text-[#f3ead8] bg-[#16241f]/80 border border-[#d4a853]/30 hover:bg-[#1e312a] hover:border-[#d4a853]/55 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+                >
+                  Criar conta
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right column — Interactive 3D D20 Viewport */}
+          <div className="lg:col-span-6 w-full">
+            <div className="relative w-full h-[320px] sm:h-[380px] lg:h-[440px] rounded-2xl border border-[#d4a853]/20 bg-[#0f1a17]/50 backdrop-blur-xs overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+              {/* Top golden hairline accent */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px pointer-events-none z-10"
+                style={{ background: 'linear-gradient(90deg, transparent, rgba(212,168,83,0.65), transparent)' }}
+              />
+
+              <Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center">
+                    <MascotImage className="w-24 h-24 opacity-80 animate-pulse-soft" />
+                  </div>
+                }
+              >
+                <ArcaneTabletopScene3D
+                  rollTrigger={rollTrigger}
+                  onRoll={setLastRoll}
+                />
+              </Suspense>
+
+              {/* Bottom overlay bar with roll button & live result */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-linear-to-t from-[#0c1412]/85 via-[#0c1412]/40 to-transparent">
+                <span
+                  aria-live="polite"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border backdrop-blur-sm ${
+                    lastRoll === 20
+                      ? 'text-[#f8e1a6] bg-[#d4a853]/20 border-[#e3be71]/60 shadow-[0_0_16px_rgba(212,168,83,0.35)]'
+                      : lastRoll === 1
+                        ? 'text-red-200 bg-red-950/70 border-red-400/50'
+                        : 'text-[#c8d4cd] bg-[#121e1a]/80 border-[#d4a853]/20'
+                  }`}
+                >
+                  {lastRoll === null
+                    ? 'Clique no d20 para rolar'
+                    : lastRoll === 20
+                      ? 'Crítico Natural! 20'
+                      : lastRoll === 1
+                        ? 'Falha Crítica! 1'
+                        : `Resultado: d20 → ${lastRoll}`}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setRollTrigger((n) => n + 1)}
+                  className="pointer-events-auto min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_4px_14px_rgba(212,168,83,0.28)] transition-all flex items-center gap-1.5 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8]"
+                >
+                  <Dices className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Rolar d20</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Capabilities Grid */}

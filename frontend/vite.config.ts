@@ -57,6 +57,7 @@ export default defineConfig(({ mode }) => {
               { name: 'vendor-socket', test: /[\\/]node_modules[\\/]socket\.io-client[\\/]/ },
               { name: 'vendor-lucide', test: /[\\/]node_modules[\\/]lucide-react[\\/]/ },
               { name: 'vendor-markdown', test: /[\\/]node_modules[\\/]react-markdown[\\/]/ },
+              { name: 'vendor-three', test: /[\\/]node_modules[\\/]three[\\/]/ },
             ],
           },
         },
