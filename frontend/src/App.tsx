@@ -39,6 +39,7 @@ const CharacterTemplatesPage = lazy(() => import('@/pages/CharacterTemplatesPage
 const ProfilePage      = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
 const ArcaneTabletopScene3D = lazy(() => import('@/components/landing/ArcaneTabletopScene3D'));
+import TabletopPreviewSection from '@/components/landing/TabletopPreviewSection';
 
 function MascotImage({ className = '' }: { className?: string }) {
   const { mascotUrl } = useTheme();
@@ -252,7 +253,7 @@ export function WelcomePage() {
     return <Navigate to="/auth/login" replace />;
   }
 
-  const SYSTEMS = ['D&D 5ª Edição', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Sistema Livre'];
+  const SYSTEMS = ['D&D 5E', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Livre'];
   const FEATURES = [
     {
       icon: MapIcon,
@@ -320,51 +321,54 @@ export function WelcomePage() {
             </span>
 
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#f7efe0]"
+              className="text-3xl sm:text-5xl md:text-[3.25rem] font-bold leading-[1.12] tracking-tight text-[#f7efe0]"
               style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
             >
-              Arcanasheet
+              Sua mesa de RPG,{' '}
+              <span className="text-[#e3be71]">direto no navegador</span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-[#b9c7bf]">
-              Mesa virtual de RPG no navegador para suas campanhas — com mapas de iluminação dinâmica,
-              fichas integradas, trilha sonora sincronizada e rolagem de dados em tempo real.
+            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-[#c8d5ce]">
+              Mapas com iluminação dinâmica, fichas integradas, trilha sonora e dados em tempo real
+              para o seu grupo.
             </p>
 
             {/* Supported game systems */}
-            <ul
-              aria-label="Sistemas de RPG suportados"
-              className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-2"
-            >
-              {SYSTEMS.map((sys) => (
-                <li
-                  key={sys}
-                  className="px-3 py-1 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/25"
-                >
-                  {sys}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
+              <span className="text-xs font-semibold tracking-wide text-[#c5d3cb] mr-1">
+                Sistemas:
+              </span>
+              <ul
+                aria-label="Sistemas de RPG suportados"
+                className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5"
+              >
+                {SYSTEMS.map((sys) => (
+                  <li
+                    key={sys}
+                    className="px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide text-[#e5cfa0] bg-[#16241f]/90 border border-[#d4a853]/25 whitespace-nowrap"
+                  >
+                    {sys}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            {/* Primary CTA */}
+            {/* Primary & Secondary CTAs */}
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
               <button
                 type="button"
-                onClick={() => navigate('/auth/login')}
+                onClick={() => navigate(registrationAllowed ? '/auth/register' : '/auth/login')}
                 className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl font-semibold text-base text-[#14120c] bg-linear-to-b from-[#e3be71] to-[#c6953f] hover:from-[#eccb84] hover:to-[#d3a149] shadow-[0_6px_24px_rgba(212,168,83,0.28)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#f3ead8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1412]"
               >
-                <span>Entrar na Mesa</span>
+                <span>{registrationAllowed ? 'Criar conta' : 'Criar campanha'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
-              {registrationAllowed && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/auth/register')}
-                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-medium text-base text-[#f3ead8] bg-[#16241f]/80 border border-[#d4a853]/30 hover:bg-[#1e312a] hover:border-[#d4a853]/55 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
-                >
-                  Criar conta
-                </button>
-              )}
+              <a
+                href="#preview-mesa"
+                className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl font-medium text-base text-[#f3ead8] bg-[#16241f]/80 border border-[#d4a853]/30 hover:bg-[#1e312a] hover:border-[#d4a853]/55 transition-colors flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+              >
+                Ver a mesa por dentro
+              </a>
             </div>
           </div>
 
@@ -391,25 +395,12 @@ export function WelcomePage() {
                 />
               </Suspense>
 
-              {/* Bottom overlay bar with roll button & live result */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-linear-to-t from-[#0c1412]/85 via-[#0c1412]/40 to-transparent">
-                <span
-                  aria-live="polite"
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border backdrop-blur-sm ${
-                    lastRoll === 20
-                      ? 'text-[#f8e1a6] bg-[#d4a853]/20 border-[#e3be71]/60 shadow-[0_0_16px_rgba(212,168,83,0.35)]'
-                      : lastRoll === 1
-                        ? 'text-red-200 bg-red-950/70 border-red-400/50'
-                        : 'text-[#c8d4cd] bg-[#121e1a]/80 border-[#d4a853]/20'
-                  }`}
-                >
+              {/* Bottom overlay bar with hint & roll button */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-linear-to-t from-[#0c1412]/85 via-[#0c1412]/40 to-transparent z-30">
+                <span className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#d4e0d9] bg-[#121e1a]/80 border border-[#d4a853]/20 backdrop-blur-sm">
                   {lastRoll === null
-                    ? 'Clique no d20 para rolar'
-                    : lastRoll === 20
-                      ? 'Crítico Natural! 20'
-                      : lastRoll === 1
-                        ? 'Falha Crítica! 1'
-                        : `Resultado: d20 → ${lastRoll}`}
+                    ? 'Clique no dado para rolar'
+                    : 'Clique novamente para rolar outro d20'}
                 </span>
 
                 <button
@@ -425,20 +416,23 @@ export function WelcomePage() {
           </div>
         </div>
 
+        {/* Interactive Tabletop Product Preview */}
+        <TabletopPreviewSection />
+
         {/* Capabilities Grid */}
         <section aria-label="Recursos principais" className="mt-12 sm:mt-16 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {FEATURES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="rounded-xl p-5 bg-[#121e1a]/85 border border-[#d4a853]/18 hover:border-[#d4a853]/40 transition-colors backdrop-blur-sm"
+              className="rounded-xl p-5 bg-[#121e1a]/85 border border-[#d4a853]/22 hover:border-[#d4a853]/45 transition-colors backdrop-blur-sm"
             >
               <div className="w-10 h-10 rounded-lg bg-[#d4a853]/12 border border-[#d4a853]/25 flex items-center justify-center text-[#e3be71] mb-3.5">
                 <Icon className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h2 className="text-sm font-semibold text-[#f3ead8] tracking-wide">
+              <h2 className="text-base font-semibold text-[#f7efe0] tracking-wide">
                 {title}
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#a8b8af]">
+              <p className="mt-2 text-sm leading-relaxed text-[#c8d5ce]">
                 {desc}
               </p>
             </div>
@@ -447,9 +441,9 @@ export function WelcomePage() {
       </main>
 
       {/* Footer with AGPLv3 & Game Content Notices */}
-      <footer className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8ea096] border-t border-[#d4a853]/10">
+      <footer className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-[#c5d3cb] border-t border-[#d4a853]/20">
         <span>Arcanasheet · Mesa Virtual de RPG auto-hospedada</span>
-        <AboutButton className="text-[#b9c7bf] hover:text-[#e3be71]" />
+        <AboutButton className="text-sm font-medium text-[#e5cfa0] hover:text-[#f8e4b0] underline-offset-4 hover:underline" />
       </footer>
     </div>
   );

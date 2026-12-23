@@ -101,23 +101,30 @@ export default function ArcaneTabletopScene3D({
   const onRollRef = useRef(onRoll);
   onRollRef.current = onRoll;
 
-  const spinRef = useRef<{ vx: number; vy: number; vz: number; flash: number }>({
+  const spinRef = useRef<{ vx: number; vy: number; vz: number; flash: number; tint: number }>({
     vx: 0,
     vy: 0,
     vz: 0,
     flash: 0,
+    tint: 0xd4a853,
   });
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [displayRoll, setDisplayRoll] = useState<number | null>(null);
+  const [rollSeq, setRollSeq] = useState(0);
 
   const triggerRoll = useCallback(() => {
     const value = Math.floor(Math.random() * 20) + 1;
+    const tint = value === 20 ? 0xffd97d : value === 1 ? 0xef4444 : 0xd4a853;
     spinRef.current = {
       vx: (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 6),
       vy: 14 + Math.random() * 8,
       vz: (Math.random() - 0.5) * 8,
       flash: 1,
+      tint,
     };
+    setDisplayRoll(value);
+    setRollSeq((s) => s + 1);
     onRollRef.current?.(value);
   }, []);
 
@@ -387,9 +394,10 @@ export default function ArcaneTabletopScene3D({
       spin.vz *= damping;
       spin.flash = Math.max(0, spin.flash - dt * 1.8);
 
-      // Subtle light flash when rolled
+      // Subtle light flash & critical tint when rolled
       keyLight.intensity = 28 + spin.flash * 26;
-      underGlow.intensity = 14 + spin.flash * 20;
+      underGlow.color.setHex(spin.flash > 0.05 ? spin.tint : 0xd4a853);
+      underGlow.intensity = 14 + spin.flash * (spin.tint === 0xd4a853 ? 20 : 34);
       d20Mat.emissiveIntensity = 0.45 + spin.flash * 0.5;
 
       // Gentle float
@@ -453,6 +461,76 @@ export default function ArcaneTabletopScene3D({
     };
   }, []);
 
+  const rollOverlay =
+    displayRoll !== null ? (
+      <div
+        key={rollSeq}
+        aria-live="polite"
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-20"
+      >
+        <div
+          className={`relative flex flex-col items-center justify-center transition-all duration-300 motion-reduce:animate-none ${
+            displayRoll === 20
+              ? 'animate-[bounce_0.6s_ease-out_1]'
+              : displayRoll === 1
+                ? 'animate-[pulse_0.45s_ease-in-out_2]'
+                : 'animate-[fade-in_0.25s_ease-out_1]'
+          }`}
+        >
+          {/* Halo ring for Nat 20 / Nat 1 */}
+          {displayRoll === 20 && (
+            <span
+              aria-hidden="true"
+              className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-[#ffd97d]/80 shadow-[0_0_40px_rgba(255,217,125,0.65),inset_0_0_24px_rgba(255,217,125,0.3)] animate-ping motion-reduce:animate-none"
+              style={{ animationDuration: '1.4s', animationIterationCount: 1 }}
+            />
+          )}
+          {displayRoll === 1 && (
+            <span
+              aria-hidden="true"
+              className="absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border-2 border-red-400/80 shadow-[0_0_40px_rgba(239,68,68,0.65),inset_0_0_24px_rgba(239,68,68,0.3)] animate-ping motion-reduce:animate-none"
+              style={{ animationDuration: '1.1s', animationIterationCount: 1 }}
+            />
+          )}
+
+          {/* Crisp number badge centered over the d20 */}
+          <div
+            className={`flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full backdrop-blur-xs border ${
+              displayRoll === 20
+                ? 'bg-[#2a210c]/75 border-[#ffd97d]/85 shadow-[0_0_32px_rgba(255,217,125,0.55)]'
+                : displayRoll === 1
+                  ? 'bg-[#2d0c0c]/75 border-red-400/80 shadow-[0_0_32px_rgba(239,68,68,0.5)]'
+                  : 'bg-[#0c1412]/65 border-[#d4a853]/45 shadow-[0_6px_24px_rgba(0,0,0,0.55)]'
+            }`}
+          >
+            <span
+              className={`text-5xl sm:text-6xl font-bold leading-none tabular-nums ${
+                displayRoll === 20
+                  ? 'text-[#ffe699] drop-shadow-[0_0_16px_rgba(255,217,125,0.9)]'
+                  : displayRoll === 1
+                    ? 'text-red-300 drop-shadow-[0_0_14px_rgba(239,68,68,0.85)]'
+                    : 'text-[#f7efe0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]'
+              }`}
+              style={{ fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif" }}
+            >
+              {displayRoll}
+            </span>
+          </div>
+
+          {displayRoll === 20 && (
+            <span className="mt-2.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] text-[#1a1406] bg-linear-to-r from-[#f8d775] via-[#ffe8a3] to-[#f8d775] shadow-[0_0_20px_rgba(255,217,125,0.6)]">
+              CRÍTICO NATURAL!
+            </span>
+          )}
+          {displayRoll === 1 && (
+            <span className="mt-2.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] text-red-50 bg-linear-to-r from-red-700 via-red-600 to-red-700 border border-red-300/60 shadow-[0_0_20px_rgba(239,68,68,0.55)]">
+              FALHA CRÍTICA!
+            </span>
+          )}
+        </div>
+      </div>
+    ) : null;
+
   if (webglUnavailable) {
     return (
       <div
@@ -481,24 +559,30 @@ export default function ArcaneTabletopScene3D({
           alt="Arcanasheet"
           className="relative w-32 h-32 object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
         />
+        {rollOverlay}
       </div>
     );
   }
 
   return (
     <div
-      ref={containerRef}
-      role="button"
-      tabIndex={0}
-      aria-label="Rolar dado d20 em 3D"
-      onClick={triggerRoll}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          triggerRoll();
-        }
-      }}
-      className={`relative w-full h-full cursor-pointer select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853] ${className}`}
-    />
+      className={`relative w-full h-full ${className}`}
+    >
+      <div
+        ref={containerRef}
+        role="button"
+        tabIndex={0}
+        aria-label="Rolar dado d20 em 3D"
+        onClick={triggerRoll}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerRoll();
+          }
+        }}
+        className="w-full h-full cursor-pointer select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+      />
+      {rollOverlay}
+    </div>
   );
 }
