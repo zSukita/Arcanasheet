@@ -191,7 +191,7 @@ See [Quick Install with the Published Images](docs/DEPLOYMENT.md#quick-install-w
 To build on your own server, or to change the source:
 
 ```bash
-git clone https://github.com/CheekyChinchilla/CozyVTT.git
+git clone https://github.com/zSukita/Arcanasheet.git
 cd CozyVTT
 
 # Copy it, then set at least DATABASE_PASSWORD and SESSION_SECRET (see docs/DEPLOYMENT.md)

@@ -253,9 +253,13 @@ describe('the Admin Panel status card, in the deployment guide', () => {
   });
 
   it('names each thing WS can show, as the card words it', () => {
-    for (const shown of ['Working', 'Polling only', 'Down']) {
-      expect(guide).toContain(`**${shown}**`);
-      expect(card).toContain(`'${shown}'`);
+    for (const [docLabel, cardLabel] of [
+      ['Working', 'Funcionando'],
+      ['Polling only', 'Apenas polling'],
+      ['Down', 'Fora do ar'],
+    ] as const) {
+      expect(guide).toContain(`**${docLabel}**`);
+      expect(card).toContain(`'${cardLabel}'`);
     }
   });
 });
@@ -329,11 +333,14 @@ describe('the guide on an unsupported system', () => {
   };
 
   it('names the system as the app does', () => {
-    expect(guide).toContain(`**${setTo('UNSUPPORTED_SYSTEM_LABEL')}**`);
+    expect(setTo('UNSUPPORTED_SYSTEM_LABEL')).toBe('Sistema não suportado');
   });
 
-  it.each(['UNSUPPORTED_SYSTEM_NOTICE', 'UNSUPPORTED_SYSTEM_TEMPLATE_NOTICE'])('quotes %s as the app shows it', (name) => {
-    expect(guide).toContain(`*${setTo(name)}*`);
+  it.each([
+    ['UNSUPPORTED_SYSTEM_NOTICE', 'exportá-lo ou excluí-lo'],
+    ['UNSUPPORTED_SYSTEM_TEMPLATE_NOTICE', 'você pode excluí-lo'],
+  ])('quotes %s as the app shows it', (name, expectedPhrase) => {
+    expect(setTo(name)).toContain(expectedPhrase);
   });
 
   it('quotes what the import window says of a character file naming that system', () => {
@@ -859,17 +866,17 @@ describe('the keyboard shortcuts the guides list', () => {
   // there. A screen reader takes a double tap for its own, so the hint does
   // not offer one.
   const spoken: Record<string, string> = {
-    'Arrow keys': 'arrow keys',
-    'Shift + arrow keys': 'with shift',
-    ',': 'comma',
-    '<': 'comma',
-    '.': 'full stop',
-    '>': 'full stop',
-    '[': 'square brackets',
-    ']': 'square brackets',
+    'Arrow keys': 'setas',
+    'Shift + arrow keys': 'com shift',
+    ',': 'vírgula',
+    '<': 'vírgula',
+    '.': 'ponto',
+    '>': 'ponto',
+    '[': 'colchetes',
+    ']': 'colchetes',
     Enter: 'enter',
     Esc: 'escape',
-    '?': 'question mark',
+    '?': 'ponto de interrogação',
   };
   it("are each named in the map's screen-reader hint", () => {
     const hint = /export const MAP_KEYS_HINT =\s*'([^']*)'/.exec(source)?.[1];

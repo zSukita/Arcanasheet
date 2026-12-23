@@ -189,7 +189,7 @@ export default function LoginPage() {
               <span className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-ink shrink-0">
                 <Dices className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span>D&amp;D 5E, Tormenta20, Fantasia d20, Horror d100 e Livre</span>
+              <span>5E (SRD 5.1), Tormenta20, Fantasia d20, Horror d100 e Livre</span>
             </li>
             <li className="flex items-center gap-3">
               <span className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent-ink shrink-0">

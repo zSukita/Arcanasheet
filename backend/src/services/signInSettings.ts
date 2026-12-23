@@ -150,7 +150,7 @@ export async function getSignInConfig(): Promise<SignInConfig> {
  * shows it in place of Change Email (frontend ChangeEmailForm.tsx), and
  * keepInStep.test.ts holds the two copies to one sentence.
  */
-export const OWN_EMAIL_HELD_BY_PROVIDER = 'Your email address identifies you to the sign-in provider. Ask an administrator to change it.';
+export const OWN_EMAIL_HELD_BY_PROVIDER = 'Seu endereço de e-mail identifica você no provedor de login. Peça a um administrador para alterá-lo.';
 
 /**
  * Whether someone may change their own email address. While accounts are

@@ -14,19 +14,19 @@ const onPhone = (page: Page) => page.evaluate((query) => window.matchMedia(query
 
 async function signIn(page: Page): Promise<void> {
   await page.goto('/auth/login');
-  await page.getByLabel('Email').fill(ADMIN.email);
-  await page.getByLabel('Password').fill(ADMIN.password);
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByLabel('E-mail').fill(ADMIN.email);
+  await page.getByLabel('Senha').fill(ADMIN.password);
+  await page.getByRole('button', { name: 'Entrar na Mesa' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 test('signs in and out', async ({ page }) => {
   await signIn(page);
-  await expect(page.getByRole('heading', { name: 'Your Campaigns' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suas Campanhas' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out of CozyVTT' }).click();
+  await page.getByRole('button', { name: 'Sair do Arcanasheet' }).click();
 
-  await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar na Mesa' })).toBeVisible();
   expect((await page.request.get('/api/auth/me')).status()).toBe(401);
 });
 
@@ -34,10 +34,10 @@ test('creates a campaign and opens its table, with a live connection through the
   const name = `Smoke ${testInfo.project.name} ${Date.now()}`;
   await signIn(page);
 
-  await page.getByRole('button', { name: 'Create Campaign' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Create Campaign' });
-  await dialog.getByLabel('Campaign Name').fill(name);
-  await dialog.getByRole('button', { name: 'Create Campaign' }).click();
+  await page.getByRole('button', { name: 'Criar Campanha' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Criar Campanha' });
+  await dialog.getByLabel('Nome da Campanha').fill(name);
+  await dialog.getByRole('button', { name: 'Criar Campanha' }).click();
   // WebKit on a small runner has taken over five seconds to finish the create.
   await expect(dialog).toBeHidden({ timeout: 15_000 });
 
@@ -55,15 +55,15 @@ test('creates a campaign and opens its table, with a live connection through the
   // hidden tab names once sat 200 pixels past the edge, so a phone's page
   // scrolled sideways.
   if (await onPhone(page)) {
-    const bar = page.getByRole('navigation', { name: 'Table' });
+    const bar = page.getByRole('navigation', { name: 'Mesa' });
     await expect(bar).toBeVisible();
     await expect(page.locator('[data-panel]')).toHaveCount(0);
     await bar.getByRole('button', { name: /^Chat/ }).click();
     await expect(page.getByRole('dialog', { name: 'Chat' })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Chat message' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Mensagem de chat' })).toBeVisible();
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
   } else {
-    await expect(page.getByRole('navigation', { name: 'Table' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Mesa' })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Chat' })).toBeVisible();
   }
 });
@@ -85,6 +85,6 @@ test('fits the sign-in page and the dashboard on a phone without sideways scroll
   test.skip(!(await onPhone(page)), 'A phone-sized check.');
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
   await signIn(page);
-  await expect(page.getByRole('heading', { name: 'Your Campaigns' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suas Campanhas' })).toBeVisible();
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
 });

@@ -254,7 +254,7 @@ export function WelcomePage() {
     return <Navigate to="/auth/login" replace />;
   }
 
-  const SYSTEMS = ['D&D 5E', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Livre'];
+  const SYSTEMS = ['5E', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Livre'];
   const FEATURES = [
     {
       icon: MapIcon,

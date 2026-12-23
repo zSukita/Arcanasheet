@@ -233,6 +233,11 @@ socket.io-client 4.x
   License: MIT
   https://github.com/socketio/socket.io
 
+three 0.188.x
+  Copyright (c) 2010-2026 three.js authors
+  License: MIT
+  https://github.com/mrdoob/three.js
+
 use-sync-external-store 1.x
   Copyright (c) Meta Platforms, Inc. and affiliates
   License: MIT
@@ -415,7 +420,7 @@ The packages above depend on others in turn. Every package an instance runs,
 listed above or not, is under one of these licences, as the lockfiles record
 them:
 
-  Frontend: 0BSD, ISC, MIT
+  Frontend: 0BSD, Apache-2.0, ISC, MIT
   Backend:  0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, EPL-2.0, ISC,
             LGPL-3.0-or-later, MIT, MIT-0, Unlicense
 

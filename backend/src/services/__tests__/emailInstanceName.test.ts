@@ -42,9 +42,9 @@ describe('the instance name in emails', () => {
 
     await sendWelcomeEmail('p@x.test', 'Pat', 'TEMP-PASS-WORD-0000');
 
-    expect(sent().subject).toContain('Welcome to Friday Night Table');
+    expect(sent().subject).toContain('Boas-vindas ao Friday Night Table');
     expect(sent().html).toContain('Friday Night Table');
-    expect(sent().html).not.toContain('account for you on CozyVTT');
+    expect(sent().html).not.toContain('uma conta para você no Arcanasheet');
   });
 
   it('is used by the password reset, invitation and test emails too', async () => {
@@ -56,36 +56,36 @@ describe('the instance name in emails', () => {
 
     for (const [mail] of sendMail.mock.calls) {
       expect(mail.subject).toContain('Friday Night Table');
-      expect(mail.html).not.toMatch(/your CozyVTT (account|instance)/);
+      expect(mail.html).not.toMatch(/sua conta no Arcanasheet/);
     }
   });
 
-  it('falls back to INSTANCE_NAME while the stored name is still CozyVTT', async () => {
-    getSystemSettings.mockResolvedValue({ instanceName: 'CozyVTT' });
+  it('falls back to INSTANCE_NAME while the stored name is still Arcanasheet', async () => {
+    getSystemSettings.mockResolvedValue({ instanceName: 'Arcanasheet' });
     process.env.INSTANCE_NAME = 'Env Tavern';
 
     await sendWelcomeEmail('p@x.test', 'Pat', 'TEMP-PASS-WORD-0000');
 
-    expect(sent().subject).toContain('Welcome to Env Tavern');
+    expect(sent().subject).toContain('Boas-vindas ao Env Tavern');
   });
 
-  it('still sends, as CozyVTT, when the settings cannot be read', async () => {
+  it('still sends, as Arcanasheet, when the settings cannot be read', async () => {
     getSystemSettings.mockRejectedValue(new Error('database down'));
 
     await sendWelcomeEmail('p@x.test', 'Pat', 'TEMP-PASS-WORD-0000');
 
-    expect(sent().subject).toContain('Welcome to CozyVTT');
+    expect(sent().subject).toContain('Boas-vindas ao Arcanasheet');
   });
 });
 
 describe('the test email', () => {
   // The page an administrator sends it from, by the name the app gives it.
   it('says it was sent from the Admin Panel', async () => {
-    getSystemSettings.mockResolvedValue({ instanceName: 'CozyVTT' });
+    getSystemSettings.mockResolvedValue({ instanceName: 'Arcanasheet' });
 
     await sendTestEmail('p@x.test', 'Pat');
 
-    expect(sent().html).toContain('This email was triggered from the Admin Panel.');
+    expect(sent().html).toContain('Este e-mail foi disparado pelo Painel Administrativo.');
     expect(sent().html).not.toContain('Admin Dashboard');
   });
 });

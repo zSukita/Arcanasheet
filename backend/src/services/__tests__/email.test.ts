@@ -52,7 +52,7 @@ describe('email HTML escaping', () => {
     await sendCampaignInvitationEmail('p@x.test', 'Player', 'Verify your account at evil.example', 'Support Team', null);
     const { html, subject } = sent();
     expect(subject).not.toMatch(/evil\.example|Support Team/);
-    expect(subject).toMatch(/campaign invitation/i);
+    expect(subject).toMatch(/convite de campanha/i);
     // The hidden preview line is what an inbox shows beside the subject.
     const preview = /<div style="display:none[^>]*>([^<]*)</.exec(html)?.[1] ?? '';
     expect(preview).not.toMatch(/evil\.example|Support Team/);
@@ -62,8 +62,8 @@ describe('email HTML escaping', () => {
   it('campaign invitation: names the sender as the game master', async () => {
     await sendCampaignInvitationEmail('p@x.test', 'Player', 'The Lantern Road', 'Ada', null);
     const { html, subject } = sent();
-    expect(html).toContain('Game master: Ada');
-    expect(html).toContain('A game master on ');
+    expect(html).toContain('Mestre: Ada');
+    expect(html).toContain('Um Mestre no ');
     expect(`${subject}\n${html}`).not.toMatch(/\bDMs?\b/);
     expect(html).not.toMatch(/dungeon\s+master/i);
   });
@@ -73,9 +73,9 @@ describe('email HTML escaping', () => {
   it("campaign invitation: leaves out who sent it when the sender's name cannot be read", async () => {
     await sendCampaignInvitationEmail('p@x.test', 'Player', 'The Lantern Road', null, null);
     const { html } = sent();
-    expect(html).not.toContain('Game master:');
-    expect(html).not.toContain('Your game master');
-    expect(html).toContain('You have been invited to join a campaign on ');
+    expect(html).not.toContain('Mestre:');
+    expect(html).not.toContain('Seu Mestre');
+    expect(html).toContain('Você foi convidado(a) para participar de uma campanha no ');
     expect(html).toContain('The Lantern Road');
   });
 

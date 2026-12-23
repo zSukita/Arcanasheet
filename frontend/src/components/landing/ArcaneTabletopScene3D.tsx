@@ -309,7 +309,7 @@ function createBeveledIcosahedron(radius = 1.38, bevelInset = BEVEL_INSET): Beve
     e2.subVectors(c, a);
     const normal = new THREE.Vector3().crossVectors(e1, e2).normalize();
 
-    let v0 = a;
+    const v0 = a;
     let v1 = b;
     let v2 = c;
     if (normal.dot(centroid) < 0) {
@@ -347,10 +347,10 @@ function createBeveledIcosahedron(radius = 1.38, bevelInset = BEVEL_INSET): Beve
     uv2: [number, number],
     expectedOutward: THREE.Vector3,
   ) => {
-    let a = p0;
+    const a = p0;
     let b = p1;
     let c = p2;
-    let ua = uv0;
+    const ua = uv0;
     let ub = uv1;
     let uc = uv2;
 

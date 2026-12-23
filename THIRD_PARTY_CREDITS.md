@@ -47,6 +47,9 @@ The pictures in the repository are CozyVTT's own artwork: its logo, its mascot a
 - `assets/default-logo.png` and `frontend/public/default-logo.png`: the logo
 - `frontend/public/default-mascot.png`: the mascot
 - `frontend/public/favicon-32.png`, `frontend/public/favicon-192.png`, `frontend/public/icon-512.png` and `frontend/public/apple-touch-icon.png`: the app's icons, which a browser shows in a tab or on a home screen
+- `frontend/public/og-image.jpg`: Open Graph / social sharing preview card (1200×630)
+- `frontend/public/preview/map-necromante.jpg` and `frontend/public/preview/map-taverna.jpg`: landing page tabletop preview battlemaps
+- `frontend/public/preview/tok-clerigo.jpg`, `frontend/public/preview/tok-guerreiro.jpg`, `frontend/public/preview/tok-ladino.jpg`, `frontend/public/preview/tok-maga.jpg` and `frontend/public/preview/tok-necromante.jpg`: landing page tabletop preview tokens
 
 ## Campaign Export/Import Libraries
 
