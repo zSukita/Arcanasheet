@@ -31,6 +31,7 @@ import { sheetPathLabels } from '@/components/character-sheets/package/pathLabel
 import { discardKeepsForm, packageStaleSaveKeys } from '@/components/character-sheets/package/staleSaveKeys';
 import { isSignedOutSave, SIGNED_OUT_NOT_SAVED } from '@/utils/signedOut';
 import type { CharacterData } from '@/types';
+import SheetSectionNav from '@/components/character/SheetSectionNav';
 
 export default function CharacterEditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -60,6 +61,7 @@ export default function CharacterEditorPage() {
   // save's changes are carried onto a newer version, until the editor closes.
   const editingFromRef = useRef<Character | null>(null);
   const characterRef = useRef(character);
+  const sheetContainerRef = useRef<HTMLDivElement | null>(null);
   characterRef.current = character;
   const { reapply: reapplyStaleSave, dialog: staleSaveDialog } = useStaleSaveReapply();
 
@@ -488,7 +490,11 @@ export default function CharacterEditorPage() {
       </div>
 
       {/* Character Sheet Editor */}
-      <div className="p-4">
+      <div className="p-4" ref={sheetContainerRef}>
+        <SheetSectionNav
+          containerRef={sheetContainerRef}
+          refreshKey={`${character.id}-${character.gameSystem ?? 'flex'}`}
+        />
         {signedOut && <SignedOutNotice />}
         <CharacterSheetRouter
           onDirtyChange={setHasUnsavedChanges}

@@ -125,6 +125,8 @@ export default function DiceRoller() {
    */
   const compact = useCompactLayout();
   const [moreOptions, setMoreOptions] = useState(false);
+  const [quickMode, setQuickMode] = useState<'normal' | 'adv' | 'dis'>('normal');
+  const [quickMod, setQuickMod] = useState(0);
 
   // Roll history state
   const [rolls, setRolls] = useState<DiceRolledEvent[]>([]);
@@ -582,21 +584,111 @@ export default function DiceRoller() {
 
   // The footer's controls, laid out below in one of two ways: the desktop's,
   // and the compact layout's, which leaves the log its room in a short sheet.
+  const buildQuickExpression = (base: string): string => {
+    const match = /^1d(\d+)$/.exec(base);
+    if (!match) return base;
+    const sides = match[1];
+    let expr =
+      quickMode === 'adv'
+        ? `2d${sides}kh1`
+        : quickMode === 'dis'
+          ? `2d${sides}kl1`
+          : base;
+    if (quickMod > 0) expr += `+${quickMod}`;
+    if (quickMod < 0) expr += `${quickMod}`;
+    return expr;
+  };
+
   const quickRollButtons = QUICK_ROLLS.map((btn) => (
     <button
       key={btn.label}
-      onClick={() => handleQuickRoll(btn.expression)}
+      onClick={() => handleQuickRoll(buildQuickExpression(btn.expression))}
       disabled={isRolling}
-      className={`
-        min-w-0 px-0 py-1.5 rounded-md text-xs font-medium transition-all
-        disabled:opacity-50 disabled:cursor-not-allowed
-        text-ink
-        ${btn.color}${compact ? ' touch-target' : ''}
-      `}
+      title={buildQuickExpression(btn.expression)}
+      className={cn(
+        'min-w-0 px-0 py-1.5 rounded-md text-xs font-semibold transition-all active:scale-95',
+        'disabled:opacity-50 disabled:cursor-not-allowed text-ink',
+        btn.color,
+        compact && 'touch-target min-h-[44px]'
+      )}
     >
       {btn.label}
     </button>
   ));
+
+  const quickModifierStrip = (
+    <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div
+        role="group"
+        aria-label="Modo de rolagem rápida"
+        className="inline-flex rounded-md border border-brand/20 bg-surface/60 p-0.5 gap-0.5"
+      >
+        {(
+          [
+            { id: 'normal', label: 'Normal' },
+            { id: 'adv', label: 'Vant' },
+            { id: 'dis', label: 'Desv' },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setQuickMode(opt.id)}
+            aria-pressed={quickMode === opt.id}
+            className={cn(
+              'px-2 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap tap-feedback',
+              compact && 'min-h-[34px] px-2.5',
+              quickMode === opt.id
+                ? 'bg-brand text-brand-text font-semibold'
+                : 'text-ink-secondary hover:text-ink'
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="group"
+        aria-label="Modificador rápido"
+        className="inline-flex items-center rounded-md border border-brand/20 bg-surface/60 overflow-hidden"
+      >
+        <button
+          type="button"
+          onClick={() => setQuickMod((m) => m - 1)}
+          aria-label="Diminuir modificador"
+          className={cn(
+            'px-2 py-1 text-xs font-bold text-ink hover:bg-brand/10 transition-colors tap-feedback',
+            compact ? 'min-h-[34px] min-w-[34px]' : 'min-w-[26px]'
+          )}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          onClick={() => setQuickMod(0)}
+          title="Toque para zerar modificador"
+          className={cn(
+            'px-2 py-1 font-mono text-xs font-semibold tabular-nums text-brand-ink hover:bg-brand/10 transition-colors min-w-[36px] text-center',
+            compact && 'min-h-[34px]'
+          )}
+        >
+          {quickMod > 0 ? `+${quickMod}` : quickMod === 0 ? '+0' : `${quickMod}`}
+        </button>
+        <button
+          type="button"
+          onClick={() => setQuickMod((m) => m + 1)}
+          aria-label="Aumentar modificador"
+          className={cn(
+            'px-2 py-1 text-xs font-bold text-ink hover:bg-brand/10 transition-colors tap-feedback',
+            compact ? 'min-h-[34px] min-w-[34px]' : 'min-w-[26px]'
+          )}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
 
   const specialRollButtons = SPECIAL_ROLLS.map((btn) => (
     <button
@@ -965,7 +1057,8 @@ export default function DiceRoller() {
           )}
         </AnimatePresence>
 
-        {/* The seven dice, one row, each a share of the width. */}
+        {/* 1-tap mode & modifier strip + seven dice */}
+        {quickModifierStrip}
         <div role="group" aria-label="Dados" className={cn('grid grid-cols-7 gap-1', compact ? 'mb-1.5' : 'mb-2')}>
           {quickRollButtons}
         </div>

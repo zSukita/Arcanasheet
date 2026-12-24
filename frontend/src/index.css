@@ -567,3 +567,18 @@
     background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tap-feedback {
+  transition: transform 100ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.tap-feedback:active {
+  transform: scale(0.98);
+}

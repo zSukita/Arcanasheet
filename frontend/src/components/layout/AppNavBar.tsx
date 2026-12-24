@@ -1,0 +1,122 @@
+import type { ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router';
+import {
+  Home,
+  Users,
+  FolderOpen,
+  BookOpen,
+  FileText,
+  User,
+  Shield,
+  type LucideIcon,
+} from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { PlatformRole } from '@/types/user.types';
+import { cn } from '@/utils/cn';
+
+interface NavItem {
+  to: string;
+  label: string;
+  shortLabel: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+  mobile?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { to: '/dashboard', label: 'Início', shortLabel: 'Início', icon: Home, mobile: true },
+  { to: '/characters', label: 'Personagens', shortLabel: 'Fichas', icon: Users, mobile: true },
+  { to: '/assets', label: 'Recursos', shortLabel: 'Recursos', icon: FolderOpen, mobile: true },
+  { to: '/documents', label: 'Documentos', shortLabel: 'Docs', icon: BookOpen, mobile: false },
+  { to: '/character-templates', label: 'Modelos', shortLabel: 'Modelos', icon: FileText, mobile: true },
+  { to: '/profile', label: 'Perfil', shortLabel: 'Perfil', icon: User, mobile: true },
+  { to: '/admin', label: 'Admin', shortLabel: 'Admin', icon: Shield, adminOnly: true, mobile: false },
+];
+
+export function AppNavLayout({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (!user) {
+    return <>{children}</>;
+  }
+
+  const isAdmin = user.platformRole === PlatformRole.ADMIN;
+  const desktopItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const mobileItems = NAV_ITEMS.filter((item) => item.mobile);
+
+  const isRouteActive = (to: string) =>
+    location.pathname === to || location.pathname.startsWith(`${to}/`);
+
+  return (
+    <div className="min-h-page flex flex-col">
+      {/* Desktop compact navigation bar */}
+      <nav
+        aria-label="Navegação principal"
+        className="hidden md:block sticky top-0 z-30 border-b border-brand/15 bg-parchment/90 backdrop-blur-md"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {desktopItems.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.to);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'inline-flex items-center gap-2 px-3.5 h-9 rounded-lg text-[13px] whitespace-nowrap transition-colors tap-feedback',
+                  active
+                    ? 'bg-brand/15 text-brand-ink font-semibold'
+                    : 'text-ink-secondary hover:text-ink hover:bg-surface/70 font-medium'
+                )}
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Main page content — bottom padding on mobile keeps content clear of bottom nav */}
+      <div className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+        {children}
+      </div>
+
+      {/* Mobile fixed bottom navigation bar */}
+      <nav
+        aria-label="Navegação rápida"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-brand/20 bg-parchment/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+      >
+        <div className="grid grid-cols-5 h-14">
+          {mobileItems.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.to);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'relative flex min-w-0 flex-col items-center justify-center gap-0.5 transition-colors tap-feedback',
+                  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
+                  active ? 'text-brand-ink font-semibold' : 'text-ink-secondary font-medium hover:text-ink'
+                )}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-brand"
+                  />
+                )}
+                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span className="max-w-full truncate px-0.5 text-[11px] leading-tight">
+                  {item.shortLabel}
+                </span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

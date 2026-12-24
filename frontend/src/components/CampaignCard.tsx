@@ -1,14 +1,25 @@
 // ============================================
 // Campaign Card Component
-// Displays campaign info with glassmorphism style
-// Bento-box aesthetic with hover effects
+// Displays campaign info with visual cover header
 // ============================================
 
 import { useNavigate } from 'react-router';
 import { CAMPAIGN_ROLE_LABEL, campaignGmName, campaignOwnerName, ownerDiffersFromGm } from '@/utils/campaignRoles';
 import { CampaignRole } from '@/types';
 import type { Campaign, CampaignStatus } from '@/types';
-import { Users, Calendar, Crown, Eye, Gamepad2, KeyRound} from 'lucide-react';
+import {
+  Users,
+  Calendar,
+  Crown,
+  Eye,
+  Gamepad2,
+  KeyRound,
+  ArrowRight,
+  Swords,
+  Compass,
+  Sparkles,
+  Dices,
+} from 'lucide-react';
 import GameSystemBadge from './common/GameSystemBadge';
 
 interface CampaignCardProps {
@@ -16,65 +27,79 @@ interface CampaignCardProps {
   userRole: CampaignRole;
 }
 
+function coverStyle(gameSystem: string | null) {
+  switch (gameSystem) {
+    case 'FIFTH_EDITION':
+      return { gradient: 'from-brand/30 via-accent/15 to-parchment', Icon: Swords };
+    case 'FANTASY_D20':
+    case 'tormenta20':
+      return { gradient: 'from-accent/25 via-brand/20 to-parchment', Icon: Compass };
+    case 'HORROR_D100':
+    case 'ordem-paranormal':
+      return { gradient: 'from-spirit/30 via-brand/15 to-parchment', Icon: Eye };
+    case '3det':
+      return { gradient: 'from-info/25 via-spirit/20 to-parchment', Icon: Sparkles };
+    default:
+      return { gradient: 'from-brand/20 via-spirit/15 to-parchment', Icon: Dices };
+  }
+}
+
 export default function CampaignCard({ campaign, userRole }: CampaignCardProps) {
   const navigate = useNavigate();
 
-  // Get status badge styling
   const getStatusBadge = (status: CampaignStatus) => {
     const badges = {
       PREPARATION: {
         label: 'Preparação',
-        class: 'bg-warm-amber/15 text-accent-ink border-warm-amber/30',
+        class: 'bg-surface/90 text-accent-ink border-accent/40',
       },
       ACTIVE: {
         label: 'Ativa',
-        class: 'bg-moss-green/15 text-brand-ink border-moss-green/30',
+        class: 'bg-surface/90 text-brand-ink border-brand/40',
       },
       PAUSED: {
         label: 'Pausada',
-        class: 'bg-stone-gray/20 text-stone-gray border-stone-gray/30',
+        class: 'bg-surface/90 text-ink-secondary border-ink-muted/40',
       },
       COMPLETED: {
         label: 'Concluída',
-        class: 'bg-spirit-purple/15 text-spirit-ink border-spirit-purple/30',
+        class: 'bg-surface/90 text-spirit-ink border-spirit/40',
       },
       ARCHIVED: {
         label: 'Arquivada',
-        class: 'bg-warm-gray/20 text-warm-gray border-warm-gray/30',
+        class: 'bg-surface/90 text-ink-secondary border-ink-muted/40',
       },
       INACTIVE: {
         label: 'Inativa',
-        class: 'bg-warm-gray/20 text-warm-gray border-warm-gray/30',
+        class: 'bg-surface/90 text-ink-secondary border-ink-muted/40',
       },
     };
 
     return badges[status] || badges.PREPARATION;
-  }
+  };
 
-  // Get role badge styling
   const getRoleBadge = (role: CampaignRole) => {
     const badges = {
       GM: {
         label: CAMPAIGN_ROLE_LABEL[CampaignRole.GM],
         icon: Crown,
-        class: 'bg-moss-green/15 text-brand-ink border-moss-green/40',
+        class: 'bg-surface/90 text-brand-ink border-brand/40',
       },
       PLAYER: {
         label: CAMPAIGN_ROLE_LABEL[CampaignRole.PLAYER],
         icon: Gamepad2,
-        class: 'bg-spirit-purple/15 text-spirit-ink border-spirit-purple/40',
+        class: 'bg-surface/90 text-spirit-ink border-spirit/40',
       },
       SPECTATOR: {
         label: CAMPAIGN_ROLE_LABEL[CampaignRole.SPECTATOR],
         icon: Eye,
-        class: 'bg-warm-amber/15 text-accent-ink border-warm-amber/40',
+        class: 'bg-surface/90 text-accent-ink border-accent/40',
       },
     };
 
     return badges[role] || badges.PLAYER;
   };
 
-  // Format date
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Nunca';
 
@@ -101,13 +126,9 @@ export default function CampaignCard({ campaign, userRole }: CampaignCardProps) 
   const statusBadge = getStatusBadge(campaign.status);
   const roleBadge = getRoleBadge(userRole);
   const RoleIcon = roleBadge.icon;
+  const { gradient, Icon: CoverIcon } = coverStyle(campaign.gameSystem);
 
-  // Get member count
   const memberCount = campaign.memberships?.length || 0;
-
-  // Who runs it, and who owns it — the same person until somebody hands the
-  // game over, and different facts regardless. This card used to look up the
-  // owner and print them under a "GM:" label.
   const gmName = campaignGmName(campaign);
   const showOwner = ownerDiffersFromGm(campaign);
   const ownerName = campaignOwnerName(campaign);
@@ -115,81 +136,82 @@ export default function CampaignCard({ campaign, userRole }: CampaignCardProps) 
   return (
     <button
       onClick={() => navigate(`/campaigns/${campaign.id}`)}
-      className="group relative glass-panel p-6 text-left transition-all duration-300
-                 hover:scale-105 hover:shadow-xl hover:shadow-moss-green/20
-                 focus:outline-hidden focus:ring-2 focus:ring-moss-green/50 focus:scale-105
-                 active:scale-100"
-      style={{
-        transformStyle: 'preserve-3d',
-      }}
+      className="group relative glass-panel overflow-hidden p-0 text-left flex flex-col w-full
+                 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:border-brand/40
+                 focus:outline-hidden focus:ring-2 focus:ring-brand/50 active:scale-[0.99]"
     >
-      {/* Role Badge (Top Right) */}
-      <div className="absolute top-4 right-4 flex items-center gap-1.5 px-2.5 py-1
-                      rounded-full border text-xs font-medium"
-           style={{ transform: 'translateZ(10px)' }}>
-        <RoleIcon className="w-3.5 h-3.5" />
-        <span className={roleBadge.class}>{roleBadge.label}</span>
-      </div>
+      {/* Visual Cover Header */}
+      <div className={`relative h-24 w-full bg-linear-to-br ${gradient} border-b border-brand/15 px-4 py-3 flex flex-col justify-between`}>
+        <CoverIcon
+          aria-hidden="true"
+          className="w-20 h-20 absolute -right-3 -bottom-3 text-brand-ink/10 rotate-12 pointer-events-none transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
+        />
 
-      {/* Campaign Name */}
-      <h3 className="text-xl font-semibold text-brand-ink mb-2 pr-20
-                     group-hover:text-spirit-ink transition-colors">
-        {campaign.name}
-      </h3>
-
-      {/* Description */}
-      {campaign.description && (
-        <p className="text-sm text-warm-gray mb-4 line-clamp-2">
-          {campaign.description}
-        </p>
-      )}
-
-      {/* Status and Game System Badges */}
-      <div className="mb-4 flex items-center gap-2 flex-wrap">
-        <span className={`inline-block px-2.5 py-1 rounded-full border text-xs font-medium ${statusBadge.class}`}>
-          {statusBadge.label}
-        </span>
-        <GameSystemBadge gameSystem={campaign.gameSystem} size="md" />
-      </div>
-
-      {/* Info Grid */}
-      <div className="space-y-2 text-sm">
-        {/* GM Name */}
-        <div className="flex items-center gap-2 text-stone-gray">
-          <Crown className="w-4 h-4 text-brand-ink" />
-          <span className="text-warm-gray">{CAMPAIGN_ROLE_LABEL[CampaignRole.GM]}:</span>
-          <span className="text-stone-gray font-medium">{gmName}</span>
+        <div className="relative flex items-center justify-between gap-2">
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-xs font-medium backdrop-blur-xs ${statusBadge.class}`}>
+            {statusBadge.label}
+          </span>
+          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-medium backdrop-blur-xs ${roleBadge.class}`}>
+            <RoleIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            {roleBadge.label}
+          </span>
         </div>
 
-        {/* Only worth saying once the two have come apart — while the creator
-            still runs the game, naming them twice is noise. */}
-        {showOwner && (
-          <div className="flex items-center gap-2 text-stone-gray">
-            <KeyRound className="w-4 h-4 text-accent-ink" />
-            <span className="text-warm-gray">Proprietário:</span>
-            <span className="text-stone-gray font-medium">{ownerName}</span>
-          </div>
+        <div className="relative">
+          <GameSystemBadge gameSystem={campaign.gameSystem} size="sm" />
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-5 flex-1 flex flex-col w-full">
+        <h3 className="text-lg font-semibold text-brand-ink mb-1.5 group-hover:text-spirit-ink transition-colors line-clamp-1">
+          {campaign.name}
+        </h3>
+
+        {campaign.description ? (
+          <p className="text-[13px] leading-relaxed text-ink-secondary mb-4 line-clamp-2">
+            {campaign.description}
+          </p>
+        ) : (
+          <p className="text-[13px] italic text-ink-muted mb-4">
+            Sem descrição ainda.
+          </p>
         )}
 
-        {/* Member Count */}
-        <div className="flex items-center gap-2 text-stone-gray">
-          <Users className="w-4 h-4 text-spirit-ink" />
-          <span className="text-warm-gray">Membros:</span>
-          <span className="text-stone-gray font-medium">{memberCount}</span>
-        </div>
+        <div className="mt-auto space-y-1.5 text-[13px]">
+          <div className="flex items-center gap-2 text-ink">
+            <Crown className="w-3.5 h-3.5 text-brand-ink shrink-0" aria-hidden="true" />
+            <span className="text-ink-secondary">{CAMPAIGN_ROLE_LABEL[CampaignRole.GM]}:</span>
+            <span className="font-medium truncate">{gmName}</span>
+          </div>
 
-        {/* Last Played */}
-        <div className="flex items-center gap-2 text-stone-gray">
-          <Calendar className="w-4 h-4 text-accent-ink" />
-          <span className="text-warm-gray">Última sessão:</span>
-          <span className="text-stone-gray font-medium">{formatDate(campaign.lastPlayedAt)}</span>
+          {showOwner && (
+            <div className="flex items-center gap-2 text-ink">
+              <KeyRound className="w-3.5 h-3.5 text-accent-ink shrink-0" aria-hidden="true" />
+              <span className="text-ink-secondary">Proprietário:</span>
+              <span className="font-medium truncate">{ownerName}</span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2 pt-1 text-ink-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-spirit-ink" aria-hidden="true" />
+              <span className="font-medium text-ink">{memberCount}</span>
+              <span>{memberCount === 1 ? 'membro' : 'membros'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-accent-ink" aria-hidden="true" />
+              <span>{formatDate(campaign.lastPlayedAt)}</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Hover Overlay Effect */}
-      <div className="absolute inset-0 rounded-lg bg-linear-to-br/srgb from-moss-green/5 to-spirit-purple/5
-                      opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-           style={{ transform: 'translateZ(-1px)' }} />
+      {/* Footer CTA */}
+      <div className="px-5 py-3 border-t border-brand/10 flex items-center justify-between text-[13px] font-semibold text-brand-ink group-hover:bg-brand/5 transition-colors w-full">
+        <span>Abrir Mesa</span>
+        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+      </div>
     </button>
   );
 }

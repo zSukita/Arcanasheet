@@ -17,6 +17,7 @@ import ErrorBoundary from '@/components/common/ErrorBoundary';
 import { AboutButton } from '@/components/common/AboutDialog';
 import ToastContainer from '@/components/common/ToastContainer';
 import RollResetNotices from '@/components/character-sheets/package/RollResetNotices';
+import { AppNavLayout } from '@/components/layout/AppNavBar';
 
 // Lazy-loaded pages — each becomes its own JS chunk so the browser only downloads
 // code for the page the user actually visits.
@@ -110,7 +111,9 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <AppNavLayout>
+                  <DashboardPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -126,7 +129,9 @@ function App() {
             path="/characters"
             element={
               <ProtectedRoute>
-                <CharactersPage />
+                <AppNavLayout>
+                  <CharactersPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -134,7 +139,9 @@ function App() {
             path="/characters/:id/edit"
             element={
               <ProtectedRoute>
-                <CharacterEditorPage />
+                <AppNavLayout>
+                  <CharacterEditorPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -142,7 +149,9 @@ function App() {
             path="/assets"
             element={
               <ProtectedRoute>
-                <AssetLibraryPage />
+                <AppNavLayout>
+                  <AssetLibraryPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -150,7 +159,9 @@ function App() {
             path="/documents"
             element={
               <ProtectedRoute>
-                <DocumentsPage />
+                <AppNavLayout>
+                  <DocumentsPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -158,7 +169,9 @@ function App() {
             path="/character-templates"
             element={
               <ProtectedRoute>
-                <CharacterTemplatesPage />
+                <AppNavLayout>
+                  <CharacterTemplatesPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -166,7 +179,9 @@ function App() {
             path="/profile"
             element={
               <ProtectedRoute>
-                <ProfilePage />
+                <AppNavLayout>
+                  <ProfilePage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />
@@ -176,7 +191,9 @@ function App() {
             path="/admin"
             element={
               <ProtectedRoute requireRole={PlatformRole.ADMIN}>
-                <AdminPage />
+                <AppNavLayout>
+                  <AdminPage />
+                </AppNavLayout>
               </ProtectedRoute>
             }
           />

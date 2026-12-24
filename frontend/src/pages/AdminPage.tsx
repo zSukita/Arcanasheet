@@ -1071,7 +1071,7 @@ export default function AdminPage() {
               role="tablist"
               aria-label="Abas do administrador"
               className={cn(
-                'flex gap-1 mt-4 lg:flex-wrap max-lg:-mx-4 max-lg:px-4 max-lg:py-1 max-lg:overflow-x-auto max-lg:overscroll-x-contain',
+                'flex gap-1 mt-4 lg:flex-wrap max-lg:-mx-4 max-lg:px-4 max-lg:py-1 max-lg:overflow-x-auto max-lg:overscroll-x-contain no-scrollbar',
                 scrollFade(tabStripMore, { belowLg: true })
               )}
             >
@@ -1227,7 +1227,7 @@ export default function AdminPage() {
                       <h3 className="font-semibold text-brand-ink text-sm">Resumo de Recursos</h3>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm min-w-[560px]">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                             <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Tipo</th>
@@ -1328,7 +1328,7 @@ export default function AdminPage() {
             ) : (
               <div className="glass-panel overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[560px]">
                     <thead>
                       <tr className="border-b border-warm-gray/20 bg-moss-green/5">
                         <th className="text-left px-4 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
@@ -1892,7 +1892,7 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[560px]">
                     <thead>
                       <tr className="border-b border-warm-gray/20 bg-moss-green/5">
                         <th className="text-left px-3 py-3 text-xs font-semibold text-warm-gray uppercase tracking-wide w-14">Prévia</th>
@@ -2282,8 +2282,8 @@ export default function AdminPage() {
                   Carregando...
                 </div>
               ) : serverConfig ? (
-                <div>
-                  <table className="w-full text-sm">
+                <div className="overflow-x-auto -mx-2 px-2">
+                  <table className="w-full text-sm min-w-[420px]">
                     <tbody>
                       {(Object.entries(serverConfig.uploadLimits) as [string, number][]).map(([type, bytes]) => (
                         <tr key={type} className="border-b border-warm-gray/10 last:border-0">
@@ -2330,19 +2330,20 @@ export default function AdminPage() {
                   Carregando...
                 </div>
               ) : serverConfig ? (
-                <table className="w-full text-sm">
-                  <tbody>
-                    <tr className="border-b border-warm-gray/10">
-                      <td className="py-1.5 text-stone-gray font-medium">Duração da sessão</td>
-                      <td className="py-1.5 text-warm-gray">
-                        {formatDuration(serverConfig.sessionTimeoutMs, 'largest')}
-                      </td>
-                      <td className="py-1.5 text-right text-xs text-warm-gray/60">
-                        <code className="font-mono">SESSION_MAX_AGE</code>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 text-stone-gray font-medium">Lembrar de mim</td>
+                <div className="overflow-x-auto -mx-2 px-2">
+                  <table className="w-full text-sm min-w-[420px]">
+                    <tbody>
+                      <tr className="border-b border-warm-gray/10">
+                        <td className="py-1.5 text-stone-gray font-medium">Duração da sessão</td>
+                        <td className="py-1.5 text-warm-gray">
+                          {formatDuration(serverConfig.sessionTimeoutMs, 'largest')}
+                        </td>
+                        <td className="py-1.5 text-right text-xs text-warm-gray/60">
+                          <code className="font-mono">SESSION_MAX_AGE</code>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-1.5 text-stone-gray font-medium">Lembrar de mim</td>
                       <td className="py-1.5 text-warm-gray">
                         {formatDuration(serverConfig.rememberMeTimeoutMs, 'largest')}
                       </td>
@@ -2352,6 +2353,7 @@ export default function AdminPage() {
                     </tr>
                   </tbody>
                 </table>
+                </div>
               ) : (
                 <p className="text-xs text-warm-gray">Não foi possível carregar a configuração de sessão.</p>
               )}
@@ -2513,7 +2515,7 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[560px]">
                     <thead>
                       <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                         <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Arquivo</th>
@@ -2695,7 +2697,7 @@ export default function AdminPage() {
                     <p className="text-sm text-warm-gray text-center py-6">Nenhuma sessão ativa no momento.</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm min-w-[560px]">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                             <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
@@ -2745,7 +2747,7 @@ export default function AdminPage() {
                     <p className="text-sm text-warm-gray text-center py-6">Nenhuma ação de administrador registrada ainda.</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm min-w-[560px]">
                         <thead>
                           <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                             <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Horário</th>
@@ -2784,7 +2786,7 @@ export default function AdminPage() {
                     <span className="text-xs text-warm-gray ml-auto">50 mais recentes</span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full text-sm min-w-[560px]">
                       <thead>
                         <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                           <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Usuário</th>
@@ -2837,7 +2839,7 @@ export default function AdminPage() {
                     <span className="text-xs text-warm-gray ml-auto">20 mais recentes</span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full text-sm min-w-[560px]">
                       <thead>
                         <tr className="border-b border-warm-gray/10 bg-moss-green/5">
                           <th className="text-left px-4 py-2 text-xs font-semibold text-warm-gray uppercase tracking-wide">Campanha</th>

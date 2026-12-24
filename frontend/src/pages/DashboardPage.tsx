@@ -15,6 +15,7 @@ import { useCampaignsQuery, useCharactersQuery, usePendingInvitationsQuery, quer
 import CampaignCard from '@/components/CampaignCard';
 import CreateCampaignModal from '@/components/CreateCampaignModal';
 import CampaignImportDialog from '@/components/campaign/CampaignImportDialog';
+import PwaInstallBanner from '@/components/common/PwaInstallBanner';
 import InvitationModal from '@/components/campaign/InvitationModal';
 import CampaignCardSkeleton from '@/components/skeletons/CampaignCardSkeleton';
 import LeftCampaignNotes from '@/components/LeftCampaignNotes';
@@ -156,8 +157,10 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Content */}
-      <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="space-y-8">
+          <PwaInstallBanner />
+
           {/* Pending Invitations Section */}
           {!loading && invitations.length > 0 && (
             <section className="glass-panel p-6">
@@ -294,234 +297,111 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Quick Links Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Characters Section */}
-            <section className="glass-panel p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-spirit-purple/10">
-                    <User className="w-6 h-6 text-spirit-ink" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-brand-ink font-heading">
-                      Seus Personagens
-                    </h2>
-                    <p className="text-sm text-warm-gray">
-                      {loading
-                        ? 'Carregando...'
-                        : characters.length === 1
-                          ? '1 personagem'
-                          : `${characters.length} personagens`}
-                    </p>
-                  </div>
+          {/* Quick Access Section — compact single-surface cards */}
+          <section aria-labelledby="quick-access-heading">
+            <h2 id="quick-access-heading" className="text-xl font-semibold text-brand-ink font-heading mb-4">
+              Acesso Rápido
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <button
+                type="button"
+                onClick={() => navigate('/characters')}
+                className="glass-panel p-4 min-h-[84px] text-left flex items-center gap-3.5 hover:border-brand/40 transition-colors tap-feedback"
+              >
+                <div className="p-2.5 rounded-xl bg-spirit/15 text-spirit-ink shrink-0">
+                  <User className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <Button
-                  onClick={() => navigate('/characters')}
-                  className="flex items-center gap-2"
-                >
-                  <span className="max-sm:sr-only">Gerenciar</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
-
-              {/* Characters loading skeleton */}
-              {loading && (
-                <div className="mt-4 space-y-3 animate-pulse">
-                  {[...Array(2)].map((_, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-parchment/50 border border-moss-green/10 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-moss-green/10 shrink-0" />
-                      <div className="flex-1 space-y-1.5">
-                        <div className="h-4 w-2/3 bg-moss-green/15 rounded-sm" />
-                        <div className="h-3 w-1/3 bg-stone-gray/10 rounded-sm" />
-                      </div>
-                    </div>
-                  ))}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-brand-ink truncate">Personagens</p>
+                  <p className="text-[13px] text-ink-secondary truncate">
+                    {loading
+                      ? 'Carregando...'
+                      : characters.length === 1
+                        ? '1 ficha criada'
+                        : `${characters.length} fichas criadas`}
+                  </p>
                 </div>
-              )}
+                <ArrowRight className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+              </button>
 
-              {/* Recent Characters Preview */}
-              {!loading && characters.length > 0 && (
-                <div className="mt-4">
-                  <div className="grid grid-cols-1 gap-3">
-                    {characters.slice(0, 2).map((character) => (
-                      <div
-                        key={character.id}
-                        className="p-3 rounded-lg bg-parchment/50 border border-moss-green/20
-                                 hover:border-moss-green/40 transition-colors cursor-pointer"
-                        onClick={() => navigate('/characters')}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-moss-green/10 border border-moss-green/30
-                                        flex items-center justify-center overflow-hidden shrink-0">
-                            {character.tokenImageUrl ? (
-                              <img
-                                src={character.tokenImageUrl}
-                                alt={character.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <User className="w-5 h-5 text-brand-ink" />
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-stone-gray truncate text-sm">
-                              {character.name}
-                            </p>
-                            <p className="text-xs text-warm-gray truncate">
-                              {gameSystemName(character.gameSystem)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  {characters.length > 2 && (
-                    <p className="text-sm text-warm-gray mt-3 text-center">
-                      E mais {characters.length - 2}...
-                    </p>
-                  )}
+              <button
+                type="button"
+                onClick={() => navigate('/assets')}
+                className="glass-panel p-4 min-h-[84px] text-left flex items-center gap-3.5 hover:border-brand/40 transition-colors tap-feedback"
+              >
+                <div className="p-2.5 rounded-xl bg-accent/15 text-accent-ink shrink-0">
+                  <FolderOpen className="w-5 h-5" aria-hidden="true" />
                 </div>
-              )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-brand-ink truncate">Recursos</p>
+                  <p className="text-[13px] text-ink-secondary truncate">Mapas, tokens e áudios</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+              </button>
 
-              {!loading && characters.length === 0 && (
-                <div className="text-center py-6">
-                  <p className="text-warm-gray mb-3 text-sm">Nenhum personagem ainda</p>
-                  <Button
-                    onClick={() => navigate('/characters')}
-                    variant="secondary" className="inline-flex items-center gap-2 text-sm"
+              <button
+                type="button"
+                onClick={() => navigate('/documents')}
+                className="glass-panel p-4 min-h-[84px] text-left flex items-center gap-3.5 hover:border-brand/40 transition-colors tap-feedback"
+              >
+                <div className="p-2.5 rounded-xl bg-brand/15 text-brand-ink shrink-0">
+                  <BookOpen className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-brand-ink truncate">Documentos</p>
+                  <p className="text-[13px] text-ink-secondary truncate">PDFs, guias e notas</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/character-templates')}
+                className="glass-panel p-4 min-h-[84px] text-left flex items-center gap-3.5 hover:border-brand/40 transition-colors tap-feedback"
+              >
+                <div className="p-2.5 rounded-xl bg-brand/15 text-brand-ink shrink-0">
+                  <FileText className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-brand-ink truncate">Modelos</p>
+                  <p className="text-[13px] text-ink-secondary truncate">Fichas iniciais prontas</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Recent Characters Compact Strip */}
+            {!loading && characters.length > 0 && (
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {characters.slice(0, 3).map((character) => (
+                  <button
+                    key={character.id}
+                    type="button"
+                    onClick={() => navigate(`/characters/${character.id}/edit`)}
+                    className="glass-panel p-3 min-h-[64px] text-left flex items-center gap-3 hover:border-brand/40 transition-colors tap-feedback"
                   >
-                    <Plus className="w-4 h-4" />
-                    Criar Personagem
-                  </Button>
-                </div>
-              )}
-            </section>
-
-            {/* Assets Library Section */}
-            <section className="glass-panel p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-warm-amber/10">
-                    <FolderOpen className="w-6 h-6 text-accent-ink" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-brand-ink font-heading">
-                      Biblioteca de Recursos
-                    </h2>
-                    <p className="text-sm text-warm-gray">
-                      Mapas, tokens e muito mais
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  onClick={() => navigate('/assets')}
-                  className="flex items-center gap-2"
-                >
-                  <span className="max-sm:sr-only">Ver Biblioteca</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
+                    <div className="w-10 h-10 rounded-lg bg-brand/10 border border-brand/25 flex items-center justify-center overflow-hidden shrink-0">
+                      {character.tokenImageUrl ? (
+                        <img
+                          src={character.tokenImageUrl}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-5 h-5 text-brand-ink" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-ink truncate">{character.name}</p>
+                      <p className="text-[13px] text-ink-secondary truncate">
+                        {gameSystemName(character.gameSystem)}
+                      </p>
+                    </div>
+                  </button>
+                ))}
               </div>
-
-              <div className="space-y-3 mt-4">
-                <div
-                  className="p-4 rounded-lg bg-parchment/50 border border-moss-green/20
-                           hover:border-moss-green/40 transition-colors cursor-pointer text-center"
-                  onClick={() => navigate('/assets')}
-                >
-                  <FolderOpen className="w-8 h-8 mx-auto mb-2 text-accent-ink/60" />
-                  <p className="text-sm font-medium text-brand-ink mb-1">
-                    Gerencie Seus Recursos
-                  </p>
-                  <p className="text-xs text-warm-gray">
-                    Envie e organize mapas, tokens, áudios e imagens de avatar
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Documents Section */}
-            <section className="glass-panel p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-moss-green/10">
-                    <BookOpen className="w-6 h-6 text-brand-ink" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-brand-ink font-heading">
-                      Documentos
-                    </h2>
-                    <p className="text-sm text-warm-gray">
-                      Livros de regras e materiais
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  onClick={() => navigate('/documents')}
-                  className="flex items-center gap-2"
-                >
-                  <span className="max-sm:sr-only">Ver Documentos</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
-
-              <div className="space-y-3 mt-4">
-                <div
-                  className="p-4 rounded-lg bg-parchment/50 border border-moss-green/20
-                           hover:border-moss-green/40 transition-colors cursor-pointer text-center"
-                  onClick={() => navigate('/documents')}
-                >
-                  <BookOpen className="w-8 h-8 mx-auto mb-2 text-brand-ink/60" />
-                  <p className="text-sm font-medium text-brand-ink mb-1">
-                    Leia Sem Sair da Mesa
-                  </p>
-                  <p className="text-xs text-warm-gray">
-                    Envie um PDF, arquivo de texto ou Markdown e leia aqui ou em qualquer campanha em que o Mestre o compartilhar
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Character Templates Section */}
-            <section className="glass-panel p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-moss-green/10">
-                    <FileText className="w-6 h-6 text-brand-ink" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-brand-ink font-heading">
-                      Modelos de Personagem
-                    </h2>
-                    <p className="text-sm text-warm-gray">Fichas iniciais compartilhadas</p>
-                  </div>
-                </div>
-                <Button
-                  onClick={() => navigate('/character-templates')}
-                  className="flex items-center gap-2"
-                >
-                  <span className="max-sm:sr-only">Explorar</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
-
-              <div className="space-y-3 mt-4">
-                <div
-                  className="p-4 rounded-lg bg-parchment/50 border border-moss-green/20
-                           hover:border-moss-green/40 transition-colors cursor-pointer text-center"
-                  onClick={() => navigate('/character-templates')}
-                >
-                  <FileText className="w-8 h-8 mx-auto mb-2 text-brand-ink/40" />
-                  <p className="text-sm font-medium text-brand-ink mb-1">
-                    Comece a Partir de um Modelo
-                  </p>
-                  <p className="text-xs text-warm-gray">
-                    Copie uma ficha compartilhada para um personagem ou publique uma para os outros
-                  </p>
-                </div>
-              </div>
-            </section>
-          </div>
+            )}
+          </section>
 
           {/* Notes and saved rolls from campaigns the user was removed from */}
           <LeftCampaignNotes />
