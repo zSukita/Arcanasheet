@@ -17,7 +17,8 @@
 // ============================================
 
 import { useId } from 'react';
-import { BookOpen, Keyboard, Settings } from 'lucide-react';
+import { BookOpen, Headphones, Keyboard, Settings } from 'lucide-react';
+import { DISCORD_INVITE_URL } from '@/constants/community';
 import { useCampaign } from '@/contexts/CampaignContext';
 import type { MenuAction } from '@/components/ui/menu';
 import { TOOL_GROUPS, type SessionToolKey } from '@/components/campaign/SessionToolbar';
@@ -83,6 +84,7 @@ export default function MoreSheet({
     ...MORE_PANELS.map((panel) => action(panel, SESSION_TAB_LOOKS[panel].label, SESSION_TAB_LOOKS[panel].icon, () => onOpenPanel(panel))),
     action('documents', 'Documentos', BookOpen, onOpenDocuments),
     action('shortcuts', 'Atalhos', Keyboard, onOpenShortcuts),
+    action('discord', 'Discord (Voz)', Headphones, () => window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer')),
   ];
   const gmTools = TOOL_GROUPS.flat().map(({ key, label, icon }) =>
     action(key, label, icon, () => onOpenTool(key), key === 'spirit' ? { tone: 'spirit' } : {})

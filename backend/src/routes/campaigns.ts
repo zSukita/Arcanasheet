@@ -12,6 +12,7 @@ import { takeMemberOut, tellTableMemberLeft, type TakeOutRefusal } from '../serv
 import { broadcastMapData } from '../websocket/shared';
 import { clearState as clearCombatState } from '../websocket/initiativeState';
 import { isSmtpConfigured, sendCampaignInvitationEmail } from '../services/email';
+import { isDiscordWebhookConfigured, notifyDiscordSessionStarted } from '../services/discordWebhook';
 import { DEFAULT_VIBE_SETTINGS } from '../utils/vibe-presets';
 import { issueMessages } from '../validators/issueMessages';
 import { saveVibeSettings, vibeAudioRefusal } from '../services/vibeSave';
@@ -2041,6 +2042,21 @@ router.post('/:campaignId/sessions', campaignGM, async (req: AuthenticatedReques
       sessionNumber,
       startedAt: session.startedAt.toISOString(),
     });
+
+    if (isDiscordWebhookConfigured()) {
+      void prisma.campaign
+        .findUnique({ where: { id: campaignId }, select: { name: true } })
+        .then((c) => {
+          if (c) {
+            notifyDiscordSessionStarted({
+              campaignId,
+              campaignName: c.name,
+              sessionNumber,
+            });
+          }
+        })
+        .catch(() => {});
+    }
 
     return res.status(201).json({
       message: 'Session started successfully',

@@ -22,7 +22,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
-  PanelRightOpen, Settings, BookOpen, Keyboard } from 'lucide-react';
+  PanelRightOpen, Settings, BookOpen, Keyboard, Headphones } from 'lucide-react';
+import { DISCORD_INVITE_URL } from '@/constants/community';
 import {
   Group,
   Panel,
@@ -205,6 +206,15 @@ export default function DesktopTable({
               icon={Keyboard}
               aria-label="Atalhos de teclado"
               onClick={onOpenShortcuts}
+            />
+          </Tooltip>
+          <Tooltip content="Entrar no Discord (Voz)" side="bottom">
+            <Button
+              variant="ghost"
+              iconOnly
+              icon={Headphones}
+              aria-label="Entrar no Discord (Voz)"
+              onClick={() => window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer')}
             />
           </Tooltip>
 

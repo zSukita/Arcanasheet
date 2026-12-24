@@ -8,8 +8,10 @@ import {
   FileText,
   User,
   Shield,
+  Headphones,
   type LucideIcon,
 } from 'lucide-react';
+import { DISCORD_INVITE_URL } from '@/constants/community';
 import { useAuth } from '@/contexts/AuthContext';
 import { PlatformRole } from '@/types/user.types';
 import { cn } from '@/utils/cn';
@@ -75,6 +77,15 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
               </NavLink>
             );
           })}
+          <a
+            href={DISCORD_INVITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-auto inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[13px] font-semibold whitespace-nowrap text-brand-ink bg-brand/10 hover:bg-brand/20 border border-brand/20 transition-colors tap-feedback"
+          >
+            <Headphones className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Discord</span>
+          </a>
         </div>
       </nav>
 

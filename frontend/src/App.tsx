@@ -18,6 +18,7 @@ import { AboutButton } from '@/components/common/AboutDialog';
 import ToastContainer from '@/components/common/ToastContainer';
 import RollResetNotices from '@/components/character-sheets/package/RollResetNotices';
 import { AppNavLayout } from '@/components/layout/AppNavBar';
+import { DISCORD_INVITE_URL } from '@/constants/community';
 
 // Lazy-loaded pages — each becomes its own JS chunk so the browser only downloads
 // code for the page the user actually visits.
@@ -485,7 +486,17 @@ export function WelcomePage() {
       {/* Footer with AGPLv3 & Game Content Notices */}
       <footer className="mt-auto w-full max-w-[1200px] mx-auto px-6 pb-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-base text-[#e2ece6] border-t border-[#d4a853]/25">
         <span>Arcanasheet · Mesa Virtual de RPG auto-hospedada</span>
-        <AboutButton className="text-base font-medium text-[#f0d898]! hover:text-[#ffe9b3]! underline-offset-4 hover:underline" />
+        <div className="flex items-center gap-5">
+          <a
+            href={DISCORD_INVITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-base font-medium text-[#f0d898] hover:text-[#ffe9b3] underline-offset-4 hover:underline"
+          >
+            Discord
+          </a>
+          <AboutButton className="text-base font-medium text-[#f0d898]! hover:text-[#ffe9b3]! underline-offset-4 hover:underline" />
+        </div>
       </footer>
     </div>
   );

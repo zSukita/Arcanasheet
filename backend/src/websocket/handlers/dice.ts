@@ -13,6 +13,7 @@ import { canRollDice } from '../../services/permissions';
 import { campaignSockets } from '../utils';
 import { DiceRollSchema } from '../../validators/dice';
 import { ackFrom, refuseRequest } from '../ack';
+import { extractNaturalD20, isDiscordWebhookConfigured, notifyDiscordCriticalRoll } from '../../services/discordWebhook';
 
 export function registerDiceHandlers(io: Server, socket: AuthenticatedSocket): void {
   /**
@@ -146,6 +147,29 @@ export function registerDiceHandlers(io: Server, socket: AuthenticatedSocket): v
       } else {
         // Normal roll - broadcast to all campaign members
         io.to(socket.campaignId).emit('dice.rolled', rollData);
+
+        if (isDiscordWebhookConfigured()) {
+          const natural = extractNaturalD20(rollResult);
+          if (natural !== null) {
+            const targetCampaignId = socket.campaignId;
+            const rollerName = characterName?.trim() || user.displayName;
+            void prisma.campaign
+              .findUnique({ where: { id: targetCampaignId }, select: { name: true } })
+              .then((c) => {
+                if (c) {
+                  notifyDiscordCriticalRoll({
+                    campaignName: c.name,
+                    rollerName,
+                    expression,
+                    result: rollResult.total,
+                    natural,
+                    purpose: purpose || null,
+                  });
+                }
+              })
+              .catch(() => {});
+          }
+        }
       }
       ack?.({ ok: true, id: diceRoll.id });
 
