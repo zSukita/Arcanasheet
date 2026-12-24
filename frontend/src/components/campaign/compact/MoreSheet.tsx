@@ -17,7 +17,7 @@
 // ============================================
 
 import { useId } from 'react';
-import { BookOpen, Headphones, Keyboard, Settings } from 'lucide-react';
+import { BookOpen, Headphones, HelpCircle, Keyboard, Settings } from 'lucide-react';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import { useCampaign } from '@/contexts/CampaignContext';
 import type { MenuAction } from '@/components/ui/menu';
@@ -85,6 +85,7 @@ export default function MoreSheet({
     action('documents', 'Documentos', BookOpen, onOpenDocuments),
     action('shortcuts', 'Atalhos', Keyboard, onOpenShortcuts),
     action('discord', 'Discord (Voz)', Headphones, () => window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer')),
+    action('how-to-play', 'Como Jogar', HelpCircle, () => window.open('/como-jogar', '_blank', 'noopener,noreferrer')),
   ];
   const gmTools = TOOL_GROUPS.flat().map(({ key, label, icon }) =>
     action(key, label, icon, () => onOpenTool(key), key === 'spirit' ? { tone: 'spirit' } : {})

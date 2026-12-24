@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router';
+import { Routes, Route, Navigate, Link, useNavigate } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { Loader2, Map as MapIcon, ScrollText, Music, Dices, ArrowRight } from 'lucide-react';
@@ -40,6 +40,7 @@ const DocumentsPage    = lazy(() => import('@/pages/DocumentsPage'));
 const CharacterTemplatesPage = lazy(() => import('@/pages/CharacterTemplatesPage'));
 const ProfilePage      = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
+const HowToPlayPage    = lazy(() => import('@/pages/HowToPlayPage'));
 const ArcaneTabletopScene3D = lazy(() => import('@/components/landing/ArcaneTabletopScene3D'));
 import TabletopPreviewSection from '@/components/landing/TabletopPreviewSection';
 
@@ -94,6 +95,7 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<WelcomePage />} />
+          <Route path="/como-jogar" element={<AppNavLayout><HowToPlayPage /></AppNavLayout>} />
           <Route path="/setup" element={<SetupWizardPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/register" element={<RegisterPage />} />
@@ -320,13 +322,21 @@ export function WelcomePage() {
             Arcanasheet
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/auth/login')}
-          className="min-h-[44px] px-4 py-2 rounded-lg text-[15px] font-medium text-[#f0dca8] border border-[#d4a853]/35 bg-[#14201c]/85 hover:bg-[#1c2d27] hover:border-[#d4a853]/65 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
-        >
-          Entrar
-        </button>
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/como-jogar"
+            className="min-h-[44px] px-3.5 py-2 inline-flex items-center rounded-lg text-[15px] font-medium text-[#e8dec8] hover:text-[#ffe9b3] hover:bg-[#1c2d27]/70 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+          >
+            Como Jogar
+          </Link>
+          <button
+            type="button"
+            onClick={() => navigate('/auth/login')}
+            className="min-h-[44px] px-4 py-2 rounded-lg text-[15px] font-medium text-[#f0dca8] border border-[#d4a853]/35 bg-[#14201c]/85 hover:bg-[#1c2d27] hover:border-[#d4a853]/65 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#d4a853]"
+          >
+            Entrar
+          </button>
+        </div>
       </header>
 
       {/* Main content — single 1200px container */}
@@ -487,6 +497,12 @@ export function WelcomePage() {
       <footer className="mt-auto w-full max-w-[1200px] mx-auto px-6 pb-7 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-base text-[#e2ece6] border-t border-[#d4a853]/25">
         <span>Arcanasheet · Mesa Virtual de RPG auto-hospedada</span>
         <div className="flex items-center gap-5">
+          <Link
+            to="/como-jogar"
+            className="text-base font-medium text-[#f0d898] hover:text-[#ffe9b3] underline-offset-4 hover:underline"
+          >
+            Como Jogar
+          </Link>
           <a
             href={DISCORD_INVITE_URL}
             target="_blank"
