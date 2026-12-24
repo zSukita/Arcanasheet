@@ -494,7 +494,7 @@ describe('an account that already exists', () => {
 // server would refuse the change, so the signed-in person's own account says
 // whether they may change their address, by the rule the refusal uses.
 describe('whether someone may change their own email address', () => {
-  const HELD = 'Your email address identifies you to the sign-in provider. Ask an administrator to change it.';
+  const HELD = 'Seu endereço de e-mail identifica você no provedor de login. Peça a um administrador para alterá-lo.';
 
   async function signedIn(email: string) {
     const person = await account(email);

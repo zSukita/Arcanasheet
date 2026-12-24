@@ -238,6 +238,11 @@ three 0.188.x
   License: MIT
   https://github.com/mrdoob/three.js
 
+@types/three 0.188.x
+  Copyright (c) DefinitelyTyped contributors
+  License: MIT
+  https://github.com/DefinitelyTyped/DefinitelyTyped
+
 use-sync-external-store 1.x
   Copyright (c) Meta Platforms, Inc. and affiliates
   License: MIT
