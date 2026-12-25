@@ -1904,6 +1904,43 @@ export interface UserPreferences {
 }
 
 // ============================================
+// Friends & Online Presence
+// ============================================
+
+export type FriendPresenceStatus = 'online' | 'in_campaign' | 'offline';
+
+export interface FriendEntry {
+  friendshipId: string;
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  status: FriendPresenceStatus;
+  campaignName: string | null;
+  since: string;
+}
+
+export interface FriendRequestEntry {
+  friendshipId: string;
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  createdAt: string;
+}
+
+export interface FriendsOverviewResponse {
+  friends: FriendEntry[];
+  incoming: FriendRequestEntry[];
+  outgoing: FriendRequestEntry[];
+  invisible: boolean;
+}
+
+export interface FriendSearchUser {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+// ============================================
 // Game System Types
 // ============================================
 

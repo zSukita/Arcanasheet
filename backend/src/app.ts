@@ -33,6 +33,7 @@ import userRoutes from './routes/users';
 import characterRoutes from './routes/characters';
 import characterTemplateRoutes from './routes/characterTemplates';
 import invitationRoutes from './routes/invitations';
+import friendRoutes from './routes/friends';
 import assetRoutes from './routes/assets';
 import mapRoutes from './routes/maps';
 import creatureRoutes from './routes/creatures';
@@ -271,6 +272,9 @@ export function createApp(options: AppOptions): express.Express {
 
   // Campaign invitations
   app.use('/api/invitations', invitationRoutes);
+
+  // Friends and online presence
+  app.use('/api/friends', friendRoutes);
 
   // Personal API keys (never reachable with one)
   app.use('/api/api-keys', apiKeyRoutes);

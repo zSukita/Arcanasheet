@@ -72,6 +72,11 @@ enum InvitationStatus {
   DECLINED
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
 // Who a drawing on a map is sent to: everyone who may read the map, or the
 // GM alone.
 enum DrawingAudience {
@@ -158,6 +163,8 @@ model User {
   documentLinks       CampaignDocument[]
   importedSystems     InstalledGameSystem[]
   apiKeys             ApiKey[]
+  sentFriendRequests     Friendship[] @relation("FriendRequester")
+  receivedFriendRequests Friendship[] @relation("FriendAddressee")
 
   @@unique([oidcIssuer, oidcSubject])
 }
@@ -1037,4 +1044,24 @@ model SystemSettings {
   // Metadata
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// FRIENDSHIPS
+// ============================================
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  requester User @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId, status])
+  @@index([addresseeId, status])
 }

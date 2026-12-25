@@ -801,6 +801,17 @@ erDiagram
         bool apiKeysEnabled
     }
 
+    Friendship {
+        string id PK
+        string requesterId FK
+        string addresseeId FK
+        FriendshipStatus status
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    User ||--o{ Friendship : requests
+
     SystemLog {
         string id PK
         LogLevel level

@@ -15911,6 +15911,71 @@ paths:
                 error: Service Unavailable
                 message: The instance is being restored from a backup. Try again in a minute; everyone signs in again once it has finished.
 
+  /api/friends:
+    get:
+      summary: List accepted friends with online presence and pending requests
+      tags: [Friends]
+      responses:
+        '200':
+          description: Friends overview
+
+  /api/friends/search:
+    get:
+      summary: Search users by display name to add as friends
+      tags: [Friends]
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching users
+
+  /api/friends/requests:
+    post:
+      summary: Send a friend request
+      tags: [Friends]
+      responses:
+        '201':
+          description: Request created
+
+  /api/friends/requests/{id}/accept:
+    post:
+      summary: Accept an incoming friend request
+      tags: [Friends]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request accepted
+
+  /api/friends/{id}:
+    delete:
+      summary: Remove a friend or cancel/decline a pending request
+      tags: [Friends]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Friendship removed
+
+  /api/friends/presence:
+    post:
+      summary: Update the authenticated user's online presence heartbeat
+      tags: [Friends]
+      responses:
+        '200':
+          description: Presence updated
+
 components:
   securitySchemes:
     cookieAuth:

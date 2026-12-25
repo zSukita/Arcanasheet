@@ -7,7 +7,7 @@ through the `pg` driver (`src/config/prismaClient.ts`).
 
 ## Models
 
-The schema is in [`schema.prisma`](./schema.prisma) — 27 models grouped by domain:
+The schema is in [`schema.prisma`](./schema.prisma) — 28 models grouped by domain:
 
 **User & auth**
 - `User` — accounts with optional MFA, which an administrator must turn on within 7 days unless the OpenID Connect provider asks for the second factor instead (`services/adminMfaPolicy.ts`). `oidcIssuer` and `oidcSubject` name the account at the provider that signs in as this one (the issuer in its tokens and its id for the person, unique together, both null when none does), and `passwordHash` is null for an account only the provider signs in

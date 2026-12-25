@@ -16,6 +16,7 @@ import CampaignCard from '@/components/CampaignCard';
 import CreateCampaignModal from '@/components/CreateCampaignModal';
 import CampaignImportDialog from '@/components/campaign/CampaignImportDialog';
 import PwaInstallBanner from '@/components/common/PwaInstallBanner';
+import FriendsOnlineStrip from '@/components/dashboard/FriendsOnlineStrip';
 import InvitationModal from '@/components/campaign/InvitationModal';
 import CampaignCardSkeleton from '@/components/skeletons/CampaignCardSkeleton';
 import LeftCampaignNotes from '@/components/LeftCampaignNotes';
@@ -160,6 +161,7 @@ export default function DashboardPage() {
       <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="space-y-8">
           <PwaInstallBanner />
+          <FriendsOnlineStrip />
 
           {/* Pending Invitations Section */}
           {!loading && invitations.length > 0 && (

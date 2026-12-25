@@ -50,6 +50,8 @@ import type {
 
   MessageHistoryPage,
   DiceRolledEvent,
+  FriendsOverviewResponse,
+  FriendSearchUser,
   Session,
   SessionSummary,
   PersonalNote,
@@ -1711,6 +1713,48 @@ class ApiClient {
     const response = await this.client.get<{ rolls: DiceRolledEvent[] }>(
       `/api/campaigns/${campaignId}/dice-rolls`,
       { params }
+    );
+    return response.data;
+  }
+
+  // ============================================
+  // Friends & Online Presence
+  // ============================================
+
+  async getFriends(): Promise<FriendsOverviewResponse> {
+    const response = await this.client.get<FriendsOverviewResponse>('/api/friends');
+    return response.data;
+  }
+
+  async searchFriends(q: string): Promise<{ users: FriendSearchUser[]; hasMore: boolean }> {
+    const response = await this.client.get<{ users: FriendSearchUser[]; hasMore: boolean }>(
+      '/api/friends/search',
+      { params: { q } }
+    );
+    return response.data;
+  }
+
+  async sendFriendRequest(userId: string): Promise<{ autoAccepted: boolean }> {
+    const response = await this.client.post<{ autoAccepted: boolean }>('/api/friends/requests', { userId });
+    return response.data;
+  }
+
+  async acceptFriendRequest(friendshipId: string): Promise<void> {
+    await this.client.post(`/api/friends/requests/${friendshipId}/accept`);
+  }
+
+  async removeFriend(friendshipId: string): Promise<void> {
+    await this.client.delete(`/api/friends/${friendshipId}`);
+  }
+
+  async updatePresence(payload: {
+    state?: 'online' | 'in_campaign' | 'offline';
+    invisible?: boolean;
+    campaignName?: string | null;
+  }): Promise<{ ok: boolean; invisible: boolean }> {
+    const response = await this.client.post<{ ok: boolean; invisible: boolean }>(
+      '/api/friends/presence',
+      payload
     );
     return response.data;
   }

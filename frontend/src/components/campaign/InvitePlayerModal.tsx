@@ -14,7 +14,7 @@ import { Mail, Loader2, User as UserIcon } from 'lucide-react';
 import { api } from '@/services/api';
 import { useServerConfigQuery } from '@/hooks/queries';
 import { useToast } from '@/contexts/ToastContext';
-import type { InvitableUser } from '@/types';
+import type { FriendEntry, InvitableUser } from '@/types';
 import { Button, Modal, Field, Input } from '@/components/ui';
 import { apiErrorMessage, errorSummary } from '@/utils/errors';
 import { INVITE_SEARCH_MIN_LENGTH, INVITE_SEARCH_MAX_RESULTS } from '@/constants/inviteSearchLimits';
@@ -47,6 +47,7 @@ export default function InvitePlayerModal({
 }: InvitePlayerModalProps) {
   const [search, setSearch] = useState('');
   const [users, setUsers] = useState<InvitableUser[]>([]);
+  const [friends, setFriends] = useState<FriendEntry[]>([]);
   const [hasMore, setHasMore] = useState(false);
   /** The search the listed matches answer, once one has come back. */
   const [answered, setAnswered] = useState<string | null>(null);
@@ -64,6 +65,22 @@ export default function InvitePlayerModal({
   const emailAvailable = serverConfig?.smtp?.configured ?? false;
 
   const term = search.trim();
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void api
+      .getFriends()
+      .then((res) => {
+        if (active) setFriends(res.friends);
+      })
+      .catch(() => {
+        // Non-fatal quick list.
+      });
+    return () => {
+      active = false;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (term.length === 0) {
@@ -96,10 +113,16 @@ export default function InvitePlayerModal({
     };
   }, [campaignId, term]);
 
-  // A pick that a new search no longer lists is no longer a pick.
+  // A pick that a new search no longer lists is no longer a pick (unless it is a friend).
   useEffect(() => {
-    if (selectedUserId && !users.some((user) => user.id === selectedUserId)) setSelectedUserId('');
-  }, [users, selectedUserId]);
+    if (
+      selectedUserId &&
+      !users.some((user) => user.id === selectedUserId) &&
+      !friends.some((friend) => friend.userId === selectedUserId)
+    ) {
+      setSelectedUserId('');
+    }
+  }, [users, friends, selectedUserId]);
 
   const handleInvite = async () => {
     if (!selectedUserId) {
@@ -163,6 +186,49 @@ export default function InvitePlayerModal({
         {error && (
           <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/30">
             <p className="text-sm text-danger-ink">{error}</p>
+          </div>
+        )}
+
+        {friends.length > 0 && term.length === 0 && (
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+              Seus Amigos (convite rápido)
+            </p>
+            <div className="space-y-1 max-h-40 overflow-y-auto">
+              {friends.map((friend) => {
+                const selected = selectedUserId === friend.userId;
+                return (
+                  <button
+                    key={friend.userId}
+                    type="button"
+                    onClick={() => setSelectedUserId(friend.userId)}
+                    className={`w-full p-2.5 rounded-lg border text-left flex items-center gap-2.5 transition-colors ${
+                      selected
+                        ? 'bg-brand/15 border-brand text-brand-ink'
+                        : 'bg-surface/60 border-brand/15 hover:border-brand/40 text-ink'
+                    }`}
+                  >
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        friend.status === 'in_campaign'
+                          ? 'bg-accent'
+                          : friend.status === 'online'
+                            ? 'bg-success'
+                            : 'bg-ink-muted/40'
+                      }`}
+                    />
+                    <span className="flex-1 text-sm font-medium truncate">{friend.displayName}</span>
+                    <span className="text-xs text-ink-secondary">
+                      {friend.status === 'in_campaign'
+                        ? 'Em mesa'
+                        : friend.status === 'online'
+                          ? 'Online'
+                          : 'Offline'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 

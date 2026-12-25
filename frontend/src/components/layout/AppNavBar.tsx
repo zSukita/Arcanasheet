@@ -10,6 +10,7 @@ import {
   Shield,
   Headphones,
   HelpCircle,
+  UserPlus,
   type LucideIcon,
 } from 'lucide-react';
 import { DISCORD_INVITE_URL } from '@/constants/community';
@@ -32,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/assets', label: 'Recursos', shortLabel: 'Recursos', icon: FolderOpen, mobile: true },
   { to: '/documents', label: 'Documentos', shortLabel: 'Docs', icon: BookOpen, mobile: false },
   { to: '/character-templates', label: 'Modelos', shortLabel: 'Modelos', icon: FileText, mobile: true },
+  { to: '/friends', label: 'Amigos', shortLabel: 'Amigos', icon: UserPlus, mobile: false },
   { to: '/profile', label: 'Perfil', shortLabel: 'Perfil', icon: User, mobile: true },
   { to: '/como-jogar', label: 'Como Jogar', shortLabel: 'Ajuda', icon: HelpCircle, mobile: false },
   { to: '/admin', label: 'Admin', shortLabel: 'Admin', icon: Shield, adminOnly: true, mobile: false },

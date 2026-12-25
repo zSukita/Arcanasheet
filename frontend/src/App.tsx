@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import ThemeSyncBridge from '@/contexts/ThemeSyncBridge';
+import PresenceBridge from '@/contexts/PresenceBridge';
 import { InstalledSystemsBridge } from '@/contexts/InstalledSystemsBridge';
 import { PlatformRole } from '@/types/user.types';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -41,6 +42,7 @@ const CharacterTemplatesPage = lazy(() => import('@/pages/CharacterTemplatesPage
 const ProfilePage      = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
 const HowToPlayPage    = lazy(() => import('@/pages/HowToPlayPage'));
+const FriendsPage      = lazy(() => import('@/pages/FriendsPage'));
 const ArcaneTabletopScene3D = lazy(() => import('@/components/landing/ArcaneTabletopScene3D'));
 import TabletopPreviewSection from '@/components/landing/TabletopPreviewSection';
 
@@ -75,6 +77,8 @@ function App() {
         <AuthProvider>
           {/* Sync per-user theme prefs with auth state */}
           <ThemeSyncBridge />
+          {/* Broadcast online presence to accepted friends */}
+          <PresenceBridge />
           {/* The game systems an administrator installed, while signed in */}
           <InstalledSystemsBridge />
           {/* Skip to main content — WCAG 2.4.1 Bypass Blocks */}
@@ -184,6 +188,16 @@ function App() {
               <ProtectedRoute>
                 <AppNavLayout>
                   <ProfilePage />
+                </AppNavLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends"
+            element={
+              <ProtectedRoute>
+                <AppNavLayout>
+                  <FriendsPage />
                 </AppNavLayout>
               </ProtectedRoute>
             }
