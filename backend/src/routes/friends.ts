@@ -31,7 +31,7 @@ const STATUS_ORDER: Record<'in_campaign' | 'online' | 'offline', number> = {
  */
 router.get('/', authenticated, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
 
     const rows = await prisma.friendship.findMany({
       where: {
@@ -102,7 +102,7 @@ router.get('/', authenticated, async (req: AuthenticatedRequest, res: Response) 
  */
 router.get('/search', authenticated, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
     const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!rawQuery) {
       return res.json({ users: [], hasMore: false });
@@ -159,7 +159,7 @@ router.post('/requests', authenticated, async (req: AuthenticatedRequest, res: R
       return res.status(400).json({ error: 'Bad Request', message: 'ID de usuário inválido' });
     }
 
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
     const targetId = parsed.data.userId;
 
     if (targetId === userId) {
@@ -213,7 +213,7 @@ router.post('/requests', authenticated, async (req: AuthenticatedRequest, res: R
  */
 router.post('/requests/:id/accept', authenticated, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
     const { id } = req.params;
 
     const existing = await prisma.friendship.findUnique({ where: { id } });
@@ -238,7 +238,7 @@ router.post('/requests/:id/accept', authenticated, async (req: AuthenticatedRequ
  */
 router.delete('/:id', authenticated, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
     const { id } = req.params;
 
     const existing = await prisma.friendship.findUnique({ where: { id } });
@@ -265,7 +265,7 @@ router.post('/presence', authenticated, async (req: AuthenticatedRequest, res: R
       return res.status(400).json({ error: 'Bad Request', message: 'Dados de presença inválidos' });
     }
 
-    const userId = req.user!.id;
+    const userId = req.session.userId!;
     const { state = 'online', invisible, campaignName } = parsed.data;
 
     if (state === 'offline') {
