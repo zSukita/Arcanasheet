@@ -236,6 +236,7 @@ function App() {
 export function WelcomePage() {
   const { authenticated } = useAuth();
   const navigate = useNavigate();
+  useInstalledSystems();
   const [registrationAllowed, setRegistrationAllowed] = useState(false);
   const [lastRoll, setLastRoll] = useState<number | null>(null);
   const [isRolling, setIsRolling] = useState(false);
@@ -292,7 +293,6 @@ export function WelcomePage() {
     return <Navigate to="/auth/login" replace />;
   }
 
-  useInstalledSystems();
   const { builtIn: builtInSystems, packages: installedPackages, flexibleLabel } = groupedOfferedSystems();
   const activeSystems = [...builtInSystems, ...installedPackages];
   const FEATURES = [
