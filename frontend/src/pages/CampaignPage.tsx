@@ -52,6 +52,7 @@ import DesktopTable from '@/components/campaign/DesktopTable';
 import CompactTable from '@/components/campaign/compact/CompactTable';
 import TabletopFeedbackOverlay from '@/components/campaign/TabletopFeedbackOverlay';
 import GmScreenDrawer from '@/components/campaign/GmScreenDrawer';
+import NoCharacterBanner from '@/components/campaign/NoCharacterBanner';
 import { TableHosts, type TablePart } from '@/components/campaign/tableHosts';
 import { type SessionToolKey } from '@/components/campaign/SessionToolbar';
 import { CampaignStatus } from '@/types';
@@ -295,6 +296,7 @@ function CampaignPageContent() {
     // which put the bottom of the page under the toolbar. Its top clears a
     // notch or a home-screen app's status bar (index.css pads the other pages).
     <div data-table-page="" className="h-dvh pt-[env(safe-area-inset-top)] flex flex-col bg-linear-to-br/srgb from-soft-cream via-parchment to-warm-amber/20">
+      <NoCharacterBanner />
       <TabletopFeedbackOverlay />
       <TableHosts parts={tableParts}>
         {compact ? (
