@@ -18,6 +18,7 @@ import {
   AlertCircle,
   X,
   Tag,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useAssetsQuery, type AssetListParams } from '@/hooks/queries';
@@ -26,6 +27,7 @@ import AssetCard from '../components/assets/AssetCard';
 import AssetUploadModal from '../components/assets/AssetUploadModal';
 import AssetDetailPanel from '../components/assets/AssetDetailPanel';
 import AssetLightboxModal from '../components/assets/AssetLightboxModal';
+import TokenMakerModal from '../components/assets/TokenMakerModal';
 import Toast from '../components/Toast';
 import AssetCardSkeleton from '../components/skeletons/AssetCardSkeleton';
 import Button from '@/components/ui/Button';
@@ -52,6 +54,7 @@ export default function AssetLibraryPage() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [isTokenMakerOpen, setIsTokenMakerOpen] = useState(false);
   const [lightboxAssetId, setLightboxAssetId] = useState<string | null>(null);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [audioProgress, setAudioProgress] = useState(0);
@@ -231,19 +234,29 @@ export default function AssetLibraryPage() {
             </div>
 
             {/* Upload button — hidden when viewing Global as non-manager */}
-            {showUploadButton ? (
+            <div className="flex items-center gap-2">
               <Button
-                onClick={() => setIsUploadModalOpen(true)}
+                variant="secondary"
+                onClick={() => setIsTokenMakerOpen(true)}
                 className="flex items-center gap-2"
               >
-                <Upload className="w-5 h-5" />
-                <span className="max-sm:sr-only">Enviar Recurso</span>
+                <Sparkles className="w-4 h-4" />
+                <span className="max-sm:sr-only">Criar Token</span>
               </Button>
-            ) : (
-              <div className="px-4 py-2 text-sm text-ink-secondary italic hidden sm:block">
-                Gerenciado por administradores
-              </div>
-            )}
+              {showUploadButton ? (
+                <Button
+                  onClick={() => setIsUploadModalOpen(true)}
+                  className="flex items-center gap-2"
+                >
+                  <Upload className="w-5 h-5" />
+                  <span className="max-sm:sr-only">Enviar Recurso</span>
+                </Button>
+              ) : (
+                <div className="px-4 py-2 text-sm text-ink-secondary italic hidden sm:block">
+                  Gerenciado por administradores
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -516,6 +529,15 @@ export default function AssetLibraryPage() {
         activeId={lightboxAssetId}
         onClose={() => setLightboxAssetId(null)}
         onSelect={(id) => setLightboxAssetId(id)}
+      />
+
+      {/* Token Maker Modal */}
+      <TokenMakerModal
+        open={isTokenMakerOpen}
+        onClose={() => setIsTokenMakerOpen(false)}
+        onSaved={() => {
+          queryClient.invalidateQueries({ queryKey: ['assets'] });
+        }}
       />
 
       {assetDelete.inUseDialog}
