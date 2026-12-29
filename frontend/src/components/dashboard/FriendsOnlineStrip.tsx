@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { Users, ArrowRight } from 'lucide-react';
 import { api } from '@/services/api';
-import type { FriendEntry, FriendPresenceStatus } from '@/types';
+import type { FriendPresenceStatus } from '@/types';
 import { cn } from '@/utils/cn';
 
 const STATUS_DOT: Record<FriendPresenceStatus, { className: string; label: string }> = {
@@ -13,34 +13,41 @@ const STATUS_DOT: Record<FriendPresenceStatus, { className: string; label: strin
 
 export default function FriendsOnlineStrip() {
   const navigate = useNavigate();
-  const [friends, setFriends] = useState<FriendEntry[]>([]);
-  const [incomingCount, setIncomingCount] = useState(0);
-  const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const data = await api.getFriends();
-        if (!active) return;
-        setFriends(data.friends);
-        setIncomingCount(data.incoming.length);
-        setLoaded(true);
-      } catch {
-        // Non-fatal widget.
-      }
-    };
-    void load();
-    const interval = window.setInterval(() => void load(), 30_000);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-    };
-  }, []);
+  // Shares the same cache entry as AppNavBar's notification badge
+  const { data } = useQuery({
+    queryKey: ['nav-friends-overview'],
+    queryFn: () => api.getFriends(),
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
+  });
 
-  if (!loaded) return null;
+  if (!data) return null;
 
+  const friends = data.friends;
+  const incomingCount = data.incoming.length;
   const onlineFriends = friends.filter((f) => f.status !== 'offline');
+
+  // Compact single-line bar when there are no friends or pending requests yet
+  if (friends.length === 0 && incomingCount === 0) {
+    return (
+      <div className="glass-panel px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-[13px] text-ink-secondary min-w-0">
+          <Users className="w-4 h-4 text-success-ink shrink-0" aria-hidden="true" />
+          <span className="truncate">Nenhum amigo adicionado ainda</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/friends')}
+          className="text-[13px] font-semibold text-brand-ink hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+        >
+          <span>Adicionar amigos</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <section className="glass-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3.5">
@@ -59,9 +66,7 @@ export default function FriendsOnlineStrip() {
           </h2>
           <p className="text-[13px] text-ink-secondary">
             {onlineFriends.length === 0
-              ? friends.length === 0
-                ? 'Adicione seus amigos para ver quem está online'
-                : 'Nenhum amigo online agora'
+              ? 'Nenhum amigo online agora'
               : onlineFriends.length === 1
                 ? '1 amigo disponível agora'
                 : `${onlineFriends.length} amigos disponíveis agora`}

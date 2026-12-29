@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { Plus, LogOut, RefreshCw, User, ArrowRight, Mail, FolderOpen, Shield, AlertCircle, Upload, FileText, BookOpen, Play } from 'lucide-react';
+import { Plus, LogOut, RefreshCw, User, ArrowRight, Mail, FolderOpen, AlertCircle, Upload, FileText, BookOpen, Play } from 'lucide-react';
 import GameSystemBadge from '@/components/common/GameSystemBadge';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useCampaignsQuery, useCharactersQuery, usePendingInvitationsQuery, queryKeys } from '@/hooks/queries';
@@ -22,7 +22,7 @@ import InvitationModal from '@/components/campaign/InvitationModal';
 import CampaignCardSkeleton from '@/components/skeletons/CampaignCardSkeleton';
 import LeftCampaignNotes from '@/components/LeftCampaignNotes';
 import type { Campaign, CampaignInvitation } from '@/types';
-import { CampaignRole, CampaignStatus, PlatformRole } from '@/types';
+import { CampaignRole, CampaignStatus } from '@/types';
 import Button from '@/components/ui/Button';
 import { apiErrorMessage } from '@/utils/errors';
 import { CAMPAIGN_ROLE_LABEL } from '@/utils/campaignRoles';
@@ -53,6 +53,7 @@ export default function DashboardPage() {
   const characters = charactersQuery.data ?? [];
   const invitations = invitationsQuery.data ?? [];
   const loading = campaignsQuery.isPending || charactersQuery.isPending || invitationsQuery.isPending;
+  const isRefreshing = campaignsQuery.isFetching || charactersQuery.isFetching || invitationsQuery.isFetching;
   const queryError = campaignsQuery.error || charactersQuery.error || invitationsQuery.error;
   const error = queryError
     ? (apiErrorMessage(queryError) || 'Falha ao carregar dados')
@@ -88,14 +89,14 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Wraps so the actions drop below the title on a phone narrower
               than both: an administrator's four buttons need about 230 px. */}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
             {/* Left: Logo + Title */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3.5">
               <div className="p-1 rounded-lg bg-moss-green/10" aria-hidden="true">
-                <img src={mascotUrl} alt="" className="w-10 h-10 object-contain" />
+                <img src={mascotUrl} alt="" className="w-9 h-9 object-contain" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-brand-ink font-heading">
+                <h1 className="text-2xl sm:text-3xl font-bold text-brand-ink font-heading leading-tight">
                   Arcanasheet
                 </h1>
                 <p className="text-sm text-warm-gray">
@@ -104,33 +105,24 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Right: Actions */}
-            <div className="flex items-center gap-3">
+            {/* Right: Compact non-duplicate actions */}
+            <div className="flex items-center gap-2">
               <Button
                 onClick={loadData}
-                disabled={loading}
-                variant="secondary" className="flex items-center gap-2"
-                aria-label={loading ? 'Atualizando dados' : 'Atualizar dados'}
-                aria-busy={loading}
+                disabled={isRefreshing}
+                variant="ghost"
+                iconOnly
+                title="Atualizar dados"
+                aria-label={isRefreshing ? 'Atualizando dados' : 'Atualizar dados'}
+                aria-busy={isRefreshing}
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                <span className="hidden sm:inline">Atualizar</span>
+                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
               </Button>
-
-              {user?.platformRole === PlatformRole.ADMIN && (
-                <Button
-                  onClick={() => navigate('/admin')}
-                  variant="secondary" className="flex items-center gap-2"
-                  aria-label="Ir para o Painel Administrativo"
-                >
-                  <Shield className="w-4 h-4 text-brand-ink" aria-hidden="true" />
-                  <span className="hidden sm:inline">Admin</span>
-                </Button>
-              )}
 
               <Button
                 onClick={handleLogout}
-                variant="danger" className="flex items-center gap-2"
+                variant="secondary"
+                className="flex items-center gap-2"
                 aria-label="Sair do Arcanasheet"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
@@ -141,7 +133,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => navigate('/profile')}
                 aria-label={`Ver perfil de ${user?.displayName ?? 'sua conta'}`}
-                className="w-12 h-12 rounded-full border-2 border-moss-green/30 hover:border-moss-green/60 transition-colors overflow-hidden flex items-center justify-center bg-moss-green/10 shrink-0"
+                className="w-10 h-10 rounded-full border-2 border-moss-green/30 hover:border-moss-green/60 transition-colors overflow-hidden flex items-center justify-center bg-moss-green/10 shrink-0"
               >
                 {user?.avatarUrl ? (
                   <img
@@ -150,7 +142,7 @@ export default function DashboardPage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <User className="w-6 h-6 text-brand-ink" aria-hidden="true" />
+                  <User className="w-5 h-5 text-brand-ink" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -175,6 +167,11 @@ export default function DashboardPage() {
             const isActive = lastCampaign.status === CampaignStatus.ACTIVE;
             const isPaused = lastCampaign.status === CampaignStatus.PAUSED;
             const hasPlayed = Boolean(lastCampaign.lastPlayedAt);
+
+            // Avoid duplicating a never-played campaign that is already right below in the grid
+            if (!isActive && !isPaused && !hasPlayed && campaigns.length <= 3) {
+              return null;
+            }
 
             const eyebrow = isActive
               ? 'Sessão ativa'

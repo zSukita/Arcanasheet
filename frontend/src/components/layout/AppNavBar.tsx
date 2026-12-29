@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
+import { queryKeys } from '@/hooks/queries';
+import { prefetchCoreRoutes, prefetchRoute } from '@/utils/routePrefetch';
 import {
   Home,
   Users,
@@ -46,20 +48,26 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   const { data: incomingFriendsCount = 0 } = useQuery({
-    queryKey: ['nav-friends-badge'],
-    queryFn: async () => (await api.getFriends()).incoming.length,
+    queryKey: ['nav-friends-overview'],
+    queryFn: () => api.getFriends(),
+    select: (res) => res.incoming.length,
     enabled: !!user,
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
   const { data: pendingInvitationsCount = 0 } = useQuery({
-    queryKey: ['nav-invitations-badge'],
-    queryFn: async () => (await api.getPendingInvitations()).length,
+    queryKey: queryKeys.pendingInvitations,
+    queryFn: () => api.getPendingInvitations(),
+    select: (list) => list.length,
     enabled: !!user,
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
+
+  useEffect(() => {
+    if (user) prefetchCoreRoutes();
+  }, [user]);
 
   if (!user) {
     return <>{children}</>;
@@ -93,6 +101,8 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 className={cn(
                   'inline-flex items-center gap-2 px-3.5 h-9 rounded-lg text-[13px] whitespace-nowrap transition-colors tap-feedback',
                   active
@@ -143,6 +153,8 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 className={cn(
                   'relative flex min-w-0 flex-col items-center justify-center gap-0.5 transition-colors tap-feedback',
                   'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand',
