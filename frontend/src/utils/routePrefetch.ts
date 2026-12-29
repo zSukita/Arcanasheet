@@ -37,10 +37,12 @@ export function prefetchCoreRoutes(): void {
     }
   };
 
-  if ('requestIdleCallback' in window) {
-    (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
-      .requestIdleCallback(run, { timeout: 2500 });
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(run, { timeout: 2500 });
   } else {
-    window.setTimeout(run, 1500);
+    globalThis.setTimeout(run, 1500);
   }
 }
