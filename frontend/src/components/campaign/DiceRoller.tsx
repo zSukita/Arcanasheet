@@ -98,6 +98,7 @@ export default function DiceRoller() {
   // Joins after the first; see the history load below.
   const rejoins = Math.max(0, joinedEpoch - 1);
   const { user } = useAuth();
+  const { userRole, campaign } = useCampaign();
   const { showToast } = useToast();
   const selectedTokenId = useSelectedTokenId();
   const tokens = useTokenListIgnoringMovement();
@@ -133,7 +134,6 @@ export default function DiceRoller() {
     },
     [selectedToken, campaign, socket, showToast]
   );
-  const { userRole, campaign } = useCampaign();
   const isPaused = campaign?.status === CampaignStatus.PAUSED && userRole !== 'GM';
   // A spectator watches the dice; the server refuses their rolls, and so does this.
   const isSpectator = userRole === 'SPECTATOR';

@@ -1370,6 +1370,7 @@ _Who may send it is read from the shared permission predicates each handler call
 | `exploration:reveal` | Any member | a player's vision covered these cells; remember them (a GM names a player with userId to record theirs). |
 | `fog:operation` | GM only | GM applies a fog operation (reveal/hide cells). |
 | `fog:request_state` | Any member | Any campaign member requests current fog state on (re)join. |
+| `handout.present` | GM only | — |
 | `initiative.add` | GM only | GM adds a token to the combatant list. |
 | `initiative.end` | GM only | GM ends combat and clears all state, the numbers on the combatants' tokens included. |
 | `initiative.next` | GM only | GM advances to the next combatant. |
@@ -1387,6 +1388,7 @@ _Who may send it is read from the shared permission predicates each handler call
 | `map.change` | GM only | GM switches to a different map. |
 | `map.ping` | Any member | user points at a location. |
 | `presence.request` | Any member | — |
+| `soundboard.play` | GM only | — |
 | `spirit_layer.style_change` | GM only | GM changes the realm atmosphere style. |
 | `spirit_layer.toggle` | GM only | GM toggles spirit layer visibility for the campaign. |
 | `spirit_layer.token.toggle` | GM only | GM toggles visibility of a specific token. |
@@ -1430,6 +1432,7 @@ _Sent to: map readers are every member while the map is the one the campaign is 
 | `fog:cells` | Members the handler picks; the sender | `fog.ts`, `shared.ts` |
 | `fog:updated` | Members the handler picks; the sender | `fog.ts`, `shared.ts` |
 | `gameSystem.changed` | The campaign | `adminGameSystems.ts` |
+| `handout.presented` | The campaign | `handouts.ts` |
 | `initiative.state` | Members the handler picks | `initiative.ts` |
 | `invitation.received` | One user's sockets | `campaigns.ts` |
 | `light:added` | Map readers, as their role sees it | `lights.ts`, `maps.ts` |
@@ -1447,6 +1450,7 @@ _Sent to: map readers are every member while the map is the one the campaign is 
 | `session.paused` | The campaign | `campaigns.ts` |
 | `session.resumed` | The campaign | `campaigns.ts` |
 | `session.started` | The campaign | `campaigns.ts` |
+| `soundboard.played` | The campaign | `soundboard.ts` |
 | `spirit_layer.style_changed` | The campaign | `spirit.ts` |
 | `spirit_layer.toggled` | The campaign | `spirit.ts` |
 | `spirit_layer.token.toggled` | Members the handler picks | `spirit.ts` |
