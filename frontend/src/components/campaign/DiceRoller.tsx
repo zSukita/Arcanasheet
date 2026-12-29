@@ -5,6 +5,8 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { useCompactLayout } from '@/contexts/LayoutContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCampaign } from '@/contexts/CampaignContext';
+import { useToast } from '@/contexts/ToastContext';
+import { useSelectedTokenId, useTokenListIgnoringMovement } from '@/stores/gameStore';
 import { getDiceRolls } from '@/services/dice.service';
 import api from '@/services/api';
 import { mayDisplayRoll, visibleRolls } from '@/utils/secretRolls';
@@ -96,6 +98,41 @@ export default function DiceRoller() {
   // Joins after the first; see the history load below.
   const rejoins = Math.max(0, joinedEpoch - 1);
   const { user } = useAuth();
+  const { showToast } = useToast();
+  const selectedTokenId = useSelectedTokenId();
+  const tokens = useTokenListIgnoringMovement();
+  const selectedToken = useMemo(
+    () => (selectedTokenId ? tokens.find((t) => t.id === selectedTokenId) ?? null : null),
+    [selectedTokenId, tokens]
+  );
+  const canQuickApplyHp =
+    userRole === 'GM' &&
+    selectedToken !== null &&
+    (selectedToken.characterId !== null || selectedToken.hp !== null);
+
+  const handleQuickApplyHp = useCallback(
+    async (delta: number) => {
+      if (!selectedToken || !campaign) return;
+      const actionLabel = delta < 0 ? `${delta} PV` : `+${delta} PV`;
+      if (selectedToken.characterId && socket) {
+        socket.emitCharacterHpUpdate({ characterId: selectedToken.characterId, delta });
+        showToast(`${actionLabel} aplicado em ${selectedToken.name}.`, 'success');
+        return;
+      }
+      if (selectedToken.hp && campaign.currentMapId) {
+        const nextCurrent = Math.max(0, Math.min(selectedToken.hp.max, selectedToken.hp.current + delta));
+        try {
+          await api.updateToken(campaign.id, campaign.currentMapId, selectedToken.id, {
+            hp: { ...selectedToken.hp, current: nextCurrent },
+          });
+          showToast(`${actionLabel} aplicado em ${selectedToken.name} (${nextCurrent}/${selectedToken.hp.max}).`, 'success');
+        } catch {
+          showToast('Falha ao atualizar PV do token.', 'error');
+        }
+      }
+    },
+    [selectedToken, campaign, socket, showToast]
+  );
   const { userRole, campaign } = useCampaign();
   const isPaused = campaign?.status === CampaignStatus.PAUSED && userRole !== 'GM';
   // A spectator watches the dice; the server refuses their rolls, and so does this.
@@ -1011,6 +1048,8 @@ export default function DiceRoller() {
                   isCurrentUser={user?.id === roll.userId}
                   rollerIsGM={roll.userId !== null && gmUserIds.has(roll.userId)}
                   dense
+                  selectedTokenName={canQuickApplyHp ? selectedToken?.name ?? null : null}
+                  onQuickApplyHp={canQuickApplyHp ? (delta) => { void handleQuickApplyHp(delta); } : undefined}
                 />
               </ErrorBoundary>
             ))}

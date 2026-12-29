@@ -16,12 +16,22 @@ interface DiceResultProps {
   rollerIsGM?: boolean;
   /** Two lines, as the compact layout's log draws a roll; the full card otherwise. */
   dense?: boolean;
+  /** Optional GM 1-click HP apply hook targeting the currently selected token. */
+  selectedTokenName?: string | null;
+  onQuickApplyHp?: (delta: number) => void;
 }
 
 /**
  * Display a single dice roll result with breakdown and animations
  */
-export default function DiceResult({ roll, isCurrentUser, rollerIsGM, dense = false }: DiceResultProps) {
+export default function DiceResult({
+  roll,
+  isCurrentUser,
+  rollerIsGM,
+  dense = false,
+  selectedTokenName,
+  onQuickApplyHp,
+}: DiceResultProps) {
   const { userName, characterName, expression, result, breakdown, purpose, timestamp, secret } = roll;
 
   /**
@@ -186,6 +196,41 @@ export default function DiceResult({ roll, isCurrentUser, rollerIsGM, dense = fa
               </span>
             ))}
           </div>
+          {onQuickApplyHp && roll.result > 0 && (
+            <div className="mt-1 flex flex-wrap items-center gap-1 pt-1 border-t border-ink-muted/15">
+              {selectedTokenName && (
+                <span className="text-[11px] text-ink-muted truncate max-w-[110px]" title={`Alvo: ${selectedTokenName}`}>
+                  {selectedTokenName}:
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => onQuickApplyHp(-roll.result)}
+                className="px-1.5 py-0.5 rounded bg-danger/10 hover:bg-danger/20 text-danger-ink text-[11px] font-semibold transition-colors"
+                title={`Aplicar ${roll.result} de dano`}
+              >
+                -{roll.result} PV
+              </button>
+              {roll.result >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => onQuickApplyHp(-Math.floor(roll.result / 2))}
+                  className="px-1.5 py-0.5 rounded bg-warm-amber/15 hover:bg-warm-amber/25 text-accent-ink text-[11px] font-semibold transition-colors"
+                  title={`Aplicar metade do dano (${Math.floor(roll.result / 2)})`}
+                >
+                  -{Math.floor(roll.result / 2)} (½)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onQuickApplyHp(roll.result)}
+                className="px-1.5 py-0.5 rounded bg-success/10 hover:bg-success/20 text-success-ink text-[11px] font-semibold transition-colors"
+                title={`Curar ${roll.result} PV`}
+              >
+                +{roll.result} Cura
+              </button>
+            </div>
+          )}
         </div>
         {/* At the top of a tall entry, where a two-line one centres it. */}
         <span className={`mt-0.5 shrink-0 self-start text-xl leading-7 font-bold ${getResultColor()}`}>
