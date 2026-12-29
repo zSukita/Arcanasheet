@@ -812,6 +812,18 @@ class SocketClient {
   }
 
   // ============================================
+  // Handout reveal (present document to all players)
+  // ============================================
+
+  emitHandoutPresent(data: { documentId: string; name: string; filename: string }) {
+    this.socket?.emit('handout.present', data);
+  }
+
+  onHandoutPresented(callback: EventCallback<{ documentId: string; name: string; filename: string; timestamp: string }>) {
+    this.addListener('handout.presented', callback);
+  }
+
+  // ============================================
   // Drawings on the map
   // ============================================
 

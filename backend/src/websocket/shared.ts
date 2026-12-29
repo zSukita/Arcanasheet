@@ -266,6 +266,7 @@ export const SOCKET_CEILINGS = {
   'atmosphere.effect.set': atmosphere,
   'atmosphere.audio.set': atmosphere,
   'soundboard.play': atmosphere,
+  'handout.present': atmosphere,
   'vibe.update': atmosphere,
   'spirit_layer.toggle': spiritLayer,
   'spirit_layer.style_change': spiritLayer,

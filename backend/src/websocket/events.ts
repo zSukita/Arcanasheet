@@ -30,6 +30,7 @@ import { registerLightHandlers } from './handlers/lights';
 import { registerPingHandlers } from './handlers/pings';
 import { registerDrawingHandlers } from './handlers/drawings';
 import { registerSoundboardHandlers } from './handlers/soundboard';
+import { registerHandoutHandlers } from './handlers/handouts';
 
 /**
  * WebSocket Event Handlers — orchestrator.
@@ -339,6 +340,7 @@ export function registerEventHandlers(io: Server): void {
     registerPingHandlers(io, socket);
     registerDrawingHandlers(io, socket);
     registerSoundboardHandlers(io, socket);
+    registerHandoutHandlers(io, socket);
 
     // ============================================
     // DISCONNECT EVENT

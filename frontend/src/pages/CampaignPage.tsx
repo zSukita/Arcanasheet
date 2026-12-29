@@ -46,6 +46,7 @@ import TokenTemplateLibrary from '@/components/campaign/TokenTemplateLibrary';
 import TokenRoster from '@/components/campaign/TokenRoster';
 import CampaignSettingsModal from '@/components/campaign/CampaignSettingsModal';
 import CampaignDocumentsModal from '@/components/documents/CampaignDocumentsModal';
+import HandoutPresentOverlay from '@/components/documents/HandoutPresentOverlay';
 import ShortcutsPanel from '@/components/campaign/ShortcutsPanel';
 import SessionPanels from '@/components/campaign/SessionPanels';
 import DesktopTable from '@/components/campaign/DesktopTable';
@@ -298,6 +299,7 @@ function CampaignPageContent() {
     <div data-table-page="" className="h-dvh pt-[env(safe-area-inset-top)] flex flex-col bg-linear-to-br/srgb from-soft-cream via-parchment to-warm-amber/20">
       <NoCharacterBanner />
       <TabletopFeedbackOverlay />
+      <HandoutPresentOverlay />
       <TableHosts parts={tableParts}>
         {compact ? (
           <CompactTable

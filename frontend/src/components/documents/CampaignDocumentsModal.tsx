@@ -13,7 +13,9 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { BookOpen, ExternalLink, FilePlus, Link2, Loader2, Trash2, Unlink, Upload } from 'lucide-react';
+import { BookOpen, ExternalLink, FilePlus, Link2, Loader2, MonitorUp, Trash2, Unlink, Upload } from 'lucide-react';
+import { useWebSocket } from '@/contexts/WebSocketContext';
+import { useToast } from '@/contexts/ToastContext';
 import { Modal, Button } from '@/components/ui';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import DocumentReader, { documentFormat, FORMAT_LABEL } from './DocumentReader';
@@ -35,6 +37,8 @@ interface CampaignDocumentsModalProps {
 }
 
 export default function CampaignDocumentsModal({ isOpen, onClose, campaignId, isGM }: CampaignDocumentsModalProps) {
+  const { socket } = useWebSocket();
+  const { showToast } = useToast();
   const [shared, setShared] = useState<CampaignDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -190,6 +194,28 @@ export default function CampaignDocumentsModal({ isOpen, onClose, campaignId, is
                     <BookOpen className="w-3.5 h-3.5" />
                     Ler
                   </Button>
+                  {isGM && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!socket) {
+                          showToast('Conecte-se à mesa para exibir pistas.', 'error');
+                          return;
+                        }
+                        socket.emitHandoutPresent({
+                          documentId: doc.id,
+                          name: doc.name,
+                          filename: doc.filename,
+                        });
+                        showToast(`"${doc.name}" exibido para todos os jogadores!`, 'success');
+                      }}
+                      className="touch-target inline-flex items-center justify-center p-1.5 rounded-lg text-brand-ink hover:bg-brand/15 transition-colors"
+                      aria-label={`Exibir ${doc.name} para todos`}
+                      title="Exibir para todos na mesa"
+                    >
+                      <MonitorUp className="w-4 h-4" />
+                    </button>
+                  )}
                   <a
                     href={api.getDocumentUrl(doc.id)}
                     target="_blank"
