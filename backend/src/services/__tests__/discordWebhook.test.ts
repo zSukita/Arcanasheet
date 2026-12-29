@@ -30,6 +30,7 @@ describe('discordWebhook', () => {
           { type: 'modifier', value: 5 },
         ],
         total: 25,
+        formula: '[4, 20] + 5',
       };
       expect(extractNaturalD20(breakdown)).toBe(20);
     });
@@ -42,6 +43,7 @@ describe('discordWebhook', () => {
           { type: 'modifier', value: 2 },
         ],
         total: 3,
+        formula: '[1] + 2',
       };
       expect(extractNaturalD20(breakdown)).toBe(1);
     });
@@ -54,6 +56,7 @@ describe('discordWebhook', () => {
           { type: 'dice', notation: '1d6', count: 1, sides: 6, results: [1], kept: [1], total: 1 },
         ],
         total: 15,
+        formula: '[1, 14] + [1]',
       };
       expect(extractNaturalD20(breakdown)).toBeNull();
     });

@@ -1177,6 +1177,54 @@
     },
     {
       "method": "GET",
+      "path": "/api/friends",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/friends/search",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/friends/requests",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/friends/requests/:id/accept",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/friends/:id",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/friends/presence",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/api-keys",
       "handlers": [
         "<anonymous>"
@@ -1963,6 +2011,11 @@
     {
       "name": "router",
       "path": "/api/invitations",
+      "route": false
+    },
+    {
+      "name": "router",
+      "path": "/api/friends",
       "route": false
     },
     {
