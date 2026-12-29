@@ -3,7 +3,6 @@ import { Upload, Download, Save, RotateCcw, Sparkles } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import { Button } from '@/components/ui';
 import { api } from '@/services/api';
-import { useToast } from '@/contexts/ToastContext';
 import { AssetScope, AssetType } from '@/types';
 import { apiErrorMessage } from '@/utils/errors';
 
@@ -11,6 +10,7 @@ interface TokenMakerModalProps {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
+  onNotify?: (message: string, type: 'success' | 'error') => void;
 }
 
 type RingStyleId = 'gold' | 'iron' | 'crimson' | 'emerald' | 'obsidian' | 'none';
@@ -26,8 +26,7 @@ const RING_STYLES: ReadonlyArray<{ id: RingStyleId; label: string; swatch: strin
 
 const CANVAS_SIZE = 512;
 
-export default function TokenMakerModal({ open, onClose, onSaved }: TokenMakerModalProps) {
-  const { showToast } = useToast();
+export default function TokenMakerModal({ open, onClose, onSaved, onNotify }: TokenMakerModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -157,7 +156,7 @@ export default function TokenMakerModal({ open, onClose, onSaved }: TokenMakerMo
   const handleSave = async () => {
     const canvas = canvasRef.current;
     if (!canvas || !hasImage) {
-      showToast('Envie uma imagem antes de salvar.', 'error');
+      onNotify?.('Envie uma imagem antes de salvar.', 'error');
       return;
     }
     const cleanName = name.trim() || 'Token Personalizado';
@@ -177,11 +176,11 @@ export default function TokenMakerModal({ open, onClose, onSaved }: TokenMakerMo
       formData.append('file', file);
 
       await api.uploadAsset(formData);
-      showToast('Token salvo na sua Biblioteca!', 'success');
+      onNotify?.('Token salvo na sua Biblioteca!', 'success');
       onSaved();
       onClose();
     } catch (err) {
-      showToast(apiErrorMessage(err) || 'Erro ao salvar o token.', 'error');
+      onNotify?.(apiErrorMessage(err) || 'Erro ao salvar o token.', 'error');
     } finally {
       setSaving(false);
     }

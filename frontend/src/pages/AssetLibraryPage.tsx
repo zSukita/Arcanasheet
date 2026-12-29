@@ -532,13 +532,16 @@ export default function AssetLibraryPage() {
       />
 
       {/* Token Maker Modal */}
-      <TokenMakerModal
-        open={isTokenMakerOpen}
-        onClose={() => setIsTokenMakerOpen(false)}
-        onSaved={() => {
-          queryClient.invalidateQueries({ queryKey: ['assets'] });
-        }}
-      />
+      {isTokenMakerOpen && (
+        <TokenMakerModal
+          open={isTokenMakerOpen}
+          onClose={() => setIsTokenMakerOpen(false)}
+          onSaved={() => {
+            queryClient.invalidateQueries({ queryKey: ['assets'] });
+          }}
+          onNotify={(message, type) => setToast({ message, type })}
+        />
+      )}
 
       {assetDelete.inUseDialog}
 
