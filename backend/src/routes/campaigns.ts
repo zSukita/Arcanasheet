@@ -12,7 +12,13 @@ import { takeMemberOut, tellTableMemberLeft, type TakeOutRefusal } from '../serv
 import { broadcastMapData } from '../websocket/shared';
 import { clearState as clearCombatState } from '../websocket/initiativeState';
 import { isSmtpConfigured, sendCampaignInvitationEmail } from '../services/email';
-import { isDiscordWebhookConfigured, notifyDiscordSessionStarted } from '../services/discordWebhook';
+import {
+  isDiscordWebhookConfigured,
+  notifyDiscordSessionStarted,
+  notifyDiscordSessionEnded,
+  extractNaturalD20,
+} from '../services/discordWebhook';
+import type { RollResult } from '../utils/dice-parser';
 import { DEFAULT_VIBE_SETTINGS } from '../utils/vibe-presets';
 import { issueMessages } from '../validators/issueMessages';
 import { saveVibeSettings, vibeAudioRefusal } from '../services/vibeSave';
@@ -2185,6 +2191,47 @@ router.put('/:campaignId/sessions/:sessionId/end', campaignGM, async (req: Authe
       sessionId: session.id,
       sessionNumber: session.sessionNumber,
     });
+
+    // Optional automatic Discord session recap (non-blocking)
+    if (isDiscordWebhookConfigured()) {
+      void (async () => {
+        try {
+          const [camp, rolls] = await Promise.all([
+            prisma.campaign.findUnique({ where: { id: campaignId }, select: { name: true } }),
+            prisma.diceRoll.findMany({
+              where: { campaignId, secret: false, createdAt: { gte: session.startedAt } },
+              select: {
+                characterName: true,
+                user: { select: { displayName: true } },
+                breakdown: true,
+              },
+              take: 500,
+            }),
+          ]);
+          const nat20s: string[] = [];
+          const nat1s: string[] = [];
+          for (const r of rolls) {
+            const nat = extractNaturalD20(r.breakdown as unknown as RollResult);
+            const who = r.characterName || r.user?.displayName || 'Jogador';
+            if (nat === 20) nat20s.push(who);
+            else if (nat === 1) nat1s.push(who);
+          }
+          const durationMinutes = Math.round((Date.now() - session.startedAt.getTime()) / 60000);
+          notifyDiscordSessionEnded({
+            campaignId,
+            campaignName: camp?.name ?? 'Campanha',
+            sessionNumber: session.sessionNumber,
+            durationMinutes,
+            totalRolls: rolls.length,
+            nat20s,
+            nat1s,
+            notes: parsed.data.notes ?? null,
+          });
+        } catch (err) {
+          logger.warn('Failed to prepare Discord session recap', { err });
+        }
+      })();
+    }
 
     return res.status(200).json({
       message: 'Session ended successfully',

@@ -3,6 +3,7 @@ import {
   isDiscordWebhookConfigured,
   notifyDiscordCriticalRoll,
   notifyDiscordSessionStarted,
+  notifyDiscordSessionEnded,
 } from '../discordWebhook';
 import type { RollResult } from '../../utils/dice-parser';
 
@@ -74,6 +75,25 @@ describe('discordWebhook', () => {
         natural: 20,
       });
       expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('posts session ended recap embed with Nat 20/1 highlights', () => {
+      process.env.DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/123/abc';
+      notifyDiscordSessionEnded({
+        campaignId: 'cid',
+        campaignName: 'Valeverde',
+        sessionNumber: 3,
+        durationMinutes: 125,
+        totalRolls: 28,
+        nat20s: ['Lyra'],
+        nat1s: ['Thoren'],
+        notes: 'O grupo derrotou o necromante!',
+      });
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+      const payload = JSON.parse(init.body as string);
+      expect(payload.embeds[0].title).toContain('Sessão #3');
+      expect(payload.embeds[0].fields.some((f: { name: string }) => f.name.includes('20 Naturais'))).toBe(true);
     });
 
     it('posts session started embed when configured', () => {

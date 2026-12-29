@@ -118,3 +118,56 @@ export function notifyDiscordCriticalRoll(opts: {
     footer: { text: 'Arcanasheet · Rolagem ao vivo' },
   });
 }
+
+export function notifyDiscordSessionEnded(opts: {
+  campaignId: string;
+  campaignName: string;
+  sessionNumber: number;
+  durationMinutes: number;
+  totalRolls: number;
+  nat20s: string[];
+  nat1s: string[];
+  notes?: string | null;
+}): void {
+  const url = `${publicUrl()}/campaigns/${opts.campaignId}`;
+  const durationLabel =
+    opts.durationMinutes >= 60
+      ? `${Math.floor(opts.durationMinutes / 60)}h ${opts.durationMinutes % 60}min`
+      : `${Math.max(1, opts.durationMinutes)} min`;
+
+  const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+    { name: 'Duração', value: durationLabel, inline: true },
+    { name: 'Rolagens públicas', value: String(opts.totalRolls), inline: true },
+  ];
+
+  if (opts.nat20s.length > 0) {
+    fields.push({
+      name: `✨ 20 Naturais (${opts.nat20s.length})`,
+      value: opts.nat20s.slice(0, 8).join(', '),
+      inline: false,
+    });
+  }
+  if (opts.nat1s.length > 0) {
+    fields.push({
+      name: `💀 1 Naturais (${opts.nat1s.length})`,
+      value: opts.nat1s.slice(0, 8).join(', '),
+      inline: false,
+    });
+  }
+  if (opts.notes && opts.notes.trim()) {
+    fields.push({
+      name: 'Notas do Mestre',
+      value: opts.notes.trim().slice(0, 400),
+      inline: false,
+    });
+  }
+
+  sendEmbed({
+    title: `📜 Resumo da Sessão #${opts.sessionNumber} — ${opts.campaignName}`,
+    description: `A sessão #${opts.sessionNumber} da campanha **${opts.campaignName}** foi encerrada!`,
+    color: 0xd4af37,
+    url,
+    fields,
+    footer: { text: 'Arcanasheet · Resumo automático da sessão' },
+  });
+}
