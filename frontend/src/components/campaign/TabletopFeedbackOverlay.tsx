@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crown, Skull, Swords } from 'lucide-react';
+import { Crown, Skull, Swords, Volume2 } from 'lucide-react';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCampaign } from '@/contexts/CampaignContext';
 import { useCombatState, useTokenListIgnoringMovement } from '@/stores/gameStore';
 import { controlsToken } from '@/utils/tokenOwnership';
-import { playCriticalSound, playDiceRollSound, playTurnAlertSound } from '@/utils/tabletopSounds';
+import {
+  playCriticalSound,
+  playDiceRollSound,
+  playSoundboardEffect,
+  playTurnAlertSound,
+  SOUNDBOARD_EFFECTS,
+  type SoundboardEffectId,
+} from '@/utils/tabletopSounds';
 import type { DiceRolledEvent } from '@/types';
 
 type BannerState =
   | { kind: 'nat20'; roller: string; expression: string }
   | { kind: 'nat1'; roller: string; expression: string }
-  | { kind: 'turn'; name: string };
+  | { kind: 'turn'; name: string }
+  | { kind: 'sfx'; label: string };
 
 function detectNaturalD20(event: DiceRolledEvent): 'nat20' | 'nat1' | null {
   const breakdown = event.breakdown as unknown as {
@@ -88,6 +96,21 @@ export default function TabletopFeedbackOverlay() {
     };
   }, [socket, user, userRole]);
 
+  // Synchronized GM Soundboard SFX
+  useEffect(() => {
+    if (!socket) return;
+    const handleSfx = (data: { soundId: string }) => {
+      const meta = SOUNDBOARD_EFFECTS.find((e) => e.id === data.soundId);
+      if (!meta) return;
+      playSoundboardEffect(meta.id as SoundboardEffectId);
+      showBanner({ kind: 'sfx', label: meta.label }, 2000);
+    };
+    socket.onSoundboardPlayed(handleSfx);
+    return () => {
+      socket.off('soundboard.played', handleSfx);
+    };
+  }, [socket]);
+
   // "É a sua vez!" initiative turn alert
   useEffect(() => {
     if (!combatState?.active || !combatState.currentTokenId || !user) {
@@ -129,6 +152,7 @@ export default function TabletopFeedbackOverlay() {
 
   const isNat20 = banner.kind === 'nat20';
   const isNat1 = banner.kind === 'nat1';
+  const isSfx = banner.kind === 'sfx';
 
   return (
     <div
@@ -159,6 +183,8 @@ export default function TabletopFeedbackOverlay() {
             <Crown className="h-5 w-5" aria-hidden="true" />
           ) : isNat1 ? (
             <Skull className="h-5 w-5" aria-hidden="true" />
+          ) : isSfx ? (
+            <Volume2 className="h-5 w-5" aria-hidden="true" />
           ) : (
             <Swords className="h-5 w-5" aria-hidden="true" />
           )}
@@ -169,11 +195,15 @@ export default function TabletopFeedbackOverlay() {
               ? 'Crítico! 20 Natural'
               : isNat1
               ? 'Falha Crítica! 1 Natural'
+              : isSfx
+              ? banner.label
               : 'É a sua vez!'}
           </p>
           <p className="text-xs opacity-90 truncate">
             {banner.kind === 'turn'
               ? `${banner.name} age agora na iniciativa`
+              : banner.kind === 'sfx'
+              ? 'Efeito sonoro disparado pelo Mestre'
               : `${banner.roller} • ${banner.expression}`}
           </p>
         </div>

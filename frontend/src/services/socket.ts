@@ -800,6 +800,18 @@ class SocketClient {
   }
 
   // ============================================
+  // GM Soundboard (synchronized Web Audio SFX)
+  // ============================================
+
+  emitSoundboardPlay(soundId: string) {
+    this.socket?.emit('soundboard.play', { soundId });
+  }
+
+  onSoundboardPlayed(callback: EventCallback<{ soundId: string; triggeredBy?: string; timestamp: string }>) {
+    this.addListener('soundboard.played', callback);
+  }
+
+  // ============================================
   // Drawings on the map
   // ============================================
 

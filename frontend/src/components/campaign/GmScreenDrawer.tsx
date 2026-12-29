@@ -10,18 +10,20 @@ import {
   Play,
   Pause,
   RotateCcw,
+  Volume2,
 } from 'lucide-react';
 import SlideOver, { SlideOverClose, SlideOverTitle } from '@/components/ui/SlideOver';
 import { Button } from '@/components/ui';
 import { useToast } from '@/contexts/ToastContext';
-import { playTurnAlertSound } from '@/utils/tabletopSounds';
+import { useWebSocket } from '@/contexts/WebSocketContext';
+import { playTurnAlertSound, SOUNDBOARD_EFFECTS } from '@/utils/tabletopSounds';
 
 interface GmScreenDrawerProps {
   open: boolean;
   onClose: () => void;
 }
 
-type TabKey = 'conditions' | 'generator' | 'timer';
+type TabKey = 'conditions' | 'generator' | 'sounds' | 'timer';
 
 const CONDITIONS: Array<{ name: string; effect: string }> = [
   { name: 'Agarrado', effect: 'Deslocamento vira 0. Termina se quem agarra ficar incapacitado ou for afastado.' },
@@ -76,6 +78,7 @@ function pick<T>(arr: readonly T[]): T {
 
 export default function GmScreenDrawer({ open, onClose }: GmScreenDrawerProps) {
   const { showToast } = useToast();
+  const { socket } = useWebSocket();
   const [tab, setTab] = useState<TabKey>('conditions');
   const [search, setSearch] = useState('');
 
@@ -139,11 +142,12 @@ export default function GmScreenDrawer({ open, onClose }: GmScreenDrawerProps) {
       </div>
 
       {/* Tabs */}
-      <div className="grid grid-cols-3 gap-1 p-2 border-b border-brand/15 bg-surface/30">
+      <div className="grid grid-cols-4 gap-1 p-2 border-b border-brand/15 bg-surface/30">
         {(
           [
             { key: 'conditions', label: 'Regras', icon: BookOpen },
             { key: 'generator', label: 'Gerador', icon: Sparkles },
+            { key: 'sounds', label: 'Sons', icon: Volume2 },
             { key: 'timer', label: 'Timer', icon: Timer },
           ] as const
         ).map(({ key, label, icon: Icon }) => (
@@ -286,6 +290,38 @@ export default function GmScreenDrawer({ open, onClose }: GmScreenDrawerProps) {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === 'sounds' && (
+          <div className="space-y-4">
+            <p className="text-[13px] text-ink-secondary">
+              Clique em um efeito para tocar imediatamente para todos os jogadores conectados na mesa (respeita o botão de mudo individual).
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {SOUNDBOARD_EFFECTS.map((sfx) => (
+                <button
+                  key={sfx.id}
+                  type="button"
+                  onClick={() => {
+                    if (!socket) {
+                      showToast('Conecte-se à mesa para disparar efeitos.', 'error');
+                      return;
+                    }
+                    socket.emitSoundboardPlay(sfx.id);
+                  }}
+                  className="flex flex-col items-start gap-1 rounded-xl border border-brand/20 bg-surface/70 hover:bg-brand/15 hover:border-brand/40 p-3 text-left transition-colors tap-feedback"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <Volume2 className="w-4 h-4 text-brand-ink shrink-0" aria-hidden="true" />
+                    {sfx.label}
+                  </span>
+                  <span className="text-[11px] font-medium uppercase tracking-wide text-ink-secondary">
+                    {sfx.category}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

@@ -265,6 +265,7 @@ export const SOCKET_CEILINGS = {
   'map.change': gmEvent('map updates'),
   'atmosphere.effect.set': atmosphere,
   'atmosphere.audio.set': atmosphere,
+  'soundboard.play': atmosphere,
   'vibe.update': atmosphere,
   'spirit_layer.toggle': spiritLayer,
   'spirit_layer.style_change': spiritLayer,
