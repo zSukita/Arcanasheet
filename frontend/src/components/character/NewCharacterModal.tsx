@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Modal } from '@/components/ui';
 import type { Character, Campaign, SystemId } from '@/types';
 import { campaignCharacterSystem, canNamePackage, gameSystemName } from '@/constants/game-systems';
-import { offeredSystems, type StarterPreset } from '@/game-systems/registry';
+import { groupedOfferedSystems, offeredSystems, type StarterPreset } from '@/game-systems/registry';
 import { useInstalledSystem } from '@/hooks/useInstalledSystem';
 import { SHEET_NAME_MAX } from '@/constants/sheetLimits';
 import api from '@/services/api';
@@ -341,13 +341,32 @@ export default function NewCharacterModal({
                     disabled={loading || isGameSystemLocked()}
                     className="input-cozy w-full disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">Flexível (Sem Sistema)</option>
-                    {/* The built-in systems, then each enabled package the server lists. */}
-                    {offered.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.label}
-                      </option>
-                    ))}
+                    {(() => {
+                      const { builtIn, packages, flexibleLabel } = groupedOfferedSystems();
+                      return (
+                        <>
+                          <optgroup label="Sistemas integrados">
+                            {builtIn.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </optgroup>
+                          {packages.length > 0 && (
+                            <optgroup label="Pacotes instalados">
+                              {packages.map((option) => (
+                                <option key={option.id} value={option.id}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                          <optgroup label="Opção genérica">
+                            <option value="">{flexibleLabel}</option>
+                          </optgroup>
+                        </>
+                      );
+                    })()}
                     {/* A package no longer listed (a disabled one), which only a chosen campaign gives here. */}
                     {gameSystem && !offered.some((option) => option.id === gameSystem) && (
                       <option value={gameSystem}>{gameSystemName(gameSystem)}</option>

@@ -19,7 +19,7 @@ import type { CharacterTemplate, CharacterTemplateSummary } from '@/types';
 import { canModifyTemplate } from '@/utils/templatePermissions';
 import { apiErrorMessage } from '@/utils/errors';
 import { FLEXIBLE_SYSTEM_LABEL, UNSUPPORTED_SYSTEM_LABEL, isSupportedOrNoSystem } from '@/constants/game-systems';
-import { isKnownSystem, offeredSystems, systemEntry } from '@/game-systems/registry';
+import { isKnownSystem, groupedOfferedSystems, systemEntry } from '@/game-systems/registry';
 import { useInstalledSystems } from '@/hooks/useInstalledSystems';
 import Button from '@/components/ui/Button';
 import EmptyState from '@/components/common/EmptyState';
@@ -190,13 +190,32 @@ export default function CharacterTemplatesPage() {
               className="input-cozy lg:w-64"
             >
               <option value="">Todos os sistemas de jogo</option>
-              {/* The built-in systems, then each enabled package the server lists. */}
-              {offeredSystems().map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.label}
-                </option>
-              ))}
-              <option value="flexible">Flexível (Sem Sistema)</option>
+              {(() => {
+                const { builtIn, packages, flexibleLabel } = groupedOfferedSystems();
+                return (
+                  <>
+                    <optgroup label="Sistemas integrados">
+                      {builtIn.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {packages.length > 0 && (
+                      <optgroup label="Pacotes instalados">
+                        {packages.map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Opção genérica">
+                      <option value="flexible">{flexibleLabel}</option>
+                    </optgroup>
+                  </>
+                );
+              })()}
             </select>
 
             <label className="flex items-center gap-2 text-sm text-stone-gray cursor-pointer whitespace-nowrap">

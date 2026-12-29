@@ -386,14 +386,18 @@ export function BottomSheet({ open, title, height, onClose, onHeightChange, edge
             <button
               type="button"
               onClick={onClose}
-              aria-label={`Fechar ${title}`}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-cozy text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
+              aria-label={`Fechar ${title} e voltar ao mapa`}
+              className={cn(
+                'inline-flex shrink-0 items-center justify-center gap-1 rounded-cozy text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand',
+                height === 'full' ? 'h-11 px-2.5 text-xs font-semibold' : 'size-11'
+              )}
             >
+              {height === 'full' && <span className="max-[340px]:hidden">Mapa</span>}
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <div data-sheet-body="" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div data-sheet-body="" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
             {children}
           </div>
         </motion.div>

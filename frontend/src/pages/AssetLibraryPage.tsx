@@ -19,6 +19,8 @@ import {
   X,
   Tag,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useAssetsQuery, type AssetListParams } from '@/hooks/queries';
@@ -54,6 +56,7 @@ export default function AssetLibraryPage() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [tagsExpanded, setTagsExpanded] = useState(false);
   const [isTokenMakerOpen, setIsTokenMakerOpen] = useState(false);
   const [lightboxAssetId, setLightboxAssetId] = useState<string | null>(null);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
@@ -365,28 +368,74 @@ export default function AssetLibraryPage() {
           </div>
         </div>
 
-        {/* Tag chips + result count */}
+        {/* Compact collapsible tag bar + result count */}
         {!loading && (
-          <div className="flex flex-col gap-2 mb-6">
-            {/* Result count */}
-            <p className="text-sm text-ink-secondary">
-              {filteredAssets.length === 0
-                ? 'Nenhum recurso encontrado'
-                : filteredAssets.length === totalCount
-                ? `Exibindo ${filteredAssets.length} recurso${filteredAssets.length !== 1 ? 's' : ''}`
-                : `Exibindo ${filteredAssets.length} de ${totalCount} recursos`}
-            </p>
+          <div className="flex flex-col gap-2 mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <p className="text-sm text-ink-secondary whitespace-nowrap">
+                  {filteredAssets.length === 0
+                    ? 'Nenhum recurso encontrado'
+                    : filteredAssets.length === totalCount
+                    ? `Exibindo ${filteredAssets.length} recurso${filteredAssets.length !== 1 ? 's' : ''}`
+                    : `Exibindo ${filteredAssets.length} de ${totalCount} recursos`}
+                </p>
 
-            {/* Tag chips */}
-            {availableTags.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap">
-                <Tag className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
-                <span className="text-[13px] text-ink-secondary">Tags nesta página:</span>
+                {/* Active selected tags remain visible even while collapsed */}
+                {selectedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleTag(tag)}
+                    aria-label={`Remover tag ${tag}`}
+                    className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full text-xs font-medium bg-moss-green text-brand-text border border-moss-green transition-colors"
+                  >
+                    <span>{tag}</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                ))}
+                {selectedTags.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTags([])}
+                    className="text-xs text-ink-secondary hover:text-ink underline transition-colors"
+                  >
+                    Limpar tags
+                  </button>
+                )}
+              </div>
+
+              {availableTags.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setTagsExpanded((v) => !v)}
+                  aria-expanded={tagsExpanded}
+                  aria-controls="asset-tags-panel"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium bg-surface/80 text-ink-secondary hover:text-ink border border-ink-muted/25 transition-colors shrink-0"
+                >
+                  <Tag className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Tags ({availableTags.length})</span>
+                  {tagsExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            {availableTags.length > 0 && tagsExpanded && (
+              <div
+                id="asset-tags-panel"
+                className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 py-1 md:flex-wrap md:max-h-24 md:overflow-y-auto"
+              >
                 {availableTags.map((tag) => (
                   <button
                     key={tag}
+                    type="button"
                     onClick={() => toggleTag(tag)}
-                    className={`px-2.5 py-0.5 rounded-full text-[13px] font-medium border transition-colors ${
+                    aria-pressed={selectedTags.includes(tag)}
+                    className={`min-h-[36px] md:min-h-[28px] px-3 md:px-2.5 py-0.5 rounded-full text-[13px] font-medium border transition-colors shrink-0 whitespace-nowrap ${
                       selectedTags.includes(tag)
                         ? 'bg-moss-green text-brand-text border-moss-green'
                         : 'bg-surface/80 text-ink-secondary border-moss-green/25 hover:border-moss-green/50'
@@ -395,14 +444,6 @@ export default function AssetLibraryPage() {
                     {tag}
                   </button>
                 ))}
-                {selectedTags.length > 0 && (
-                  <button
-                    onClick={() => setSelectedTags([])}
-                    className="text-[13px] text-ink-secondary hover:text-ink underline ml-1 transition-colors"
-                  >
-                    Limpar tags
-                  </button>
-                )}
               </div>
             )}
           </div>

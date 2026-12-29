@@ -15,7 +15,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { refetchGameSystemsAfterRefusal } from '@/hooks/queries';
 import { canNamePackage, gameSystemName } from '@/constants/game-systems';
 import { packageSheetWithoutRetired } from '@/utils/rules/packageRetired';
-import { offeredSystems } from '@/game-systems/registry';
+import { groupedOfferedSystems, offeredSystems } from '@/game-systems/registry';
 import { useInstalledSystems } from '@/hooks/useInstalledSystems';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
@@ -182,12 +182,32 @@ export default function NewCharacterTemplateModal({
               disabled={systemLocked}
               onChange={(e) => setGameSystem(e.target.value)}
             >
-              <option value="">Flexível (Sem Sistema)</option>
-              {offered.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.label}
-                </option>
-              ))}
+              {(() => {
+                const { builtIn, packages, flexibleLabel } = groupedOfferedSystems();
+                return (
+                  <>
+                    <optgroup label="Sistemas integrados">
+                      {builtIn.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {packages.length > 0 && (
+                      <optgroup label="Pacotes instalados">
+                        {packages.map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Opção genérica">
+                      <option value="">{flexibleLabel}</option>
+                    </optgroup>
+                  </>
+                );
+              })()}
               {/* The system of the sheet saved as a template, when it is offered no longer: the server says whether it takes it. */}
               {gameSystem && !offered.some((entry) => entry.id === gameSystem) && (
                 <option value={gameSystem}>{gameSystemName(gameSystem)}</option>

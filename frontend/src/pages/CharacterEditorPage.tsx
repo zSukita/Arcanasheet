@@ -490,7 +490,7 @@ export default function CharacterEditorPage() {
       </div>
 
       {/* Character Sheet Editor */}
-      <div className="p-4" ref={sheetContainerRef}>
+      <div className="p-4 pb-24 md:pb-8" ref={sheetContainerRef}>
         <SheetSectionNav
           containerRef={sheetContainerRef}
           refreshKey={`${character.id}-${character.gameSystem ?? 'flex'}`}

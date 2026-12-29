@@ -43,6 +43,7 @@ import { changeAbilitiesOrRating } from './npc-stat-blocks/statBlockProficiency'
 import { FANTASY_D20_ATTRIBUTE_LABELS, readAttributeModifiers } from './npc-stat-blocks/fantasyD20StatBlock';
 import PrintedSkillsEditor from './npc-stat-blocks/PrintedSkillsEditor';
 import { blankStatBlock, creatureModel, scoreLabel, statBlockEditing, withGameSystem } from './npc-stat-blocks/creatureModel';
+import { matchCreatureSearchPtBr, resolveCreatureDisplayName } from '@/game-systems/srd51CreatureNamesPtBr';
 import PackageStatBlockEditor from './npc-stat-blocks/PackageStatBlockEditor';
 import {
   LIST_REFRESHED, StatBlockReloaded, drawnFields, placedDrawnOn, readAgainAfterUpdate, readListed, redrawnStatBlock, statBlockDrawnWith, statBlockListedWith, unsavedStatBlockLines,
@@ -218,8 +219,12 @@ export default function CreatureLibrary({ isOpen, onClose }: CreatureLibraryProp
     if (resetOffset) setOffset(0);
 
     try {
+      const effectiveSearch =
+        (searchQuery && campaignSystem === 'FIFTH_EDITION' && matchCreatureSearchPtBr(searchQuery)) ||
+        searchQuery ||
+        undefined;
       const result = await api.listCreatures(campaign.id, {
-        search: searchQuery || undefined,
+        search: effectiveSearch,
         source: sourceFilter || undefined,
         cr: offersCr ? crFilter || undefined : undefined,
         // A campaign with no system set has nothing to match against, so it
@@ -873,7 +878,17 @@ function CreatureRow({
           )}
 
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-ink-black truncate">{creature.name}</div>
+            {(() => {
+              const { displayName, originalName } = resolveCreatureDisplayName(creature.name, creature.gameSystem);
+              return (
+                <>
+                  <div className="text-sm font-medium text-ink-black truncate">{displayName}</div>
+                  {originalName && (
+                    <div className="text-[11px] text-ink-secondary truncate">Original: {originalName}</div>
+                  )}
+                </>
+              );
+            })()}
             <div className="text-[10px] text-stone-gray/60 flex gap-2">
               {/* A rating kept from before on a creature of a system with none (creatureModel) stays stored, unshown. */}
               {creature.challengeRating && creatureModel(creature.gameSystem) !== 'printed' && <span>ND {creature.challengeRating}</span>}

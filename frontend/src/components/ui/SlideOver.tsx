@@ -127,7 +127,11 @@ function SlideOverPanel({ onClose, side, className, titleId, children }: SlideOv
       animate={{ x: 0, opacity: 1 }}
       exit={panelExit}
       transition={{ type: 'spring', damping: 30, stiffness: 300, opacity: { duration: 0.2 } }}
-      className={cn('fixed top-0 z-50 h-full w-full', side === 'right' ? 'right-0' : 'left-0', className)}
+      className={cn(
+        'fixed top-0 z-50 h-full w-full max-sm:max-w-full pb-[env(safe-area-inset-bottom,0px)]',
+        side === 'right' ? 'right-0' : 'left-0',
+        className
+      )}
     >
       {children}
     </motion.div>
@@ -166,7 +170,7 @@ export function SlideOverClose({ className, iconClassName = 'w-5 h-5', title }: 
       onClick={close}
       className={cn('touch-target pointer-coarse:[&>svg]:mx-auto', className)}
       title={title}
-      aria-label="Fechar"
+      aria-label="Fechar painel e voltar ao mapa"
     >
       <X className={iconClassName} aria-hidden="true" />
     </button>

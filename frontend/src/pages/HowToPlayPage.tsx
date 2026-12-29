@@ -17,6 +17,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useInstalledSystems } from '@/hooks/useInstalledSystems';
+import { groupedOfferedSystems } from '@/game-systems/registry';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import { cn } from '@/utils/cn';
 import Button from '@/components/ui/Button';
@@ -43,6 +45,9 @@ const SHORTCUTS = [
 
 export default function HowToPlayPage() {
   const { authenticated } = useAuth();
+  useInstalledSystems();
+  const { builtIn: builtInSystems, packages: installedPackages, flexibleLabel } = groupedOfferedSystems();
+  const activeSystems = [...builtInSystems, ...installedPackages];
   const [activeTab, setActiveTab] = useState<GuideTab>('start');
 
   return (
@@ -148,17 +153,28 @@ export default function HowToPlayPage() {
               <p className="text-sm text-ink-secondary">
                 A plataforma já inclui fichas, modelos e criaturas configuradas para:
               </p>
-              <div className="flex flex-wrap gap-2">
-                {['5E (SRD 5.1)', 'Tormenta20', 'Ordem Paranormal', '3D&T', 'Fantasia d20', 'Horror d100', 'Sistema Livre'].map(
-                  (sys) => (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary mr-1">
+                    Ativos:
+                  </span>
+                  {activeSystems.map((sys) => (
                     <span
-                      key={sys}
+                      key={sys.id}
                       className="px-3 py-1 rounded-full text-[13px] font-medium bg-brand/10 text-brand-ink border border-brand/25"
                     >
-                      {sys}
+                      {sys.label}
                     </span>
-                  )
-                )}
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary mr-1">
+                    Opção genérica:
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-[13px] font-medium bg-surface/60 text-ink-secondary border border-dashed border-ink-muted/40">
+                    {flexibleLabel}
+                  </span>
+                </div>
               </div>
             </section>
 

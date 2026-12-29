@@ -22,7 +22,7 @@ import InvitationModal from '@/components/campaign/InvitationModal';
 import CampaignCardSkeleton from '@/components/skeletons/CampaignCardSkeleton';
 import LeftCampaignNotes from '@/components/LeftCampaignNotes';
 import type { Campaign, CampaignInvitation } from '@/types';
-import { CampaignRole, PlatformRole } from '@/types';
+import { CampaignRole, CampaignStatus, PlatformRole } from '@/types';
 import Button from '@/components/ui/Button';
 import { apiErrorMessage } from '@/utils/errors';
 import { CAMPAIGN_ROLE_LABEL } from '@/utils/campaignRoles';
@@ -164,18 +164,45 @@ export default function DashboardPage() {
           <PwaInstallBanner />
           <FriendsOnlineStrip />
 
-          {/* Resume Last Table Banner */}
+          {/* Quick-launch banner matching actual campaign/session state */}
           {!loading && campaigns.length > 0 && (() => {
             const lastCampaign = [...campaigns].sort((a, b) => {
               const ta = new Date(a.lastPlayedAt || a.updatedAt).getTime();
               const tb = new Date(b.lastPlayedAt || b.updatedAt).getTime();
               return tb - ta;
             })[0];
+            const roleLabel = CAMPAIGN_ROLE_LABEL[getUserRole(lastCampaign)];
+            const isActive = lastCampaign.status === CampaignStatus.ACTIVE;
+            const isPaused = lastCampaign.status === CampaignStatus.PAUSED;
+            const hasPlayed = Boolean(lastCampaign.lastPlayedAt);
+
+            const eyebrow = isActive
+              ? 'Sessão ativa'
+              : isPaused
+              ? 'Sessão pausada'
+              : hasPlayed
+              ? 'Última mesa jogada'
+              : 'Campanha recente';
+
+            const helperText = isActive
+              ? `Sessão em andamento • ${roleLabel}`
+              : isPaused
+              ? `Sessão pausada • ${roleLabel}`
+              : hasPlayed
+              ? `${roleLabel} • Última sessão em ${new Date(lastCampaign.lastPlayedAt!).toLocaleDateString('pt-BR')}`
+              : `${roleLabel} • Nenhuma sessão iniciada ainda`;
+
+            const ctaLabel = isActive
+              ? 'Retomar sessão'
+              : hasPlayed || isPaused
+              ? 'Abrir mesa'
+              : 'Abrir campanha';
+
             return (
               <section className="glass-panel p-5 border-brand/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="min-w-0 space-y-1.5">
                   <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">
-                    Retomar última mesa
+                    {eyebrow}
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h2 className="text-xl font-bold text-ink truncate font-heading">
@@ -185,19 +212,14 @@ export default function DashboardPage() {
                       <GameSystemBadge gameSystem={lastCampaign.gameSystem} />
                     )}
                   </div>
-                  <p className="text-[13px] text-ink-secondary">
-                    {CAMPAIGN_ROLE_LABEL[getUserRole(lastCampaign)]}
-                    {lastCampaign.lastPlayedAt
-                      ? ` • Última sessão em ${new Date(lastCampaign.lastPlayedAt).toLocaleDateString('pt-BR')}`
-                      : ''}
-                  </p>
+                  <p className="text-[13px] text-ink-secondary">{helperText}</p>
                 </div>
                 <Button
                   onClick={() => navigate(`/campaigns/${lastCampaign.id}`)}
                   icon={Play}
                   className="shrink-0 w-full sm:w-auto"
                 >
-                  Entrar na Mesa
+                  {ctaLabel}
                 </Button>
               </section>
             );

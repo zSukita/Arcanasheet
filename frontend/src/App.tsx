@@ -12,6 +12,8 @@ import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import ThemeSyncBridge from '@/contexts/ThemeSyncBridge';
 import PresenceBridge from '@/contexts/PresenceBridge';
 import { InstalledSystemsBridge } from '@/contexts/InstalledSystemsBridge';
+import { useInstalledSystems } from '@/hooks/useInstalledSystems';
+import { groupedOfferedSystems } from '@/game-systems/registry';
 import { PlatformRole } from '@/types/user.types';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
@@ -290,7 +292,9 @@ export function WelcomePage() {
     return <Navigate to="/auth/login" replace />;
   }
 
-  const SYSTEMS = ['5E', 'Tormenta20', 'Fantasia d20', 'Horror d100', 'Livre'];
+  useInstalledSystems();
+  const { builtIn: builtInSystems, packages: installedPackages, flexibleLabel } = groupedOfferedSystems();
+  const activeSystems = [...builtInSystems, ...installedPackages];
   const FEATURES = [
     {
       icon: MapIcon,
@@ -389,14 +393,20 @@ export function WelcomePage() {
                 aria-label="Sistemas de RPG suportados"
                 className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5"
               >
-                {SYSTEMS.map((sys) => (
+                {activeSystems.map((sys) => (
                   <li
-                    key={sys}
+                    key={sys.id}
                     className="px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-wide text-[#f0dca8] bg-[#16241f]/90 border border-[#d4a853]/30 whitespace-nowrap"
                   >
-                    {sys}
+                    {sys.shortLabel}
                   </li>
                 ))}
+                <li
+                  title="Opção genérica sem regras específicas de sistema"
+                  className="px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-wide text-[#d6e2db] bg-[#16241f]/60 border border-dashed border-[#d4a853]/25 whitespace-nowrap"
+                >
+                  {flexibleLabel}
+                </li>
               </ul>
             </div>
 

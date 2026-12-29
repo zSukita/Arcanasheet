@@ -99,6 +99,22 @@ export function offeredSystems(): readonly (BuiltInSystemEntry | PackageSystemEn
   return [...BUILT_IN_ENTRIES, ...listedEntries()];
 }
 
+/**
+ * Offered game systems grouped by source, separating built-in systems,
+ * enabled installed packages, and the generic no-system option.
+ */
+export function groupedOfferedSystems(): {
+  builtIn: readonly BuiltInSystemEntry[];
+  packages: readonly PackageSystemEntry[];
+  flexibleLabel: string;
+} {
+  return {
+    builtIn: BUILT_IN_ENTRIES,
+    packages: listedEntries(),
+    flexibleLabel: NO_SYSTEM.label,
+  };
+}
+
 /** One answer from each system's entry, keyed by the system, in the order they are listed. */
 export function perSystem<T>(answer: (entry: BuiltInSystemEntry) => T): Record<GameSystem, T> {
   return {

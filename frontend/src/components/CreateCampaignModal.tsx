@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import campaignService from '@/services/campaign.service';
 import type { Campaign, SystemId } from '@/types';
 import { gameSystemName } from '@/constants/game-systems';
-import { offeredSystems, systemEntry } from '@/game-systems/registry';
+import { groupedOfferedSystems, offeredSystems, systemEntry } from '@/game-systems/registry';
 import { useInstalledSystems } from '@/hooks/useInstalledSystems';
 import { refetchGameSystemsAfterRefusal } from '@/hooks/queries';
 import GameSystemBadge from '@/components/common/GameSystemBadge';
@@ -130,12 +130,32 @@ export default function CreateCampaignModal({
               onChange={(e) => setGameSystem(e.target.value || null)}
               disabled={loading}
             >
-              <option value="">Flexível (Sem Sistema)</option>
-              {offered.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.label}
-                </option>
-              ))}
+              {(() => {
+                const { builtIn, packages, flexibleLabel } = groupedOfferedSystems();
+                return (
+                  <>
+                    <optgroup label="Sistemas integrados">
+                      {builtIn.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {packages.length > 0 && (
+                      <optgroup label="Pacotes instalados">
+                        {packages.map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Opção genérica">
+                      <option value="">{flexibleLabel}</option>
+                    </optgroup>
+                  </>
+                );
+              })()}
               {/* A package chosen and then left out of the list: the server says why when it is sent. */}
               {gameSystem && !offered.some((entry) => entry.id === gameSystem) && (
                 <option value={gameSystem}>{gameSystemName(gameSystem)}</option>
