@@ -27,21 +27,21 @@ interface CampaignCardProps {
   userRole: CampaignRole;
 }
 
+const COVER_STYLES = [
+  { gradient: 'from-brand/30 via-accent/15 to-parchment', Icon: Swords },
+  { gradient: 'from-accent/25 via-brand/20 to-parchment', Icon: Compass },
+  { gradient: 'from-spirit/30 via-brand/15 to-parchment', Icon: Eye },
+  { gradient: 'from-info/25 via-spirit/20 to-parchment', Icon: Sparkles },
+  { gradient: 'from-brand/20 via-spirit/15 to-parchment', Icon: Dices },
+] as const;
+
 function coverStyle(gameSystem: string | null) {
-  switch (gameSystem) {
-    case 'FIFTH_EDITION':
-      return { gradient: 'from-brand/30 via-accent/15 to-parchment', Icon: Swords };
-    case 'FANTASY_D20':
-    case 'tormenta20':
-      return { gradient: 'from-accent/25 via-brand/20 to-parchment', Icon: Compass };
-    case 'HORROR_D100':
-    case 'ordem-paranormal':
-      return { gradient: 'from-spirit/30 via-brand/15 to-parchment', Icon: Eye };
-    case '3det':
-      return { gradient: 'from-info/25 via-spirit/20 to-parchment', Icon: Sparkles };
-    default:
-      return { gradient: 'from-brand/20 via-spirit/15 to-parchment', Icon: Dices };
+  if (!gameSystem) return COVER_STYLES[4];
+  let hash = 0;
+  for (let i = 0; i < gameSystem.length; i += 1) {
+    hash = (hash * 31 + gameSystem.charCodeAt(i)) >>> 0;
   }
+  return COVER_STYLES[hash % COVER_STYLES.length];
 }
 
 export default function CampaignCard({ campaign, userRole }: CampaignCardProps) {

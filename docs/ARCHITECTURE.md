@@ -332,6 +332,7 @@ src/
 │   ├── ThemeContext.tsx      The theme and font in force, and the instance's default
 │   ├── ThemeSyncBridge.tsx   Applies the signed-in user's saved theme over the default, and clears it at sign-out
 │   ├── InstalledSystemsBridge.tsx  Keeps the installed game systems fetched while signed in, and drops them at sign-out
+│   ├── PresenceBridge.tsx  Sends online presence heartbeats to friends while signed in
 │   └── ToastContext.tsx      The small notices the app shows
 ├── constants/         The limits and upload types the server holds too, each file identical to its backend
 │                      copy (keepInStep.test.ts compares them), game system labels (read from the

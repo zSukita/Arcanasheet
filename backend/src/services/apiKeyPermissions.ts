@@ -148,6 +148,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { match: '/api/auth/**', outcome: EXCLUDED },
   // Key management: a key must never mint, widen or read keys.
   { match: '/api/api-keys/**', outcome: EXCLUDED },
+  // Friends and online presence: interactive user-to-user feature only.
+  { match: '/api/friends/**', outcome: EXCLUDED },
   // Admin routes that set or send someone's credentials, or let them sign
   // in: accounts made with a password, invitations, approval, the sign-in
   // lock, MFA resets, password resets and reset links.

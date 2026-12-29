@@ -224,6 +224,12 @@ const TESTED: Record<string, string> = {
   'GET /api/setup/status': 'routes/__tests__/setupWizard.e2e.test.ts',
   'POST /api/setup/init': 'routes/__tests__/setupWizard.e2e.test.ts',
   'GET /api/characters/templates/:gameSystem/:templateName': 'routes/__tests__/flexibleTemplateLookup.e2e.test.ts',
+  'GET /api/friends': 'routes/__tests__/friends.e2e.test.ts',
+  'GET /api/friends/search': 'routes/__tests__/friends.e2e.test.ts',
+  'POST /api/friends/requests': 'routes/__tests__/friends.e2e.test.ts',
+  'POST /api/friends/requests/:id/accept': 'routes/__tests__/friends.e2e.test.ts',
+  'DELETE /api/friends/:id': 'routes/__tests__/friends.e2e.test.ts',
+  'POST /api/friends/presence': 'routes/__tests__/friends.e2e.test.ts',
 };
 
 /** Routes no test sends a request to yet. Shrink this list; do not grow it. */
