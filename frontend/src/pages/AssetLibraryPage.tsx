@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAssetDelete } from '@/hooks/useAssetDelete';
@@ -24,6 +24,7 @@ import { Asset, AssetType, AssetScope, PlatformRole } from '../types';
 import AssetCard from '../components/assets/AssetCard';
 import AssetUploadModal from '../components/assets/AssetUploadModal';
 import AssetDetailPanel from '../components/assets/AssetDetailPanel';
+import AssetLightboxModal from '../components/assets/AssetLightboxModal';
 import Toast from '../components/Toast';
 import AssetCardSkeleton from '../components/skeletons/AssetCardSkeleton';
 import Button from '@/components/ui/Button';
@@ -50,6 +51,61 @@ export default function AssetLibraryPage() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [lightboxAssetId, setLightboxAssetId] = useState<string | null>(null);
+  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+  const [audioProgress, setAudioProgress] = useState(0);
+  const [audioTimeLabel, setAudioTimeLabel] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const formatSecs = (sec: number) => {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    const audio = new Audio();
+    audioRef.current = audio;
+    const onTime = () => {
+      if (audio.duration > 0) {
+        setAudioProgress(audio.currentTime / audio.duration);
+        setAudioTimeLabel(`${formatSecs(audio.currentTime)} / ${formatSecs(audio.duration)}`);
+      }
+    };
+    const onEnd = () => {
+      setPlayingAudioId(null);
+      setAudioProgress(0);
+      setAudioTimeLabel('');
+    };
+    audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('ended', onEnd);
+    return () => {
+      audio.pause();
+      audio.removeEventListener('timeupdate', onTime);
+      audio.removeEventListener('ended', onEnd);
+      audio.src = '';
+      audioRef.current = null;
+    };
+  }, []);
+
+  const handleToggleAudio = (asset: Asset) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playingAudioId === asset.id) {
+      audio.pause();
+      setPlayingAudioId(null);
+      return;
+    }
+    audio.src = api.getAssetUrl(asset.id, 'audio');
+    audio.currentTime = 0;
+    setAudioProgress(0);
+    setAudioTimeLabel('0:00');
+    setPlayingAudioId(asset.id);
+    void audio.play().catch(() => {
+      setPlayingAudioId(null);
+    });
+  };
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Pagination
@@ -394,6 +450,11 @@ export default function AssetLibraryPage() {
                     asset={asset}
                     viewMode={viewMode}
                     onView={() => setSelectedAsset(asset)}
+                    onPreview={() => setLightboxAssetId(asset.id)}
+                    isPlaying={playingAudioId === asset.id}
+                    audioProgress={playingAudioId === asset.id ? audioProgress : 0}
+                    audioTimeLabel={playingAudioId === asset.id ? audioTimeLabel : undefined}
+                    onToggleAudio={() => handleToggleAudio(asset)}
                     onDelete={handleDeleteAsset}
                   />
                 ))}
@@ -445,6 +506,16 @@ export default function AssetLibraryPage() {
           />
         )}
       </AnimatePresence>
+
+      {/* Lightbox fullscreen image preview */}
+      <AssetLightboxModal
+        assets={filteredAssets.filter(
+          (a) => a.type === AssetType.MAP || a.type === AssetType.TOKEN || a.type === AssetType.AVATAR
+        )}
+        activeId={lightboxAssetId}
+        onClose={() => setLightboxAssetId(null)}
+        onSelect={(id) => setLightboxAssetId(id)}
+      />
 
       {assetDelete.inUseDialog}
 

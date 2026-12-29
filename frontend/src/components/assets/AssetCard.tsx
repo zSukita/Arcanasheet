@@ -13,6 +13,9 @@ import {
   Globe,
   Users,
   FileText,
+  Maximize2,
+  Play,
+  Pause,
 } from 'lucide-react';
 import { Asset, AssetType, AssetScope } from '../../types';
 import { api } from '../../services/api';
@@ -25,6 +28,11 @@ interface AssetCardProps {
   asset: Asset;
   viewMode: 'grid' | 'list';
   onView: () => void;
+  onPreview?: () => void;
+  isPlaying?: boolean;
+  audioProgress?: number;
+  audioTimeLabel?: string;
+  onToggleAudio?: () => void;
   /** Resolves when the first delete request is answered; see useAssetDelete. */
   onDelete: (asset: Asset) => void | Promise<void>;
 }
@@ -33,7 +41,17 @@ interface AssetCardProps {
  * AssetCard Component
  * Displays a single asset with thumbnail and actions
  */
-function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
+function AssetCardInner({
+  asset,
+  viewMode,
+  onView,
+  onPreview,
+  isPlaying = false,
+  audioProgress = 0,
+  audioTimeLabel,
+  onToggleAudio,
+  onDelete,
+}: AssetCardProps) {
   const cardExit = useMotionExit({ opacity: 0, scale: 0.9 });
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -192,6 +210,28 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {asset.type === AssetType.AUDIO && onToggleAudio && (
+              <button
+                type="button"
+                onClick={onToggleAudio}
+                className="p-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-ink transition-colors"
+                title={isPlaying ? 'Pausar prévia' : 'Ouvir prévia'}
+                aria-label={isPlaying ? `Pausar ${asset.name}` : `Ouvir ${asset.name}`}
+              >
+                {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+              </button>
+            )}
+            {showsPicture && onPreview && (
+              <button
+                type="button"
+                onClick={onPreview}
+                className="p-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-ink transition-colors"
+                title="Ampliar imagem"
+                aria-label={`Ampliar ${asset.name}`}
+              >
+                <Maximize2 className="w-5 h-5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onView}
@@ -276,6 +316,32 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
         <div
           className="absolute inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center gap-3 transition-opacity opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:inset-auto [@media(hover:none)]:bottom-2 [@media(hover:none)]:right-2 [@media(hover:none)]:gap-2 [@media(hover:none)]:bg-transparent [@media(hover:none)]:backdrop-blur-none"
         >
+          {asset.type === AssetType.AUDIO && onToggleAudio && (
+            <button
+              type="button"
+              onClick={onToggleAudio}
+              className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-surface transition-colors"
+              title={isPlaying ? 'Pausar prévia' : 'Ouvir prévia'}
+              aria-label={isPlaying ? `Pausar ${asset.name}` : `Ouvir ${asset.name}`}
+            >
+              {isPlaying ? (
+                <Pause className="w-5 h-5 text-brand-ink" aria-hidden="true" />
+              ) : (
+                <Play className="w-5 h-5 text-brand-ink" aria-hidden="true" />
+              )}
+            </button>
+          )}
+          {showsPicture && onPreview && (
+            <button
+              type="button"
+              onClick={onPreview}
+              className="p-3 [@media(hover:none)]:p-2 [@media(hover:none)]:shadow-md bg-paper-white rounded-full hover:bg-surface transition-colors"
+              title="Ampliar imagem"
+              aria-label={`Ampliar ${asset.name}`}
+            >
+              <Maximize2 className="w-5 h-5 text-brand-ink" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onView}
@@ -319,6 +385,21 @@ function AssetCardInner({ asset, viewMode, onView, onDelete }: AssetCardProps) {
           <span className="capitalize">{asset.type.toLowerCase()}</span>
           <span>{formatFileSize(asset.fileSize, { largest: 'MB' })}</span>
         </div>
+
+        {/* Inline audio preview progress bar */}
+        {asset.type === AssetType.AUDIO && isPlaying && (
+          <div className="mb-3 space-y-1">
+            <div className="h-1.5 w-full rounded-full bg-brand/15 overflow-hidden">
+              <div
+                className="h-full bg-brand transition-[width] duration-150"
+                style={{ width: `${Math.min(100, Math.max(0, audioProgress * 100))}%` }}
+              />
+            </div>
+            {audioTimeLabel && (
+              <p className="text-[11px] text-ink-secondary font-mono text-right">{audioTimeLabel}</p>
+            )}
+          </div>
+        )}
 
         {/* Tags */}
         {asset.tags.length > 0 && (
