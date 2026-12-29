@@ -88,9 +88,10 @@ export interface CompactTableProps {
   onOpenTool: (key: SessionToolKey) => void;
   onOpenDocuments: () => void;
   onOpenShortcuts: () => void;
+  onOpenGmScreen?: () => void;
 }
 
-export default function CompactTable({ campaign, isOwner, onOpenTool, onOpenDocuments, onOpenShortcuts }: CompactTableProps) {
+export default function CompactTable({ campaign, isOwner, onOpenTool, onOpenDocuments, onOpenShortcuts, onOpenGmScreen }: CompactTableProps) {
   const { userRole } = useCampaign();
   const sideways = useMediaQuery(SIDEWAYS_QUERY);
   const sessionTab = useGameStore((s) => s.sessionTab);
@@ -212,6 +213,7 @@ export default function CompactTable({ campaign, isOwner, onOpenTool, onOpenDocu
         onOpenTool={onOpenTool}
         onOpenDocuments={onOpenDocuments}
         onOpenShortcuts={onOpenShortcuts}
+        onOpenGmScreen={onOpenGmScreen}
         onOpenPanel={openFromMore}
         edges={edges}
       />

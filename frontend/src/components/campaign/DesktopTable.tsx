@@ -22,7 +22,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
-  PanelRightOpen, Settings, BookOpen, Keyboard, Headphones, Volume2, VolumeX } from 'lucide-react';
+  PanelRightOpen, Settings, BookOpen, Keyboard, Headphones, Volume2, VolumeX, Shield } from 'lucide-react';
 import { isSfxMuted, setSfxMuted } from '@/utils/tabletopSounds';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import {
@@ -55,6 +55,7 @@ interface DesktopTableProps {
   onOpenTool: (key: SessionToolKey) => void;
   onOpenDocuments: () => void;
   onOpenShortcuts: () => void;
+  onOpenGmScreen?: () => void;
 }
 
 export default function DesktopTable({
@@ -64,6 +65,7 @@ export default function DesktopTable({
   onOpenTool,
   onOpenDocuments,
   onOpenShortcuts,
+  onOpenGmScreen,
 }: DesktopTableProps) {
   const leavePage = useLeavePage();
   const { userRole } = useCampaign();
@@ -213,6 +215,17 @@ export default function DesktopTable({
               onClick={onOpenDocuments}
             />
           </Tooltip>
+          {userRole === 'GM' && onOpenGmScreen && (
+            <Tooltip content="Escudo do Mestre (Regras, Gerador e Timer)" side="bottom">
+              <Button
+                variant="ghost"
+                iconOnly
+                icon={Shield}
+                aria-label="Escudo do Mestre"
+                onClick={onOpenGmScreen}
+              />
+            </Tooltip>
+          )}
           <Tooltip content="Atalhos de teclado" side="bottom">
             <Button
               variant="ghost"

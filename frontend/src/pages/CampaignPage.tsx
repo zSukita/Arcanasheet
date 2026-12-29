@@ -51,6 +51,7 @@ import SessionPanels from '@/components/campaign/SessionPanels';
 import DesktopTable from '@/components/campaign/DesktopTable';
 import CompactTable from '@/components/campaign/compact/CompactTable';
 import TabletopFeedbackOverlay from '@/components/campaign/TabletopFeedbackOverlay';
+import GmScreenDrawer from '@/components/campaign/GmScreenDrawer';
 import { TableHosts, type TablePart } from '@/components/campaign/tableHosts';
 import { type SessionToolKey } from '@/components/campaign/SessionToolbar';
 import { CampaignStatus } from '@/types';
@@ -135,6 +136,7 @@ function CampaignPageContent() {
   const [isDocumentsOpen, setIsDocumentsOpen] = useState(false);
   // The keyboard shortcuts window, opened from the header or by ? on the map.
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isGmScreenOpen, setIsGmScreenOpen] = useState(false);
   const [isCreatureLibraryOpen, setIsCreatureLibraryOpen] = useState(false);
   const [isTokenTemplateLibraryOpen, setIsTokenTemplateLibraryOpen] = useState(false);
   // The token in the quick editor, with the map it was opened on, which its
@@ -302,6 +304,7 @@ function CampaignPageContent() {
             onOpenTool={(key) => sessionPanelOpeners[key]()}
             onOpenDocuments={() => setIsDocumentsOpen(true)}
             onOpenShortcuts={() => setIsShortcutsOpen(true)}
+            onOpenGmScreen={() => setIsGmScreenOpen(true)}
           />
         ) : (
           <DesktopTable
@@ -319,6 +322,7 @@ function CampaignPageContent() {
             onOpenTool={(key) => sessionPanelOpeners[key]()}
             onOpenDocuments={() => setIsDocumentsOpen(true)}
             onOpenShortcuts={() => setIsShortcutsOpen(true)}
+            onOpenGmScreen={() => setIsGmScreenOpen(true)}
           />
         )}
       </TableHosts>
@@ -409,6 +413,9 @@ function CampaignPageContent() {
       )}
 
       <ShortcutsPanel open={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} role={userRole} />
+      {userRole === 'GM' && (
+        <GmScreenDrawer open={isGmScreenOpen} onClose={() => setIsGmScreenOpen(false)} />
+      )}
 
       {/* Atmosphere Player — mounts for ALL users, manages ambient audio sync */}
       <AtmospherePlayer />

@@ -17,7 +17,7 @@
 // ============================================
 
 import { useId } from 'react';
-import { BookOpen, Headphones, HelpCircle, Keyboard, Settings, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Headphones, HelpCircle, Keyboard, Settings, Shield, Volume2, VolumeX } from 'lucide-react';
 import { isSfxMuted, setSfxMuted } from '@/utils/tabletopSounds';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import { useCampaign } from '@/contexts/CampaignContext';
@@ -43,6 +43,7 @@ export interface MoreSheetProps {
   onOpenTool: (key: SessionToolKey) => void;
   onOpenDocuments: () => void;
   onOpenShortcuts: () => void;
+  onOpenGmScreen?: () => void;
   /** Open the session sheet on one of More's panels, Notes or Session. */
   onOpenPanel: (panel: MorePanel) => void;
   /** Where the arrangement's sheets stop; see BottomSheet. */
@@ -75,6 +76,7 @@ export default function MoreSheet({
   onOpenTool,
   onOpenDocuments,
   onOpenShortcuts,
+  onOpenGmScreen,
   onOpenPanel,
   edges,
   id,
@@ -89,9 +91,12 @@ export default function MoreSheet({
     action('discord', 'Discord (Voz)', Headphones, () => window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer')),
     action('how-to-play', 'Como Jogar', HelpCircle, () => window.open('/como-jogar', '_blank', 'noopener,noreferrer')),
   ];
-  const gmTools = TOOL_GROUPS.flat().map(({ key, label, icon }) =>
-    action(key, label, icon, () => onOpenTool(key), key === 'spirit' ? { tone: 'spirit' } : {})
-  );
+  const gmTools = [
+    ...(onOpenGmScreen ? [action('gm-screen', 'Escudo do Mestre', Shield, onOpenGmScreen)] : []),
+    ...TOOL_GROUPS.flat().map(({ key, label, icon }) =>
+      action(key, label, icon, () => onOpenTool(key), key === 'spirit' ? { tone: 'spirit' } : {})
+    ),
+  ];
   // The settings an owner keeps after handing the GM's seat over: deleting
   // the campaign and taking the seat back.
   const ownerSettings = [action('owner-settings', 'Configurações do Proprietário', Settings, () => onOpenTool('settings'))];
