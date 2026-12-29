@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/services/api';
 import {
   Home,
   Users,
@@ -43,9 +45,31 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const location = useLocation();
 
+  const { data: incomingFriendsCount = 0 } = useQuery({
+    queryKey: ['nav-friends-badge'],
+    queryFn: async () => (await api.getFriends()).incoming.length,
+    enabled: !!user,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: pendingInvitationsCount = 0 } = useQuery({
+    queryKey: ['nav-invitations-badge'],
+    queryFn: async () => (await api.getPendingInvitations()).length,
+    enabled: !!user,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
   if (!user) {
     return <>{children}</>;
   }
+
+  const getBadgeCount = (to: string): number => {
+    if (to === '/friends') return incomingFriendsCount;
+    if (to === '/dashboard') return pendingInvitationsCount;
+    return 0;
+  };
 
   const isAdmin = user.platformRole === PlatformRole.ADMIN;
   const desktopItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
@@ -78,6 +102,14 @@ export function AppNavLayout({ children }: { children: ReactNode }) {
               >
                 <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
+                {getBadgeCount(item.to) > 0 && (
+                  <span
+                    aria-label={`${getBadgeCount(item.to)} pendente${getBadgeCount(item.to) > 1 ? 's' : ''}`}
+                    className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-brand-text text-[11px] font-bold leading-none"
+                  >
+                    {getBadgeCount(item.to)}
+                  </span>
+                )}
               </NavLink>
             );
           })}

@@ -9,7 +9,8 @@ import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { Plus, LogOut, RefreshCw, User, ArrowRight, Mail, FolderOpen, Shield, AlertCircle, Upload, FileText, BookOpen } from 'lucide-react';
+import { Plus, LogOut, RefreshCw, User, ArrowRight, Mail, FolderOpen, Shield, AlertCircle, Upload, FileText, BookOpen, Play } from 'lucide-react';
+import { GameSystemBadge } from '@/components/GameSystemBadge';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useCampaignsQuery, useCharactersQuery, usePendingInvitationsQuery, queryKeys } from '@/hooks/queries';
 import CampaignCard from '@/components/CampaignCard';
@@ -162,6 +163,45 @@ export default function DashboardPage() {
         <div className="space-y-8">
           <PwaInstallBanner />
           <FriendsOnlineStrip />
+
+          {/* Resume Last Table Banner */}
+          {!loading && campaigns.length > 0 && (() => {
+            const lastCampaign = [...campaigns].sort((a, b) => {
+              const ta = new Date(a.lastPlayedAt || a.updatedAt).getTime();
+              const tb = new Date(b.lastPlayedAt || b.updatedAt).getTime();
+              return tb - ta;
+            })[0];
+            return (
+              <section className="glass-panel p-5 border-brand/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-brand-ink">
+                    Retomar última mesa
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-xl font-bold text-ink truncate font-heading">
+                      {lastCampaign.name}
+                    </h2>
+                    {lastCampaign.gameSystem && (
+                      <GameSystemBadge systemId={lastCampaign.gameSystem} />
+                    )}
+                  </div>
+                  <p className="text-[13px] text-ink-secondary">
+                    {CAMPAIGN_ROLE_LABEL[getUserRole(lastCampaign)]}
+                    {lastCampaign.lastPlayedAt
+                      ? ` • Última sessão em ${new Date(lastCampaign.lastPlayedAt).toLocaleDateString('pt-BR')}`
+                      : ''}
+                  </p>
+                </div>
+                <Button
+                  onClick={() => navigate(`/campaigns/${lastCampaign.id}`)}
+                  icon={Play}
+                  className="shrink-0 w-full sm:w-auto"
+                >
+                  Entrar na Mesa
+                </Button>
+              </section>
+            );
+          })()}
 
           {/* Pending Invitations Section */}
           {!loading && invitations.length > 0 && (
