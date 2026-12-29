@@ -17,7 +17,8 @@
 // ============================================
 
 import { useId } from 'react';
-import { BookOpen, Headphones, HelpCircle, Keyboard, Settings } from 'lucide-react';
+import { BookOpen, Headphones, HelpCircle, Keyboard, Settings, Volume2, VolumeX } from 'lucide-react';
+import { isSfxMuted, setSfxMuted } from '@/utils/tabletopSounds';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import { useCampaign } from '@/contexts/CampaignContext';
 import type { MenuAction } from '@/components/ui/menu';
@@ -84,6 +85,7 @@ export default function MoreSheet({
     ...MORE_PANELS.map((panel) => action(panel, SESSION_TAB_LOOKS[panel].label, SESSION_TAB_LOOKS[panel].icon, () => onOpenPanel(panel))),
     action('documents', 'Documentos', BookOpen, onOpenDocuments),
     action('shortcuts', 'Atalhos', Keyboard, onOpenShortcuts),
+    action('sfx-toggle', isSfxMuted() ? 'Ativar sons da mesa' : 'Silenciar sons da mesa', isSfxMuted() ? VolumeX : Volume2, () => setSfxMuted(!isSfxMuted())),
     action('discord', 'Discord (Voz)', Headphones, () => window.open(DISCORD_INVITE_URL, '_blank', 'noopener,noreferrer')),
     action('how-to-play', 'Como Jogar', HelpCircle, () => window.open('/como-jogar', '_blank', 'noopener,noreferrer')),
   ];

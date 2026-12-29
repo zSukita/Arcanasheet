@@ -13,7 +13,7 @@
 // ask the page to open them.
 // ============================================
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLeavePage } from '@/hooks/useLeaveGuard';
 import {
   ArrowLeft,
@@ -22,7 +22,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
-  PanelRightOpen, Settings, BookOpen, Keyboard, Headphones } from 'lucide-react';
+  PanelRightOpen, Settings, BookOpen, Keyboard, Headphones, Volume2, VolumeX } from 'lucide-react';
+import { isSfxMuted, setSfxMuted } from '@/utils/tabletopSounds';
 import { DISCORD_INVITE_URL } from '@/constants/community';
 import {
   Group,
@@ -79,6 +80,19 @@ export default function DesktopTable({
   const rightPanelRef = usePanelRef();
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
+
+  useEffect(() => {
+    const sync = (e: Event) => setSfxMutedState(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener('arcanasheet:sfx-mute', sync);
+    return () => window.removeEventListener('arcanasheet:sfx-mute', sync);
+  }, []);
+
+  const toggleSfx = () => {
+    const next = !sfxMuted;
+    setSfxMuted(next);
+    setSfxMutedState(next);
+  };
 
   const togglePanel = (
     panelRef: React.RefObject<PanelImperativeHandle | null>,
@@ -206,6 +220,15 @@ export default function DesktopTable({
               icon={Keyboard}
               aria-label="Atalhos de teclado"
               onClick={onOpenShortcuts}
+            />
+          </Tooltip>
+          <Tooltip content={sfxMuted ? 'Ativar efeitos sonoros da mesa' : 'Silenciar efeitos sonoros da mesa'} side="bottom">
+            <Button
+              variant="ghost"
+              iconOnly
+              icon={sfxMuted ? VolumeX : Volume2}
+              aria-label={sfxMuted ? 'Ativar efeitos sonoros da mesa' : 'Silenciar efeitos sonoros da mesa'}
+              onClick={toggleSfx}
             />
           </Tooltip>
           <Tooltip content="Entrar no Discord (Voz)" side="bottom">
