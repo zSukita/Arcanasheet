@@ -10,7 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { Plus, LogOut, RefreshCw, User, ArrowRight, Mail, FolderOpen, Shield, AlertCircle, Upload, FileText, BookOpen, Play } from 'lucide-react';
-import { GameSystemBadge } from '@/components/GameSystemBadge';
+import GameSystemBadge from '@/components/common/GameSystemBadge';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useCampaignsQuery, useCharactersQuery, usePendingInvitationsQuery, queryKeys } from '@/hooks/queries';
 import CampaignCard from '@/components/CampaignCard';
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                       {lastCampaign.name}
                     </h2>
                     {lastCampaign.gameSystem && (
-                      <GameSystemBadge systemId={lastCampaign.gameSystem} />
+                      <GameSystemBadge gameSystem={lastCampaign.gameSystem} />
                     )}
                   </div>
                   <p className="text-[13px] text-ink-secondary">

@@ -5,7 +5,8 @@ import { api } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { GameSystemBadge } from '@/components/GameSystemBadge';
+import GameSystemBadge from '@/components/common/GameSystemBadge';
+import type { SystemId } from '@/types';
 import { Button } from '@/components/ui';
 import { apiErrorMessage } from '@/utils/errors';
 
@@ -13,7 +14,7 @@ interface InvitePreview {
   id: string;
   name: string;
   description: string | null;
-  gameSystem: string | null;
+  gameSystem: SystemId | null;
   status: string;
   gmName: string;
   memberCount: number;
@@ -38,7 +39,7 @@ export default function JoinInvitePage() {
     api
       .previewCampaignInviteLink(code)
       .then((res) => {
-        if (active) setCampaign(res.campaign);
+        if (active) setCampaign({ ...res.campaign, gameSystem: res.campaign.gameSystem as SystemId | null });
       })
       .catch((err) => {
         if (active) {
@@ -109,7 +110,7 @@ export default function JoinInvitePage() {
               <h1 className="text-2xl font-bold text-ink break-words">{campaign.name}</h1>
               {campaign.gameSystem && (
                 <div className="flex justify-center">
-                  <GameSystemBadge systemId={campaign.gameSystem} />
+                  <GameSystemBadge gameSystem={campaign.gameSystem} />
                 </div>
               )}
               {campaign.description && (

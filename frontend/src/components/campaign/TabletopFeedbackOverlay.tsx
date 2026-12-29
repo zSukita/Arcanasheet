@@ -90,20 +90,20 @@ export default function TabletopFeedbackOverlay() {
 
   // "É a sua vez!" initiative turn alert
   useEffect(() => {
-    if (!combatState?.active || !combatState.combatants?.length || !user) {
+    if (!combatState?.active || !combatState.currentTokenId || !user) {
       lastTurnKeyRef.current = null;
       return;
     }
 
-    const active = combatState.combatants[combatState.currentTurnIndex];
+    const active = combatState.combatants.find((c) => c.tokenId === combatState.currentTokenId);
     if (!active) return;
 
-    const turnKey = `${combatState.round}:${combatState.currentTurnIndex}:${active.tokenId}`;
+    const turnKey = `${combatState.round}:${combatState.currentTokenId}`;
     if (lastTurnKeyRef.current === turnKey) return;
     lastTurnKeyRef.current = turnKey;
 
     const token = tokens.find((t) => t.id === active.tokenId);
-    const isMyTurn = token ? controlsToken(token, user.id, userRole === 'GM') && userRole !== 'GM' : false;
+    const isMyTurn = token ? controlsToken(token, user.id, userRole) : false;
     if (!isMyTurn) return;
 
     playTurnAlertSound();
