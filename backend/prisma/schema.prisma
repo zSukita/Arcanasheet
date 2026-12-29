@@ -246,6 +246,9 @@ model Campaign {
   ownerId String
   owner   User   @relation("CampaignOwner", fields: [ownerId], references: [id])
 
+  // Shareable direct invite code (/convite/:code)
+  inviteCode String? @unique
+
   // Current Map
   currentMapId String?
   currentMap   Map?    @relation("CurrentMap", fields: [currentMapId], references: [id])

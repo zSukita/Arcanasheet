@@ -4498,6 +4498,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/campaigns/{campaignId}/invite-link:
+    get:
+      tags:
+        - Campaigns
+      summary: Get shareable direct invite code
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current invite code (or null)
+        '403':
+          description: Only owner/GM may manage the invite link
+    post:
+      tags:
+        - Campaigns
+      summary: Generate or rotate shareable direct invite code
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Generated invite code
+        '403':
+          description: Only owner/GM may manage the invite link
+    delete:
+      tags:
+        - Campaigns
+      summary: Revoke shareable direct invite code
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Invite link revoked
+        '403':
+          description: Only owner/GM may manage the invite link
+
+  /api/invitations/link/{code}:
+    get:
+      tags:
+        - Invitations
+      summary: Preview campaign from a shareable invite link
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Public campaign summary
+        '404':
+          description: Invite link invalid or revoked
+
+  /api/invitations/link/{code}/join:
+    post:
+      tags:
+        - Invitations
+      summary: Join campaign via shareable invite link
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Joined campaign (or already a member)
+        '404':
+          description: Invite link invalid or revoked
+
   /api/invitations:
     get:
       tags:

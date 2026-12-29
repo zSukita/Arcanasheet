@@ -260,4 +260,108 @@ router.post('/:id/decline', authenticated, async (req: AuthenticatedRequest, res
   }
 });
 
+/**
+ * GET /api/invitations/link/:code
+ * Public preview of a campaign invite link (never exposes emails or private data).
+ */
+router.get('/link/:code', async (req, res: Response) => {
+  try {
+    const code = String(req.params.code || '').trim();
+    if (!code || code.length > 64) {
+      return res.status(404).json({ message: 'Link de convite inválido' });
+    }
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { inviteCode: code },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        gameSystem: true,
+        status: true,
+        owner: { select: { displayName: true } },
+        memberships: {
+          select: { role: true, user: { select: { displayName: true } } },
+        },
+      },
+    });
+
+    if (!campaign) {
+      return res.status(404).json({ message: 'Link de convite inválido ou expirado' });
+    }
+
+    const gm = campaign.memberships.find((m) => m.role === 'GM')?.user ?? campaign.owner;
+    return res.json({
+      campaign: {
+        id: campaign.id,
+        name: campaign.name,
+        description: campaign.description,
+        gameSystem: campaign.gameSystem,
+        status: campaign.status,
+        gmName: gm.displayName,
+        memberCount: campaign.memberships.length,
+      },
+    });
+  } catch (error) {
+    logger.error('Error previewing campaign invite link', { err: error });
+    return res.status(500).json({ message: 'Falha ao verificar link de convite' });
+  }
+});
+
+/**
+ * POST /api/invitations/link/:code/join
+ * Join a campaign directly using a shareable invite link.
+ */
+router.post('/link/:code/join', authenticated, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.session.userId!;
+    const code = String(req.params.code || '').trim();
+    if (!code || code.length > 64) {
+      return res.status(404).json({ message: 'Link de convite inválido' });
+    }
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { inviteCode: code },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      return res.status(404).json({ message: 'Link de convite inválido ou expirado' });
+    }
+
+    const existing = await prisma.campaignMembership.findUnique({
+      where: { userId_campaignId: { userId, campaignId: campaign.id } },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return res.json({ campaignId: campaign.id, alreadyMember: true });
+    }
+
+    await prisma.campaignMembership.create({
+      data: {
+        userId,
+        campaignId: campaign.id,
+        role: 'PLAYER',
+      },
+    });
+
+    try {
+      broadcastToCampaign(campaign.id, 'roster.updated', {
+        action: 'member.joined',
+        userId,
+        campaignId: campaign.id,
+        characterIds: [],
+      });
+    } catch (err) {
+      logger.error('Failed to broadcast roster update after invite link join', { err });
+    }
+
+    return res.json({ campaignId: campaign.id, alreadyMember: false });
+  } catch (error) {
+    logger.error('Error joining campaign via invite link', { err: error });
+    return res.status(500).json({ message: 'Falha ao entrar na campanha' });
+  }
+});
+
 export default router;

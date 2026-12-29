@@ -1758,6 +1758,53 @@ class ApiClient {
     );
     return response.data;
   }
+
+  // ============================================
+  // Direct Campaign Invite Links (/convite/:code)
+  // ============================================
+
+  async getCampaignInviteLink(campaignId: string): Promise<{ inviteCode: string | null }> {
+    const response = await this.client.get<{ inviteCode: string | null }>(
+      `/api/campaigns/${campaignId}/invite-link`
+    );
+    return response.data;
+  }
+
+  async createCampaignInviteLink(campaignId: string): Promise<{ inviteCode: string }> {
+    const response = await this.client.post<{ inviteCode: string }>(
+      `/api/campaigns/${campaignId}/invite-link`
+    );
+    return response.data;
+  }
+
+  async revokeCampaignInviteLink(campaignId: string): Promise<{ inviteCode: null }> {
+    const response = await this.client.delete<{ inviteCode: null }>(
+      `/api/campaigns/${campaignId}/invite-link`
+    );
+    return response.data;
+  }
+
+  async previewCampaignInviteLink(code: string): Promise<{
+    campaign: {
+      id: string;
+      name: string;
+      description: string | null;
+      gameSystem: string | null;
+      status: string;
+      gmName: string;
+      memberCount: number;
+    };
+  }> {
+    const response = await this.client.get(`/api/invitations/link/${encodeURIComponent(code)}`);
+    return response.data;
+  }
+
+  async joinCampaignByInviteLink(code: string): Promise<{ campaignId: string; alreadyMember: boolean }> {
+    const response = await this.client.post<{ campaignId: string; alreadyMember: boolean }>(
+      `/api/invitations/link/${encodeURIComponent(code)}/join`
+    );
+    return response.data;
+  }
 }
 
 /** The File System Access save dialog, where the browser has one. */

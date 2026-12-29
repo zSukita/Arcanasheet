@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Mail, Loader2, User as UserIcon } from 'lucide-react';
+import { Mail, Loader2, User as UserIcon, Link2, Copy, RefreshCw, Trash2 } from 'lucide-react';
 import { api } from '@/services/api';
 import { useServerConfigQuery } from '@/hooks/queries';
 import { useToast } from '@/contexts/ToastContext';
@@ -55,6 +55,8 @@ export default function InvitePlayerModal({
   const [selectedUserId, setSelectedUserId] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [inviteLinkBusy, setInviteLinkBusy] = useState(false);
   // Opt-in, and deliberately not remembered between invitations: emailing
   // someone is a decision worth making each time rather than a setting that
   // quietly stays on.
@@ -77,10 +79,56 @@ export default function InvitePlayerModal({
       .catch(() => {
         // Non-fatal quick list.
       });
+    void api
+      .getCampaignInviteLink(campaignId)
+      .then((res) => {
+        if (active) setInviteCode(res.inviteCode);
+      })
+      .catch(() => {
+        // Non-fatal invite link preview.
+      });
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, campaignId]);
+
+  const shareableUrl = inviteCode ? `${window.location.origin}/convite/${inviteCode}` : '';
+
+  const handleGenerateLink = async () => {
+    try {
+      setInviteLinkBusy(true);
+      const res = await api.createCampaignInviteLink(campaignId);
+      setInviteCode(res.inviteCode);
+      showToast('Link de convite pronto para compartilhar!', 'success');
+    } catch (err) {
+      showToast(apiErrorMessage(err) || 'Falha ao gerar link de convite', 'error');
+    } finally {
+      setInviteLinkBusy(false);
+    }
+  };
+
+  const handleRevokeLink = async () => {
+    try {
+      setInviteLinkBusy(true);
+      await api.revokeCampaignInviteLink(campaignId);
+      setInviteCode(null);
+      showToast('Link de convite revogado.', 'success');
+    } catch (err) {
+      showToast(apiErrorMessage(err) || 'Falha ao revogar link', 'error');
+    } finally {
+      setInviteLinkBusy(false);
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!shareableUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareableUrl);
+      showToast('Link copiado! Mande no WhatsApp ou Discord.', 'success');
+    } catch {
+      showToast('Não foi possível copiar automaticamente.', 'error');
+    }
+  };
 
   useEffect(() => {
     if (term.length === 0) {
@@ -182,6 +230,71 @@ export default function InvitePlayerModal({
       }
     >
       <div className="space-y-4">
+        {/* Direct Shareable Invite Link */}
+        <div className="rounded-xl border border-brand/20 bg-surface/60 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-ink">
+              <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Link de convite direto
+            </span>
+            {inviteCode && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleGenerateLink}
+                  disabled={inviteLinkBusy}
+                  title="Gerar novo link (invalida o anterior)"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs text-ink-secondary hover:text-ink hover:bg-parchment transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                  Novo
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRevokeLink}
+                  disabled={inviteLinkBusy}
+                  title="Revogar link"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs text-danger-ink hover:bg-danger/10 transition-colors disabled:opacity-50"
+                >
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                  Revogar
+                </button>
+              </div>
+            )}
+          </div>
+          {inviteCode ? (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={shareableUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="flex-1 min-w-0 h-9 px-2.5 rounded-lg border border-ink-muted/30 bg-paper text-xs text-ink font-mono"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCopyLink}
+                icon={Copy}
+                className="h-9 px-3 shrink-0"
+              >
+                Copiar
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleGenerateLink}
+              loading={inviteLinkBusy}
+              icon={Link2}
+              className="w-full h-9"
+            >
+              Gerar link de convite
+            </Button>
+          )}
+        </div>
+
         {/* Error */}
         {error && (
           <div role="alert" className="p-3 rounded-lg bg-danger/10 border border-danger/30">

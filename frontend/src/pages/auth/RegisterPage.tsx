@@ -5,7 +5,8 @@
 // ============================================
 
 import { useEffect, useState, FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
+import { AFTER_SIGN_IN, returnPathFrom } from '@/utils/returnTo';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 import {
@@ -20,6 +21,7 @@ import { DISPLAY_NAME_MIN_LENGTH, DISPLAY_NAME_MAX_LENGTH } from '@/constants/ac
 
 export default function RegisterPage() {
   const { register, authenticated } = useAuth();
+  const { search } = useLocation();
 
   // Form state
   const [displayName, setDisplayName] = useState('');
@@ -58,7 +60,7 @@ export default function RegisterPage() {
   // Redirect if already authenticated. <Navigate>, since a navigate()
   // during the first render is ignored and left a blank page.
   if (authenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={returnPathFrom(search) ?? AFTER_SIGN_IN} replace />;
   }
 
   /**

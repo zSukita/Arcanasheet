@@ -57,7 +57,7 @@ import {
   oneCampaignArchiveAtATime,
   whileHoldingArchiveSlot,
 } from '../middleware/campaignArchiveLimits';
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import path from 'path';
 import fsp from 'fs/promises';
 import { resendDrawings } from '../services/mapDrawings';
@@ -2486,6 +2486,90 @@ router.post('/import', authenticated, oneCampaignArchiveAtATime, campaignImportL
       return { status: 500, body: { error: 'Import Failed', message: IMPORT_FAILED_MESSAGE } };
     }
   });
+});
+
+/**
+ * Check if the requester is the campaign owner or holds the GM role.
+ */
+async function canManageInviteLink(campaignId: string, userId: string): Promise<boolean> {
+  const campaign = await prisma.campaign.findUnique({
+    where: { id: campaignId },
+    select: {
+      ownerId: true,
+      memberships: { where: { userId }, select: { role: true }, take: 1 },
+    },
+  });
+  if (!campaign) return false;
+  return campaign.ownerId === userId || campaign.memberships[0]?.role === 'GM';
+}
+
+/**
+ * GET /api/campaigns/:campaignId/invite-link
+ * Read the campaign's current shareable invite code (owner/GM only).
+ */
+router.get('/:campaignId/invite-link', authenticated, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.session.userId!;
+    const { campaignId } = req.params;
+    if (!(await canManageInviteLink(campaignId, userId))) {
+      return res.status(403).json({ error: 'Forbidden', message: 'Apenas o Mestre ou dono da campanha pode gerenciar o link de convite' });
+    }
+    const campaign = await prisma.campaign.findUnique({
+      where: { id: campaignId },
+      select: { inviteCode: true },
+    });
+    if (!campaign) return res.status(404).json({ error: 'Not Found', message: 'Campanha não encontrada' });
+    return res.json({ inviteCode: campaign.inviteCode ?? null });
+  } catch (error) {
+    logger.error('Error fetching campaign invite link', { err: error });
+    return res.status(500).json({ error: 'Internal Server Error', message: 'Falha ao buscar link de convite' });
+  }
+});
+
+/**
+ * POST /api/campaigns/:campaignId/invite-link
+ * Generate (or rotate) a shareable invite code for the campaign (owner/GM only).
+ */
+router.post('/:campaignId/invite-link', authenticated, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.session.userId!;
+    const { campaignId } = req.params;
+    if (!(await canManageInviteLink(campaignId, userId))) {
+      return res.status(403).json({ error: 'Forbidden', message: 'Apenas o Mestre ou dono da campanha pode gerar o link de convite' });
+    }
+    const inviteCode = randomBytes(9).toString('base64url');
+    const updated = await prisma.campaign.update({
+      where: { id: campaignId },
+      data: { inviteCode },
+      select: { inviteCode: true },
+    });
+    return res.json({ inviteCode: updated.inviteCode });
+  } catch (error) {
+    logger.error('Error generating campaign invite link', { err: error });
+    return res.status(500).json({ error: 'Internal Server Error', message: 'Falha ao gerar link de convite' });
+  }
+});
+
+/**
+ * DELETE /api/campaigns/:campaignId/invite-link
+ * Revoke the campaign's shareable invite code (owner/GM only).
+ */
+router.delete('/:campaignId/invite-link', authenticated, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.session.userId!;
+    const { campaignId } = req.params;
+    if (!(await canManageInviteLink(campaignId, userId))) {
+      return res.status(403).json({ error: 'Forbidden', message: 'Apenas o Mestre ou dono da campanha pode revogar o link de convite' });
+    }
+    await prisma.campaign.update({
+      where: { id: campaignId },
+      data: { inviteCode: null },
+    });
+    return res.json({ inviteCode: null });
+  } catch (error) {
+    logger.error('Error revoking campaign invite link', { err: error });
+    return res.status(500).json({ error: 'Internal Server Error', message: 'Falha ao revogar link de convite' });
+  }
 });
 
 export default router;

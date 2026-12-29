@@ -43,6 +43,7 @@ const ProfilePage      = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
 const HowToPlayPage    = lazy(() => import('@/pages/HowToPlayPage'));
 const FriendsPage      = lazy(() => import('@/pages/FriendsPage'));
+const JoinInvitePage   = lazy(() => import('@/pages/JoinInvitePage'));
 const ArcaneTabletopScene3D = lazy(() => import('@/components/landing/ArcaneTabletopScene3D'));
 import TabletopPreviewSection from '@/components/landing/TabletopPreviewSection';
 
@@ -100,6 +101,7 @@ function App() {
           {/* Public Routes */}
           <Route path="/" element={<WelcomePage />} />
           <Route path="/como-jogar" element={<AppNavLayout><HowToPlayPage /></AppNavLayout>} />
+          <Route path="/convite/:code" element={<JoinInvitePage />} />
           <Route path="/setup" element={<SetupWizardPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/register" element={<RegisterPage />} />

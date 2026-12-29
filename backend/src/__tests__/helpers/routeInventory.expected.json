@@ -945,6 +945,30 @@
     },
     {
       "method": "GET",
+      "path": "/api/campaigns/:campaignId/invite-link",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/campaigns/:campaignId/invite-link",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/campaigns/:campaignId/invite-link",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/campaigns/:campaignId/macros",
       "handlers": [
         "requireAuth",
@@ -1170,6 +1194,21 @@
     {
       "method": "POST",
       "path": "/api/invitations/:id/decline",
+      "handlers": [
+        "requireAuth",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/invitations/link/:code",
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/invitations/link/:code/join",
       "handlers": [
         "requireAuth",
         "<anonymous>"
