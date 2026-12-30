@@ -1770,6 +1770,11 @@ class ApiClient {
     return response.data;
   }
 
+  async getDiscordAuthStatus(): Promise<{ enabled: boolean }> {
+    const response = await this.client.get<{ enabled: boolean }>('/api/auth/discord');
+    return response.data;
+  }
+
   async createCampaignInviteLink(campaignId: string): Promise<{ inviteCode: string }> {
     const response = await this.client.post<{ inviteCode: string }>(
       `/api/campaigns/${campaignId}/invite-link`

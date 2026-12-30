@@ -176,6 +176,9 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-}
       # Optional Discord webhook for session & critical-roll notifications
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      # Optional Discord OAuth 2.0 credentials for Sign in with Discord
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
     volumes:
       # Uploads persist on the host — back this directory up regularly
       - ./backend/uploads:/app/uploads

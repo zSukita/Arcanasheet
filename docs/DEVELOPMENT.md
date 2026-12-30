@@ -112,6 +112,8 @@ Copy `backend/.env.example` to `backend/.env` and fill in the values.
 | `SMTP_FROM` | No | `SMTP_USER` | From address for outbound email |
 | `SMTP_SECURE` | No | `false` | Use TLS (`true`) or STARTTLS (`false`) |
 | `DISCORD_WEBHOOK_URL` | No | — | Optional Discord webhook URL for session-start and natural 20/1 notifications |
+| `DISCORD_CLIENT_ID` | No | — | Optional Discord OAuth 2.0 application client ID for Sign in with Discord |
+| `DISCORD_CLIENT_SECRET` | No | — | Optional Discord OAuth 2.0 application client secret for Sign in with Discord |
 | `APP_URL` | No | `http://localhost:3000` | Public URL used in email links |
 | `FRONTEND_URL` | No | — | An older name for `APP_URL`, read only when `APP_URL` is not set |
 | `ALLOW_PASSWORD_AUTHENTICATION` | No | — | `true` or `false`: whether a password signs anyone in. `true` is the way back in if the provider stops working |

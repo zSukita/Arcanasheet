@@ -26,6 +26,7 @@ import { authenticateApiKey, installApiKeyRouteGate, recordRouterMounts, registe
 import setupRoutes from './routes/setup';
 import authRoutes from './routes/auth';
 import openidRoutes from './routes/openid';
+import discordAuthRoutes from './routes/discordAuth';
 import campaignRoutes from './routes/campaigns';
 import campaignMacroRoutes from './routes/campaignMacros';
 import campaignDocumentRoutes from './routes/campaignDocuments';
@@ -246,6 +247,9 @@ export function createApp(options: AppOptions): express.Express {
 
   // Sign-in through an OpenID Connect provider
   app.use('/api/auth/openid', openidRoutes);
+
+  // Sign-in through Discord OAuth 2.0
+  app.use('/api/auth/discord', discordAuthRoutes);
 
   // User management
   app.use('/api/users', userRoutes);

@@ -215,6 +215,29 @@
     },
     {
       "method": "GET",
+      "path": "/api/auth/discord",
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/discord/login",
+      "handlers": [
+        "limiter",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/discord/callback",
+      "handlers": [
+        "limiter",
+        "<anonymous>"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/users",
       "handlers": [
         "requireAuth",
@@ -1990,6 +2013,11 @@
     {
       "name": "router",
       "path": "/api/auth/openid",
+      "route": false
+    },
+    {
+      "name": "router",
+      "path": "/api/auth/discord",
       "route": false
     },
     {

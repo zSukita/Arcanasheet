@@ -1819,6 +1819,47 @@ paths:
         '503':
           $ref: '#/components/responses/ServerBusy'
 
+  /api/auth/discord:
+    get:
+      tags:
+        - Auth
+      summary: Check whether Discord OAuth 2.0 sign-in is enabled
+      responses:
+        '200':
+          description: Discord OAuth availability status
+
+  /api/auth/discord/login:
+    get:
+      tags:
+        - Auth
+      summary: Redirect browser to Discord OAuth 2.0 authorization page
+      parameters:
+        - in: query
+          name: next
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to Discord OAuth or login error
+
+  /api/auth/discord/callback:
+    get:
+      tags:
+        - Auth
+      summary: Handle Discord OAuth 2.0 callback and establish a session
+      parameters:
+        - in: query
+          name: code
+          schema:
+            type: string
+        - in: query
+          name: state
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to requested page or login error
+
   /api/auth/openid:
     get:
       tags: [Authentication]
